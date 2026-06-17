@@ -31,6 +31,20 @@ rootProject.name = "TijaniArchitectureTemplate"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":app")
+include(":core:common")
+include(":core:designsystem")
+include(":core:network")
+include(":core:data")
+include(":core:model")
+include(":core:database")
+include(":core:datastore")
+include(":core:datastore-proto")
+include(":core:navigation")
+include(":core:ui")
+include(":core:domain")
+include(":lint")
+include(":feature:onboard:api")
+include(":feature:onboard:impl")
 
 
 
@@ -43,4 +57,7 @@ check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
     https://developer.android.com/build/jdks#jdk-config-in-studio
     """.trimIndent()
 }
+
+
+
 

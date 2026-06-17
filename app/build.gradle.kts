@@ -1,18 +1,3 @@
-/*
- * Copyright 2022 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 import com.tijani.architecture.BaseBuildType
 
 plugins {
@@ -31,8 +16,8 @@ plugins {
 android {
     defaultConfig {
         applicationId = "com.tijani.architecture"
-        versionCode = 8
-        versionName = "0.1.2" // X.Y.Z; X = Major, Y = minor, Z = Patch level
+        versionCode = 1
+        versionName = "1.0.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
 
         // Custom test runner to set up Hilt dependency graph
 //        testInstrumentationRunner = "com.google.samples.apps.tijani.core.testing.NiaTestRunner"
@@ -46,15 +31,14 @@ android {
             isMinifyEnabled = providers.gradleProperty("minifyWithR8")
                 .map(String::toBooleanStrict).getOrElse(true)
             applicationIdSuffix = BaseBuildType.RELEASE.applicationIdSuffix
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.keep")
 
             // To publish on the Play store a private signing key is required, but to allow anyone
             // who clones the code to sign and run the release variant, use the debug signing key.
             // TODO: Abstract the signing configuration to a separate file to avoid hardcoding this.
             signingConfig = signingConfigs.named("debug").get()
             // Ensure Baseline Profile is fresh for release builds.
-            baselineProfile.automaticGenerationDuringBuild = true
+//            baselineProfile.automaticGenerationDuringBuild = true
         }
     }
 
@@ -68,23 +52,16 @@ android {
 }
 
 dependencies {
-//    implementation(projects.feature.interests.api)
-//    implementation(projects.feature.interests.impl)
-//    implementation(projects.feature.foryou.api)
-//    implementation(projects.feature.foryou.impl)
-//    implementation(projects.feature.bookmarks.api)
-//    implementation(projects.feature.bookmarks.impl)
-//    implementation(projects.feature.topic.api)
-//    implementation(projects.feature.topic.impl)
-//    implementation(projects.feature.search.api)
-//    implementation(projects.feature.search.impl)
-//    implementation(projects.feature.settings.impl)
-//
-//    implementation(projects.core.common)
-//    implementation(projects.core.ui)
-//    implementation(projects.core.designsystem)
-//    implementation(projects.core.data)
-//    implementation(projects.core.model)
+    implementation(projects.feature.onboard.api)
+    implementation(projects.feature.onboard.impl)
+
+
+    implementation(projects.core.common)
+    implementation(projects.core.ui)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.data)
+    implementation(projects.core.domain)
+    implementation(projects.core.model)
 //    implementation(projects.core.analytics)
 //    implementation(projects.sync.work)
 
@@ -108,6 +85,7 @@ dependencies {
     implementation(libs.coil.kt)
     implementation(libs.kotlinx.serialization.json)
 
+
     ksp(libs.hilt.compiler)
 
     debugImplementation(libs.androidx.compose.ui.testManifest)
@@ -121,11 +99,11 @@ dependencies {
 //    testImplementation(projects.sync.syncTest)
     testImplementation(libs.kotlin.test)
 
-    testDemoImplementation(libs.androidx.navigation.testing)
-    testDemoImplementation(libs.robolectric)
-    testDemoImplementation(libs.roborazzi)
-//    testDemoImplementation(projects.core.screenshotTesting)
-//    testDemoImplementation(projects.core.testing)
+    testDevImplementation(libs.androidx.navigation.testing)
+    testDevImplementation(libs.robolectric)
+    testDevImplementation(libs.roborazzi)
+//    testDevImplementation(projects.core.screenshotTesting)
+//    testDevImplementation(projects.core.testing)
 
 //    androidTestImplementation(projects.core.testing)
 //    androidTestImplementation(projects.core.dataTest)

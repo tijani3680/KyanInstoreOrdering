@@ -1,10 +1,10 @@
 
 import com.tijani.architecture.configureGraphTasks
 import com.tijani.architecture.configureSpotlessForRootProject
-import javax.inject.Inject
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.configuration.BuildFeatures
+import javax.inject.Inject
 
 abstract class RootPlugin : Plugin<Project> {
     @get:Inject abstract val buildFeatures: BuildFeatures
