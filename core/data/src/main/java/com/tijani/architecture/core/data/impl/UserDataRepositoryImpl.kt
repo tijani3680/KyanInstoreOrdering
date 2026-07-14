@@ -21,4 +21,8 @@ internal class UserDataRepositoryImpl @Inject constructor(
     override suspend fun setIpInfo(ipInfo: IpInfo) = withContext(ioDispatcher) {
         preferencesDataSource.saveIpInfo(ipInfo)
     }
+
+    override suspend fun setBoolean(bool: Boolean) = withContext(ioDispatcher) {
+        preferencesDataSource.saveBooleanTest(bool)
+    }
 }

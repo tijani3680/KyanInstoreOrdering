@@ -1,0 +1,55 @@
+package com.tijani.architecture.core.ui.base
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+
+@Composable
+fun <S : State, A : Action<S>, E : Effect, VM : BaseViewModel<S, A, E, *>> BaseScreen(
+    viewModel: VM,
+    handleEffect: (E) -> Unit,
+    onStart: (suspend (emit: (A) -> Unit) -> Unit)? = null,
+    onStop: (suspend (emit: (A) -> Unit) -> Unit)? = null,
+    content: @Composable (
+        state: S,
+        emitAction: (A) -> Unit,
+        cancelAction: (A) -> Unit,
+    ) -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(viewModel.effect) {
+        viewModel.effect.collect { effect ->
+            handleEffect(effect)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        onStart?.invoke(viewModel::emitAction)
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                coroutineScope.launch {
+                    onStop?.invoke(viewModel::emitAction)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    content(state, viewModel::emitAction, viewModel::cancelAction)
+}

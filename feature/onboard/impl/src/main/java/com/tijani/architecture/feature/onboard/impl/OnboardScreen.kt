@@ -1,5 +1,6 @@
 package com.tijani.architecture.feature.onboard.impl
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +23,8 @@ import com.tijani.architecture.core.designsystem.component.MyButton
 import com.tijani.architecture.core.designsystem.icon.MyIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 import com.tijani.architecture.core.ui.DevicePreviews
+import com.tijani.architecture.core.ui.base.BaseScreen
+import com.tijani.architecture.feature.onboard.impl.OnboardingEffect.ShowToast
 
 @Composable
 fun OnboardScreen(
@@ -29,11 +32,24 @@ fun OnboardScreen(
     modifier: Modifier = Modifier,
     viewModel: OnboardViewModel = hiltViewModel(),
 ) {
-    OnboardScreen(onStartClick)
+    BaseScreen(
+        viewModel = viewModel,
+        handleEffect = { effect ->
+            when (effect) {
+                is ShowToast -> Log.d("OnboardingScreenLog", "Show Toast Effect.............")
+            }
+        },
+        onStart = { emit ->
+            emit(OnboardingAction.GetData)
+        },
+    ) { state, emitAction, _ ->
+        Log.d("OnboardingScreenLog", "state = $state")
+        OnboardScreen2({ emitAction(OnboardingAction.ChangeUserData) })
+    }
 }
 
 @Composable
-internal fun OnboardScreen(onStartClick: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun OnboardScreen2(onStartClick: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -93,6 +109,6 @@ internal fun OnboardScreen(onStartClick: (String) -> Unit, modifier: Modifier = 
 @Composable
 fun OnboardScreenPreviews() {
     MyTheme {
-        OnboardScreen(onStartClick = {})
+        OnboardScreen2(onStartClick = {})
     }
 }

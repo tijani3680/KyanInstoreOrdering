@@ -7,4 +7,5 @@ import kotlinx.coroutines.flow.Flow
 interface UserDataRepository {
     fun getUserData(): Flow<UserData>
     suspend fun setIpInfo(ipInfo: IpInfo)
+    suspend fun setBoolean(bool: Boolean)
 }

@@ -17,6 +17,8 @@ dependencies {
     implementation(libs.androidx.browser)
     implementation(libs.coil.kt)
     implementation(libs.coil.kt.compose)
+    implementation(libs.androidx.lifecycle.runtimeCompose)
+    implementation(libs.androidx.lifecycle.viewModel.navigation3)
 
     androidTestImplementation(libs.bundles.androidx.compose.ui.test)
 //    androidTestImplementation(projects.core.testing)

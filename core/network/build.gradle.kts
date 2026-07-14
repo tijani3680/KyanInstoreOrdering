@@ -33,43 +33,49 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 }
 
-// ۱. خواندن کل فایل properties
+// 1. Read local.properties once
 val propertiesProvider = providers.fileContents(
     isolated.rootProject.projectDirectory.file("local.properties"),
 ).asText.map { text ->
-    val props = Properties()
-    props.load(StringReader(text))
-    props
+    Properties().apply {
+        load(StringReader(text))
+    }
 }
 
 androidComponents {
     onVariants { variant ->
-        // ۲. تشخیص نام فلاور (مثلا dev یا prod)
-        val flavorName = variant.flavorName // خروجی: "dev" یا "prod"
+        val isDev = variant.flavorName == "dev"
+        // 2. Resolve the backend URL based on the current flavor
+        val backendUrl = propertiesProvider.map { properties ->
+            when (variant.flavorName) {
+                "prod" -> properties.getProperty(
+                    "BACKEND_URL_PROD",
+                    "https://api.production-fallback.com/",
+                )
 
-        // ۳. انتخاب داینامیک متغیر بر اساس فلاور
-        val backendUrl = propertiesProvider.map { props ->
-            if (flavorName == "prod") {
-                props["BACKEND_URL_PROD"]?.toString() ?: "https://api.production-fallback.com/"
-            } else {
-                props["BACKEND_URL_DEV"]?.toString() ?: "https://api.development-fallback.com/"
+                else -> properties.getProperty(
+                    "BACKEND_URL_DEV",
+                    "https://api.development-fallback.com/",
+                )
             }
         }
 
-        // ۴. تزریق به BuildConfig ماژول نتورک
+        // 3. Inject the selected backend URL into BuildConfig
 
-        variant.buildConfigFields?.apply {
-            put(
-                "BACKEND_URL",
-                backendUrl.map { value ->
-                    BuildConfigField(
-                        type = "String", value = """"$value"""",
-                        comment = "Backend URL for $flavorName",
-                    )
-                },
-            )
-
-        }
+        variant.buildConfigFields?.putAll(
+            mapOf(
+                "BACKEND_URL" to BuildConfigField(
+                    type = "String",
+                    value = "\"${backendUrl.get()}\"",
+                    comment = "Backend URL for ${variant.flavorName}",
+                ),
+                "TIMEOUT_SECONDS" to BuildConfigField(
+                    type = "int",
+                    value = if (isDev) "30" else "10",
+                    comment = null,
+                ),
+            ),
+        )
 
     }
 }
