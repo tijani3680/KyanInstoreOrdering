@@ -9,6 +9,9 @@ plugins {
 android {
     namespace = "com.tijani.architecture.core.designsystem"
     testOptions.unitTests.isIncludeAndroidResources = true
+    defaultConfig{
+        consumerProguardFiles("src/main/keepRules/rules.keep")
+    }
 }
 
 dependencies {
@@ -30,5 +33,4 @@ dependencies {
 
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.robolectric)
-//    testImplementation(projects.core.screenshotTesting) ///TODO HANDLE THIS
 }

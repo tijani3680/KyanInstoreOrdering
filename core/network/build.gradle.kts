@@ -15,6 +15,9 @@ android {
     }
     namespace = "com.tijani.architecture.core.network"
     testOptions.unitTests.isIncludeAndroidResources = true
+    defaultConfig{
+        consumerProguardFiles("src/main/keepRules/rules.keep")
+    }
 }
 
 dependencies {

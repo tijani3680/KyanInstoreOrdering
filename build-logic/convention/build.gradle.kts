@@ -25,8 +25,6 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.android.tools.common)
     compileOnly(libs.compose.gradlePlugin)
-    compileOnly(libs.firebase.crashlytics.gradlePlugin)
-    compileOnly(libs.firebase.performance.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.room.gradlePlugin)
@@ -88,10 +86,12 @@ gradlePlugin {
             id = libs.plugins.tijani.android.room.get().pluginId
             implementationClass = "AndroidRoomConventionPlugin"
         }
-        register("androidFirebase") {
-            id = libs.plugins.tijani.android.application.firebase.get().pluginId
-            implementationClass = "AndroidApplicationFirebaseConventionPlugin"
-        }
+
+        ///Todo(unComment this if want use firebase)
+//        register("androidFirebase") {
+//            id = libs.plugins.tijani.android.application.firebase.get().pluginId
+//            implementationClass = "AndroidApplicationFirebaseConventionPlugin"
+//        }
         register("androidFlavors") {
             id = libs.plugins.tijani.android.application.flavors.get().pluginId
             implementationClass = "AndroidApplicationFlavorsConventionPlugin"

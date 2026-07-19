@@ -8,6 +8,9 @@ plugins {
 
 android {
     namespace = "com.tijani.architecture.core.navigation"
+    defaultConfig{
+        consumerProguardFiles("src/main/keepRules/rules.keep")
+    }
 }
 
 dependencies {

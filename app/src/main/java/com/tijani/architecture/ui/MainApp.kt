@@ -1,6 +1,9 @@
 package com.tijani.architecture.ui
 
-import android.util.Log
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,26 +14,40 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.SnackbarDuration.Indefinite
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import com.tijani.architecture.LocalSnackbarHostState
+import com.tijani.architecture.R
 import com.tijani.architecture.core.designsystem.component.MyBackground
 import com.tijani.architecture.core.designsystem.component.MyGradientBackground
 import com.tijani.architecture.core.designsystem.theme.GradientColors
+import com.tijani.architecture.core.navigation.LocalNavResultStore
+import com.tijani.architecture.core.navigation.NavResultStore
 import com.tijani.architecture.core.navigation.Navigator
 import com.tijani.architecture.core.navigation.toEntries
+import com.tijani.architecture.core.ui.util.rememberDebouncedOnClick
 import com.tijani.architecture.feature.onboard.impl.navigation.onboardEntry
+
+/** فاصله‌ی مجاز بین دو back-press/dismiss متوالی، برای جلوگیری از پاپ چندباره‌ی navigation state. */
+private const val BACK_DEBOUNCE_INTERVAL_MS = 300L
+private const val NAV_TRANSITION_DURATION_MS = 300
 
 @Composable
 fun MainApp(
@@ -40,24 +57,52 @@ fun MainApp(
 ) {
     MyBackground(modifier = modifier) {
         MyGradientBackground(gradientColors = GradientColors()) {
+            val snackbarHostState = remember { SnackbarHostState() }
+            val navResultStore = remember { NavResultStore() }
             val isOffline by appState.isOffline.collectAsStateWithLifecycle()
+            // If user is not connected to the internet show a snack bar to inform them.
+            val notConnectedMessage = stringResource(R.string.not_connected)
 
             LaunchedEffect(isOffline) {
-                Log.d("MainAppLog", "isOffline = $isOffline")
+                if (isOffline) {
+                    snackbarHostState.showSnackbar(
+                        message = notConnectedMessage,
+                        duration = Indefinite,
+                    )
+                }
             }
 
-            MainApp(appState = appState)
+            CompositionLocalProvider(
+                LocalSnackbarHostState provides snackbarHostState,
+                LocalNavResultStore provides navResultStore,
+            ) {
+                MainContent(appState = appState)
+            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-internal fun MainApp(
+internal fun MainContent(
     appState: MainAppState,
     modifier: Modifier = Modifier,
 ) {
+    val snackbarHostState = LocalSnackbarHostState.current
     val navigator = remember { Navigator(appState.navigationState) }
+    val dialogSceneStrategy = remember { DialogSceneStrategy<NavKey>() }
+    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
+    val combinedSceneStrategy = dialogSceneStrategy then listDetailStrategy
+    val debouncedGoBack = rememberDebouncedOnClick(debounceIntervalMs = BACK_DEBOUNCE_INTERVAL_MS) {
+        navigator.goBack()
+    }
+
+    val entryProvider = entryProvider {
+        onboardEntry(navigator)
+    }
+
+    // دریافت وضعیت نمایش Bottom Bar از استیت هوشمند جدیدمان
+    val showBottomBar = appState.navigationState.shouldShowBottomBar
 
     Column(
         Modifier
@@ -83,16 +128,35 @@ internal fun MainApp(
                     },
                 ),
         ) {
-            val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
-
-            val entryProvider = entryProvider {
-                onboardEntry(navigator)
-            }
-
             NavDisplay(
                 entries = appState.navigationState.toEntries(entryProvider),
-                sceneStrategy = listDetailStrategy,
-                onBack = { navigator.goBack() },
+                sceneStrategy = combinedSceneStrategy,
+                onBack = { debouncedGoBack() },
+                transitionSpec = {
+                    slideInHorizontally(
+                        animationSpec = tween(NAV_TRANSITION_DURATION_MS),
+                        initialOffsetX = { fullWidth -> fullWidth },
+                    ) togetherWith slideOutHorizontally(
+                        animationSpec = tween(NAV_TRANSITION_DURATION_MS),
+                        targetOffsetX = { fullWidth -> -fullWidth / 4 },
+                    )
+                },
+                popTransitionSpec = {
+                    slideInHorizontally(
+                        animationSpec = tween(NAV_TRANSITION_DURATION_MS),
+                        initialOffsetX = { fullWidth -> -fullWidth / 4 },
+                    ) togetherWith slideOutHorizontally(
+                        animationSpec = tween(NAV_TRANSITION_DURATION_MS),
+                        targetOffsetX = { fullWidth -> fullWidth },
+                    )
+                },
+                predictivePopTransitionSpec = {
+                    slideInHorizontally(
+                        initialOffsetX = { fullWidth -> -fullWidth / 4 },
+                    ) togetherWith slideOutHorizontally(
+                        targetOffsetX = { fullWidth -> fullWidth },
+                    )
+                },
             )
         }
     }

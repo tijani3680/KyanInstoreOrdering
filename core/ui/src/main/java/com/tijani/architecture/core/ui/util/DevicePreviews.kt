@@ -1,4 +1,4 @@
-package com.tijani.architecture.core.ui
+package com.tijani.architecture.core.ui.util
 
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview

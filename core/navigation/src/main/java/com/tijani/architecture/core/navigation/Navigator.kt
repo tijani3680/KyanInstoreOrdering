@@ -1,95 +1,192 @@
 package com.tijani.architecture.core.navigation
 
-import android.annotation.SuppressLint
-import androidx.annotation.VisibleForTesting
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 
 /**
- * Handles navigation events (forward and back) by updating the navigation state.
+ * مدیریت رویدادهای ناوبری (رفتن به جلو و بازگشت) با بروزرسانی وضعیت‌های مختلف پشته‌ها.
  *
- * @param state - The navigation state that will be updated in response to navigation events.
+ * Invariant: rootStack و tabStack هرگز کاملاً خالی نمی‌شوند (حداقل ۱ عنصر دارند)
+ * و subStacks هر تب هم حداقل کلید پایه‌ی همان تب را نگه می‌دارد. این کلاس این
+ * invariant را رعایت می‌کند؛ اگر جایی خارج از این کلاس مستقیم روی rootStack/tabStack/
+ * subStacks عملیات clear/remove انجام شود، این تضمین ممکن است نقض شود.
  */
 class Navigator(val state: NavigationState) {
 
     /**
-     * Navigate to a navigation key
+     * ناوبری به یک کلید مشخص.
      *
-     * @param key - the navigation key to navigate to.
+     * @param key کلید مقصد
+     * @param isFullScreen اگر true باشد، صفحه بدون Bottom Bar و در پشته اصلی باز می‌شود.
      */
-    fun navigate(key: NavKey) {
-        when (key) {
-            state.currentTopLevelKey -> clearSubStack()
-            in state.topLevelKeys -> goToTopLevel(key)
-            else -> goToKey(key)
+    fun navigate(key: NavKey, isFullScreen: Boolean = false) {
+        when {
+            // سناریو ۱: کلید ورودی یکی از تب‌های اصلی پایینی است.
+            // اگر همان تب فعلی باشد، ساب‌استکش خالی می‌شود؛ در غیر این صورت به آن تب می‌رویم.
+            key in state.tabKeys -> {
+                if (key == state.currentTabKey) {
+                    clearSubStack()
+                } else {
+                    goToTab(key)
+                }
+            }
+            // سناریو ۲: صفحه تمام‌صفحه است یا کلاً خارج از سیستم تب‌ها قرار دارد (مثل Onboarding)
+            isFullScreen || isAtRootLevel() -> {
+                goToRootKey(key)
+            }
+            // سناریو ۳: باز کردن یک صفحه معمولی درون ساب‌استک تب فعلی
+            else -> {
+                goToSubStackKey(key)
+            }
         }
     }
 
     /**
-     * Go back to the previous navigation key.
+     * مدیریت دکمه بازگشت به صورت سلسله‌مراتبی و هوشمند.
+     *
+     * ترتیب چک‌ها اهمیت حیاتی دارد: باید همیشه از "بالاترین لایه‌ی قابل‌مشاهده" شروع کنیم.
+     * قبلاً این تابع فرض می‌کرد اگر currentTabKey != tabStartKey باشد، یعنی حتماً باید از
+     * تب برگردیم — ولی این فرض وقتی غلط از آب درمی‌آمد که یک صفحه‌ی fullscreen (روی
+     * rootStack) از داخل یک تبِ غیرِ پیش‌فرض باز شده باشد: در آن حالت currentTabKey هنوز
+     * همان تب قبلی است، اما صفحه‌ی واقعاً نمایش داده‌شده روی rootStack قرار دارد. نتیجه این
+     * بود که Back اول tabStack را (نامرئی) پاپ می‌کرد و صفحه عوض نمی‌شد، و Back دوم تازه
+     * rootStack را پاپ می‌کرد ولی چون تب از قبل عوض شده بود، به تب اشتباهی برمی‌گشت.
      */
-    @SuppressLint("VisibleForTests")
     fun goBack() {
-        when (state.currentKey) {
-            state.startKey -> error("You cannot go back from the start route")
-            state.currentTopLevelKey -> {
-                // We're at the base of the current sub stack, go back to the previous top level
-                // stack.
-                state.topLevelStack.removeLastOrNull()
+        val currentSubStack = state.currentSubStack
+
+        when {
+            // ۱. اگر صفحه‌ی فعلی روی rootStack و خارج از دنیای تب‌هاست (fullscreen یا Onboarding)،
+            // این بالاترین لایه‌ی قابل‌مشاهده است؛ باید همین‌جا یک قدم برگردیم، فارغ از وضعیت تب‌ها.
+            isAtRootLevel() && state.rootStack.size > 1 -> {
+                state.rootStack.removeLastOrNull()
             }
 
-            else -> state.currentSubStack.removeLastOrNull()
+            // ۲. اگر داخل صفحات داخلیِ یک تب هستیم و جلوتر رفته‌ایم، یک صفحه به عقب برگرد
+            currentSubStack != null && currentSubStack.size > 1 -> {
+                currentSubStack.removeLastOrNull()
+            }
+
+            // ۳. اگر در لایه اصلی تب‌ها هستیم اما از تب شروع (مثلاً Profile) به تب دیگری (مثلاً Call) آمده‌ایم، به تب شروع برگرد.
+            // طبق goToTab، وقتی currentTabKey != tabStartKey باشد، tabStack همیشه حداقل ۲ عنصر
+            // دارد (tabStartKey در پایه + تب فعلی)، پس این removeLastOrNull هرگز tabStack را خالی نمی‌کند.
+            state.currentTabKey != state.tabStartKey -> {
+                state.tabStack.removeLastOrNull()
+            }
+
+            // ۴. اگر در پشته اصلی (خارج از تب‌ها مثل جزئیات تمام‌صفحه یا Onboarding) صفحه‌ای برای عقب رفتن وجود دارد
+            state.rootStack.size > 1 -> {
+                state.rootStack.removeLastOrNull()
+            }
+
+            // ۵. اگر هیچ‌کدام از شرایط بالا برقرار نبود، یعنی کاربر در صفحه اصلی و ابتدایی کل اپلیکیشن است
+            else -> return
         }
     }
 
     /**
-     * Navigate to a new key and clear the entire backstack.
-     * Useful for Onboarding or Login screens.
+     * رفتن به یک مقصد و پاک کردن صفحات قبلی پشته تا یک مقصد مشخص (شبیه به popUpTo).
+     * پشته‌ی هدف (ساب‌استک تب فعلی یا پشته ریشه) به‌صورت هوشمند انتخاب می‌شود.
      */
-    @SuppressLint("VisibleForTests")
-    fun navigateAndClear(key: NavKey) {
-        // ۱. پاک کردن تمام صفحات زیرمجموعه
-        state.currentSubStack.clear()
-        // ۲. پاک کردن تمام صفحات اصلی قدیمی
-        state.topLevelStack.clear()
-        // ۳. اضافه کردن کلید جدید به عنوان تک کلیدِ پشته
-        state.topLevelStack.add(key)
+    fun navigateAndPopUpTo(
+        key: NavKey,
+        popUpToKey: NavKey?,
+        inclusive: Boolean = false,
+        isFullScreen: Boolean = false,
+    ) {
+        val targetStack = getTargetStack(isFullScreen) ?: return
+
+        if (popUpToKey == null) {
+            // کل پشته را خالی کن
+            targetStack.clear()
+        } else {
+            // مقصد را در پشته پیدا کن
+            val index = targetStack.indexOf(popUpToKey)
+            if (index != -1) {
+                // صفحات اضافی بعد از آن (یا به همراه آن) را حذف کن
+                val removeStartIndex = if (inclusive) index else index + 1
+                if (removeStartIndex < targetStack.size) {
+                    targetStack.subList(removeStartIndex, targetStack.size).clear()
+                }
+            }
+        }
+
+        // افزودن صفحه جدید به بالای پشته
+        targetStack.add(key)
     }
 
     /**
-     * Go to a non top level key.
+     * جایگزین کردن آخرین صفحه پشته فعلی با صفحه جدید (پرکاربرد برای اسپلش به لاگین/مخفی کردن تاریخچه).
      */
-    @VisibleForTesting
-    private fun goToKey(key: NavKey) {
-        state.currentSubStack.apply {
-            // Remove it if it's already in the stack so it's added at the end.
-            remove(key)
+    fun navigateAndReplaceTop(key: NavKey, isFullScreen: Boolean = false) {
+        val targetStack = getTargetStack(isFullScreen) ?: return
+
+        targetStack.apply {
+            if (isNotEmpty()) {
+                removeAt(lastIndex)
+            }
             add(key)
         }
     }
 
     /**
-     * Go to a top level stack.
+     * متد کمکی برای شروع جریان اصلی اپلیکیشن پس از اتمام Onboarding.
      */
-    private fun goToTopLevel(key: NavKey) {
-        state.topLevelStack.apply {
-            if (key == state.startKey) {
-                // This is the start key. Clear the stack so it's added as the only key.
+    fun startApp(mainTabKey: NavKey) {
+        state.rootStack.clear()
+        state.rootStack.add(mainTabKey)
+    }
+
+    /** انتقال به یک صفحه مستقل روی پشته ریشه (خارج از تب‌ها). */
+    private fun goToRootKey(key: NavKey) {
+        state.rootStack.apply {
+            remove(key)
+            add(key)
+        }
+    }
+
+    /** انتقال به یک تب دیگر در Bottom Navigation. */
+    private fun goToTab(key: NavKey) {
+        // اگر هنوز در پشته ریشه، تب‌ها فعال نشده‌اند، کلید تب شروع را اضافه کن
+        if (isAtRootLevel()) {
+            state.rootStack.add(state.tabStartKey)
+        }
+
+        state.tabStack.apply {
+            if (key == state.tabStartKey) {
                 clear()
             } else {
-                // Remove it if it's already in the stack so it's added at the end.
                 remove(key)
             }
             add(key)
         }
     }
 
-    /**
-     * Clearing all but the root key in the current sub stack.
-     */
-    @VisibleForTesting
+    /** رفتن به یک کلید معمولی درون ساب‌استک تب فعلی. */
+    private fun goToSubStackKey(key: NavKey) {
+        state.currentSubStack?.apply {
+            remove(key)
+            add(key)
+        }
+    }
+
+    /** خالی کردن کل پشته‌ی تب فعلی به جز صفحه پایه آن تب. */
     private fun clearSubStack() {
-        state.currentSubStack.run {
+        state.currentSubStack?.run {
             if (size > 1) subList(1, size).clear()
+        }
+    }
+
+    /** آیا کاربر هنوز در پشته ریشه است و به سیستم تب‌ها وارد نشده (مثلاً در Onboarding)؟ */
+    private fun isAtRootLevel(): Boolean =
+        state.currentRootKey !in state.tabKeys && state.currentRootKey != state.tabStartKey
+
+    /** تابع کمکیِ داخلی برای بازگرداندن پشته‌ی فعال بر اساس موقعیت کاربر. */
+    private fun getTargetStack(isFullScreen: Boolean): NavBackStack<NavKey>? {
+        return if (isFullScreen || isAtRootLevel()) {
+            state.rootStack
+        } else {
+            state.currentSubStack
         }
     }
 }

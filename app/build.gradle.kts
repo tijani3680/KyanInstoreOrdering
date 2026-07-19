@@ -5,9 +5,7 @@ plugins {
     alias(libs.plugins.tijani.android.application.compose)
     alias(libs.plugins.tijani.android.application.flavors)
     alias(libs.plugins.tijani.android.application.jacoco)
-    alias(libs.plugins.tijani.android.application.firebase)
     alias(libs.plugins.tijani.hilt)
-    alias(libs.plugins.google.osslicenses)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.kotlin.serialization)
@@ -19,8 +17,6 @@ android {
         versionCode = 1
         versionName = "1.0.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
 
-        // Custom test runner to set up Hilt dependency graph
-//        testInstrumentationRunner = "com.google.samples.apps.tijani.core.testing.NiaTestRunner"
     }
 
     buildTypes {
@@ -31,7 +27,10 @@ android {
             isMinifyEnabled = providers.gradleProperty("minifyWithR8")
                 .map(String::toBooleanStrict).getOrElse(true)
             applicationIdSuffix = BaseBuildType.RELEASE.applicationIdSuffix
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.keep")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/rules.keep",
+            )
 
             // To publish on the Play store a private signing key is required, but to allow anyone
             // who clones the code to sign and run the release variant, use the debug signing key.
@@ -62,8 +61,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.domain)
     implementation(projects.core.model)
-//    implementation(projects.core.analytics)
-//    implementation(projects.sync.work)
+
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

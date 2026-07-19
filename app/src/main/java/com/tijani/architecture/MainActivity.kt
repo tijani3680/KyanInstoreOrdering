@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 import com.tijani.architecture.core.domain.api.OnlineStatusProvider
+import com.tijani.architecture.feature.onboard.api.navigation.OnboardNavKey
 import com.tijani.architecture.ui.MainApp
 import com.tijani.architecture.ui.rememberMainAppState
 import dagger.hilt.android.AndroidEntryPoint
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val appState = rememberMainAppState(
+                rootStartKey = OnboardNavKey,
                 onlineStatusProvider = onlineStatusProvider,
             )
 

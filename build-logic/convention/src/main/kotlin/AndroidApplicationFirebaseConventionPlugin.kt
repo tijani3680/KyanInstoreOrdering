@@ -1,6 +1,5 @@
 
 import com.android.build.api.dsl.ApplicationExtension
-import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import com.tijani.architecture.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -38,9 +37,9 @@ class AndroidApplicationFirebaseConventionPlugin : Plugin<Project> {
                     // Disable the Crashlytics mapping file upload. This feature should only be
                     // enabled if a Firebase backend is available and configured in
                     // google-services.json.
-                    configure<CrashlyticsExtension> {
-                        mappingFileUploadEnabled = false
-                    }
+//                    configure<CrashlyticsExtension> {
+//                        mappingFileUploadEnabled = false
+//                    }
                 }
             }
         }

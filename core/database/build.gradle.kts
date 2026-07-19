@@ -7,6 +7,9 @@ plugins {
 
 android {
     namespace = "com.tijani.architecture.core.database"
+    defaultConfig{
+        consumerProguardFiles("src/main/keepRules/rules.keep")
+    }
 }
 
 dependencies {

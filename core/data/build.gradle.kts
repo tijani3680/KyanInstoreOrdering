@@ -8,6 +8,9 @@ plugins {
 android {
     namespace = "com.tijani.architecture.core.data"
     testOptions.unitTests.isIncludeAndroidResources = true
+    defaultConfig{
+        consumerProguardFiles("src/main/keepRules/rules.keep")
+    }
 }
 
 dependencies {
@@ -17,12 +20,4 @@ dependencies {
     api(projects.core.network)
 
     implementation(projects.core.domain)
-
-//    implementation(projects.core.analytics)
-//    implementation(projects.core.notifications)
-//
-//    testImplementation(libs.kotlinx.coroutines.test)
-//    testImplementation(libs.kotlinx.serialization.json)
-//    testImplementation(projects.core.datastoreTest)
-//    testImplementation(projects.core.testing)
 }

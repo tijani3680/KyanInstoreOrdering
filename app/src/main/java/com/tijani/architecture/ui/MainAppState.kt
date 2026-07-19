@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.navigation3.runtime.NavKey
 import com.tijani.architecture.core.domain.api.OnlineStatusProvider
 import com.tijani.architecture.core.navigation.NavigationState
 import com.tijani.architecture.core.navigation.rememberNavigationState
@@ -15,10 +16,15 @@ import kotlinx.coroutines.flow.stateIn
 
 @Composable
 fun rememberMainAppState(
+    rootStartKey: NavKey,
     onlineStatusProvider: OnlineStatusProvider,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
 ): MainAppState {
-    val navigationState = rememberNavigationState(OnboardNavKey, setOf(OnboardNavKey))
+    val navigationState = rememberNavigationState(
+        rootStartKey = rootStartKey,
+        tabStartKey = rootStartKey,
+        tabKeys = setOf(OnboardNavKey),
+    )
 
     return remember(
         navigationState,

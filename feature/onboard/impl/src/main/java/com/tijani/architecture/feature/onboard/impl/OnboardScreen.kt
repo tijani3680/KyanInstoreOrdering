@@ -22,8 +22,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.tijani.architecture.core.designsystem.component.MyButton
 import com.tijani.architecture.core.designsystem.icon.MyIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
-import com.tijani.architecture.core.ui.DevicePreviews
 import com.tijani.architecture.core.ui.base.BaseScreen
+import com.tijani.architecture.core.ui.util.DevicePreviews
 import com.tijani.architecture.feature.onboard.impl.OnboardingEffect.ShowToast
 
 @Composable
