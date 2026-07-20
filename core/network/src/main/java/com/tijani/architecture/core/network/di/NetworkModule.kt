@@ -4,6 +4,7 @@ import android.content.Context
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger
+import com.pluto.plugins.network.interceptors.okhttp.PlutoOkhttpInterceptor
 import com.tijani.architecture.core.common.network.AnonymousApi
 import com.tijani.architecture.core.common.network.MainOkHttpClient
 import com.tijani.architecture.core.network.BuildConfig
@@ -17,7 +18,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
@@ -58,15 +58,7 @@ internal object NetworkModule {
     ): OkHttpClient =
         okHttpClient
             .newBuilder()
-            .apply {
-                if (BuildConfig.DEBUG) {
-                    addInterceptor(
-                        HttpLoggingInterceptor().apply {
-                            level = HttpLoggingInterceptor.Level.BODY
-                        },
-                    )
-                }
-            }
+            .addInterceptor(PlutoOkhttpInterceptor) // Pure elegance, zero boilerplate
             .build()
 
     @Provides
@@ -80,9 +72,7 @@ internal object NetworkModule {
             .baseUrl(BuildConfig.BACKEND_URL)
             .client(okHttpClient)
             .addConverterFactory(
-                networkJson.asConverterFactory(
-                    "application/json".toMediaType(),
-                ),
+                networkJson.asConverterFactory("application/json".toMediaType()),
             )
             .build()
 

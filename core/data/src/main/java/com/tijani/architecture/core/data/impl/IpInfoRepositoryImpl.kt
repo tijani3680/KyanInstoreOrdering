@@ -18,8 +18,8 @@ internal class IpInfoRepositoryImpl @Inject constructor(
     private val networkDataSource: NetworkDataSource,
     private val ipInfoDao: IpInfoDao,
 ) : IpInfoRepository {
-    override suspend fun getIpInfo(): IpInfo = withContext(ioDispatcher) {
-        networkDataSource.getIpInfo().asExternalModel()
+    override suspend fun getIpInfo(): Result<IpInfo> = withContext(ioDispatcher) {
+        networkDataSource.getIpInfo().map { it.asExternalModel() }
     }
 
     override suspend fun sendIpTest(ipInfoRequest: IpInfoRequest) = withContext(ioDispatcher) {

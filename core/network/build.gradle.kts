@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.tijani.android.library.jacoco)
     alias(libs.plugins.tijani.hilt)
     id("kotlinx-serialization")
+    alias(libs.plugins.tijani.android.pluto)
+
 }
 
 android {

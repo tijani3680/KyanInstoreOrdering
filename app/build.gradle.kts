@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.tijani.android.pluto)
+    alias(libs.plugins.tijani.android.leakcanary)
 }
 
 android {

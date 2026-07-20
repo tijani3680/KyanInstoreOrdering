@@ -108,5 +108,16 @@ gradlePlugin {
             id = libs.plugins.tijani.root.get().pluginId
             implementationClass = "RootPlugin"
         }
+
+
+        register("androidPluto") {
+            id = "tijani.android.pluto"
+            implementationClass = "AndroidPlutoConventionPlugin"
+        }
+
+        register("androidLeakCanary") {
+            id = "tijani.android.leakcanary"
+            implementationClass = "AndroidLeakCanaryConventionPlugin"
+        }
     }
 }

@@ -18,6 +18,7 @@ import com.tijani.architecture.core.domain.api.OnlineStatusProvider
 import com.tijani.architecture.feature.onboard.api.navigation.OnboardNavKey
 import com.tijani.architecture.ui.MainApp
 import com.tijani.architecture.ui.rememberMainAppState
+import com.tijani.architecture.util.isSystemInDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged

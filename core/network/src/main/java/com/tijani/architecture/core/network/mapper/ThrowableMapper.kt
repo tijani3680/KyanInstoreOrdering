@@ -32,12 +32,6 @@ private fun handleHttpExceptions(ex: HttpException, json: Json): BaseException {
         400 -> networkException?.let { BaseException.BadRequestException(it.message, ex) }
             ?: BaseException.UnexpectedResponseException(ex.cause)
 
-        422 -> networkException?.let { BaseException.SuspendAccount(it.message, ex) }
-            ?: BaseException.UnexpectedResponseException(ex.cause)
-
-        409 -> networkException?.let { BaseException.ForceUpdate(it.error) }
-            ?: BaseException.UnexpectedResponseException(ex.cause)
-
         else -> BaseException.ServerErrorException(ex.code(), ex.message, ex)
     }
 }

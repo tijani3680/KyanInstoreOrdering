@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.tijani.android.library.jacoco)
     alias(libs.plugins.tijani.android.room)
     alias(libs.plugins.tijani.hilt)
+    alias(libs.plugins.tijani.android.pluto)
 }
 
 android {

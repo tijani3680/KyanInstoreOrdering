@@ -1,4 +1,4 @@
-package com.tijani.architecture
+package com.tijani.architecture.util
 
 import android.content.res.Configuration
 import androidx.activity.ComponentActivity

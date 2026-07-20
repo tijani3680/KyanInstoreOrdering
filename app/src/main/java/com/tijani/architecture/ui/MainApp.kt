@@ -33,7 +33,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import com.tijani.architecture.LocalSnackbarHostState
 import com.tijani.architecture.R
 import com.tijani.architecture.core.designsystem.component.MyBackground
 import com.tijani.architecture.core.designsystem.component.MyGradientBackground
@@ -44,6 +43,7 @@ import com.tijani.architecture.core.navigation.Navigator
 import com.tijani.architecture.core.navigation.toEntries
 import com.tijani.architecture.core.ui.util.rememberDebouncedOnClick
 import com.tijani.architecture.feature.onboard.impl.navigation.onboardEntry
+import com.tijani.architecture.util.LocalSnackbarHostState
 
 /** فاصله‌ی مجاز بین دو back-press/dismiss متوالی، برای جلوگیری از پاپ چندباره‌ی navigation state. */
 private const val BACK_DEBOUNCE_INTERVAL_MS = 300L
