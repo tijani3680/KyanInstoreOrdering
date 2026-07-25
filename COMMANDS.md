@@ -8,3 +8,6 @@
 
 ## GRAPH_DEPENDENCY
 `./gradlew graphUpdate`
+
+## GENERATE_BASELINE_PROFILE
+`./gradlew :app:generateBaselineProfile`

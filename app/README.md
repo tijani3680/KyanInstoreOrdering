@@ -33,8 +33,10 @@ graph TB
     :core:network[network]:::android-library
     :core:ui[ui]:::android-library
   end
+  :baselineprofile[baselineprofile]:::android-test
   :app[app]:::android-application
 
+  :app -.->|baselineProfile| :baselineprofile
   :app -.-> :core:common
   :app -.-> :core:data
   :app -.-> :core:designsystem
@@ -43,6 +45,7 @@ graph TB
   :app -.-> :core:ui
   :app -.-> :feature:onboard:api
   :app -.-> :feature:onboard:impl
+  :baselineprofile -.->|testedApks| :app
   :core:data --> :core:common
   :core:data --> :core:database
   :core:data --> :core:datastore

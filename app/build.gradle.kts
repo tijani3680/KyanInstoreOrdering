@@ -85,7 +85,6 @@ dependencies {
     implementation(libs.coil.kt)
     implementation(libs.kotlinx.serialization.json)
 
-
     ksp(libs.hilt.compiler)
 
     debugImplementation(libs.androidx.compose.ui.testManifest)
@@ -113,7 +112,7 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.kotlin.test)
 
-//    baselineProfile(projects.benchmarks)
+    baselineProfile(projects.baselineprofile)
 }
 
 baselineProfile {
