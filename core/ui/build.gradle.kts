@@ -13,7 +13,6 @@ android {
 
 dependencies {
     api(libs.androidx.metrics)
-//    api(projects.core.analytics)
     api(projects.core.designsystem)
     api(projects.core.model)
 
@@ -24,5 +23,4 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewModel.navigation3)
 
     androidTestImplementation(libs.bundles.androidx.compose.ui.test)
-//    androidTestImplementation(projects.core.testing)
 }

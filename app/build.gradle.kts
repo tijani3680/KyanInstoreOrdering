@@ -1,4 +1,6 @@
 import com.tijani.architecture.BaseBuildType
+import java.io.File
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.tijani.android.application)
@@ -13,12 +15,45 @@ plugins {
     alias(libs.plugins.tijani.android.leakcanary)
 }
 
+// 1. Read the local.properties file.
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+
 android {
     defaultConfig {
         applicationId = "com.tijani.architecture"
         versionCode = 1
         versionName = "1.0.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
+    }
 
+    // 2. Define the Release signing configuration dynamically.
+    signingConfigs {
+        create("release") {
+            val storeFilePath = System.getenv("RELEASE_STORE_FILE")
+                ?: localProperties.getProperty("RELEASE_STORE_FILE")
+
+            val storeFileObj = storeFilePath?.let { File(it) }
+
+            if (storeFileObj != null && storeFileObj.exists()) {
+                storeFile = storeFileObj
+                storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                    ?: localProperties.getProperty("RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                    ?: localProperties.getProperty("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                    ?: localProperties.getProperty("RELEASE_KEY_PASSWORD")
+            } else {
+                // Fallback keystore for developers who clone the project or don't have access to the primary keystore.
+                val debugConfig = signingConfigs.getByName("debug")
+                storeFile = debugConfig.storeFile
+                storePassword = debugConfig.storePassword
+                keyAlias = debugConfig.keyAlias
+                keyPassword = debugConfig.keyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -34,20 +69,17 @@ android {
                 "src/main/keepRules/rules.keep",
             )
 
-            // To publish on the Play store a private signing key is required, but to allow anyone
-            // who clones the code to sign and run the release variant, use the debug signing key.
-            // TODO: Abstract the signing configuration to a separate file to avoid hardcoding this.
-            signingConfig = signingConfigs.named("debug").get()
-            // Ensure Baseline Profile is fresh for release builds.
-//            baselineProfile.automaticGenerationDuringBuild = true
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
     packaging {
         resources {
+            // Tell Gradle to exclude the AL2.0 and LGPL2.1 license files when packaging the APK.
             excludes.add("/META-INF/{AL2.0,LGPL2.1}")
         }
     }
+
     testOptions.unitTests.isIncludeAndroidResources = true
     namespace = "com.tijani.architecture"
 }
@@ -56,14 +88,12 @@ dependencies {
     implementation(projects.feature.onboard.api)
     implementation(projects.feature.onboard.impl)
 
-
     implementation(projects.core.common)
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
     implementation(projects.core.domain)
     implementation(projects.core.model)
-
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -88,25 +118,15 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     debugImplementation(libs.androidx.compose.ui.testManifest)
-//    debugImplementation(projects.uiTestHiltManifest)
 
     kspTest(libs.hilt.compiler)
 
-//    testImplementation(projects.core.dataTest)
-//    testImplementation(projects.core.datastoreTest)
     testImplementation(libs.hilt.android.testing)
-//    testImplementation(projects.sync.syncTest)
     testImplementation(libs.kotlin.test)
 
     testDevImplementation(libs.androidx.navigation.testing)
     testDevImplementation(libs.robolectric)
     testDevImplementation(libs.roborazzi)
-//    testDevImplementation(projects.core.screenshotTesting)
-//    testDevImplementation(projects.core.testing)
-
-//    androidTestImplementation(projects.core.testing)
-//    androidTestImplementation(projects.core.dataTest)
-//    androidTestImplementation(projects.core.datastoreTest)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(libs.hilt.android.testing)
@@ -116,11 +136,7 @@ dependencies {
 }
 
 baselineProfile {
-    // Don't build on every iteration of a full assemble.
-    // Instead enable generation directly for the release build variant.
     automaticGenerationDuringBuild = false
-
-    // Make use of Dex Layout Optimizations via Startup Profiles
     dexLayoutOptimization = true
 }
 
