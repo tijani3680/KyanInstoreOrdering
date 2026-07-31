@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import android.net.ConnectivityManager.NetworkCallback
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.net.NetworkRequest.Builder
 import androidx.core.content.getSystemService
 import com.tijani.architecture.core.common.network.IoDispatcher
@@ -31,10 +30,6 @@ internal class AndroidOnlineStatusProviderImpl @Inject constructor(
             return@callbackFlow
         }
 
-        /**
-         * The callback's methods are invoked on changes to *any* network matching the [NetworkRequest],
-         * not just the active network. So we can simply track the presence (or absence) of such [Network].
-         */
         val callback = object : NetworkCallback() {
 
             private val networks = mutableSetOf<Network>()
@@ -55,9 +50,6 @@ internal class AndroidOnlineStatusProviderImpl @Inject constructor(
             .build()
         connectivityManager.registerNetworkCallback(request, callback)
 
-        /**
-         * Sends the latest connectivity status to the underlying channel.
-         */
         channel.trySend(connectivityManager.isCurrentlyConnected())
 
         awaitClose {

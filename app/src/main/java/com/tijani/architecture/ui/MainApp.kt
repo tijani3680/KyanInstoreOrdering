@@ -92,7 +92,7 @@ internal fun MainContent(
     val navigator = remember { Navigator(appState.navigationState) }
     val dialogSceneStrategy = remember { DialogSceneStrategy<NavKey>() }
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
-    val combinedSceneStrategy = dialogSceneStrategy then listDetailStrategy
+    val sceneStrategies = listOf(dialogSceneStrategy, listDetailStrategy)
     val debouncedGoBack = rememberDebouncedOnClick(debounceIntervalMs = BACK_DEBOUNCE_INTERVAL_MS) {
         navigator.goBack()
     }
@@ -130,7 +130,7 @@ internal fun MainContent(
         ) {
             NavDisplay(
                 entries = appState.navigationState.toEntries(entryProvider),
-                sceneStrategy = combinedSceneStrategy,
+                sceneStrategies = sceneStrategies,
                 onBack = { debouncedGoBack() },
                 transitionSpec = {
                     slideInHorizontally(

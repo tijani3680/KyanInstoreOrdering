@@ -11,10 +11,12 @@ object AppPermissions {
                 required = listOf(permission.RECORD_AUDIO),
                 optional = listOf(permission.BLUETOOTH_CONNECT, permission.POST_NOTIFICATIONS),
             )
+
             VERSION.SDK_INT >= VERSION_CODES.S -> PermissionGroup(
                 required = listOf(permission.RECORD_AUDIO),
                 optional = listOf(permission.BLUETOOTH_CONNECT),
             )
+
             else -> PermissionGroup(required = listOf(permission.RECORD_AUDIO))
         }
     }
@@ -28,6 +30,7 @@ object AppPermissions {
                     permission.READ_MEDIA_AUDIO,
                 ),
             )
+
             else -> PermissionGroup(required = listOf(permission.READ_EXTERNAL_STORAGE))
         }
     }
