@@ -1,4 +1,3 @@
-import com.android.build.gradle.api.AndroidBasePlugin
 import com.tijani.architecture.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -22,7 +21,7 @@ class HiltConventionPlugin : Plugin<Project> {
                 }
             }
 
-            /** Add support for Android modules, based on [AndroidBasePlugin] */
+            // Add support for Android modules, based on [AndroidBasePlugin]
             pluginManager.withPlugin("com.android.base") {
                 apply(plugin = "dagger.hilt.android.plugin")
                 dependencies {

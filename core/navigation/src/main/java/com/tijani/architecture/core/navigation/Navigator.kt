@@ -30,10 +30,12 @@ class Navigator(val state: NavigationState) {
                     goToTab(key)
                 }
             }
+
             // سناریو ۲: صفحه تمام‌صفحه است یا کلاً خارج از سیستم تب‌ها قرار دارد (مثل Onboarding)
             isFullScreen || isAtRootLevel() -> {
                 goToRootKey(key)
             }
+
             // سناریو ۳: باز کردن یک صفحه معمولی درون ساب‌استک تب فعلی
             else -> {
                 goToSubStackKey(key)

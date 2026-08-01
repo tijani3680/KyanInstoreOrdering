@@ -117,7 +117,7 @@ internal fun Project.configureJacoco(
             // https://github.com/robolectric/robolectric/issues/2230
             isIncludeNoLocationClasses = true
 
-            // Required for JDK 11 with the above
+            // Required for JDK 17 with the above
             // https://github.com/gradle/gradle/issues/5184#issuecomment-391982009
             excludes = listOf("jdk.internal.*")
         }

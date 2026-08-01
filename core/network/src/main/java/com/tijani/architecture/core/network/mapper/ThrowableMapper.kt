@@ -29,6 +29,7 @@ private fun handleHttpExceptions(ex: HttpException, json: Json): BaseException {
 
     return when (ex.code()) {
         401 -> BaseException.UnAuthorizeException(ex)
+
         400 -> networkException?.let { BaseException.BadRequestException(it.message, ex) }
             ?: BaseException.UnexpectedResponseException(ex.cause)
 

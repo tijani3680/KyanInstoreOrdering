@@ -12,6 +12,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -166,12 +167,6 @@ val DarkAndroidBackgroundTheme = BackgroundTheme(color = Color.Black)
 
 /**
  * Project theme.
- *
- * @param darkTheme Whether the theme should use a dark color scheme (follows system by default).
- * @param androidTheme Whether the theme should use the Android theme color scheme instead of the
- *        default theme.
- * @param disableDynamicTheming If `true`, disables the use of dynamic theming, even when it is
- *        supported. This parameter has no effect if [androidTheme] is `true`.
  */
 @Composable
 fun MyTheme(
@@ -183,6 +178,7 @@ fun MyTheme(
     // Color scheme
     val colorScheme = when {
         androidTheme -> if (darkTheme) DarkAndroidColorScheme else LightAndroidColorScheme
+
         !disableDynamicTheming && supportsDynamicTheming() -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -216,18 +212,35 @@ fun MyTheme(
         !disableDynamicTheming && supportsDynamicTheming() -> TintTheme(colorScheme.primary)
         else -> TintTheme()
     }
-    // Composition locals
-    CompositionLocalProvider(
-        LocalGradientColors provides gradientColors,
-        LocalBackgroundTheme provides backgroundTheme,
-        LocalTintTheme provides tintTheme,
-    ) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = MyTypography,
-            content = content,
-        )
+
+    ProvideDeviceConfiguration {
+        CompositionLocalProvider(
+            LocalGradientColors provides gradientColors,
+            LocalBackgroundTheme provides backgroundTheme,
+            LocalTintTheme provides tintTheme,
+        ) {
+            MaterialTheme(
+                colorScheme = colorScheme,
+                typography = MyTypography,
+                content = content,
+            )
+        }
     }
+}
+
+/**
+ * for Quick Access to DeviceType && Dimens in all screens
+ */
+object MyTheme {
+    val dimens: AppDimensions
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAppDimensions.current
+
+    val appScreenSize: AppScreenSize
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalScreenSize.current
 }
 
 @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
