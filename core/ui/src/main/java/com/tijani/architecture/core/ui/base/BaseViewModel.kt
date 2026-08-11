@@ -17,12 +17,13 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.plus
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 
-abstract class BaseViewModel<S : State, A : Action<S>, E : Effect, M : Mutation<S, E>> :
+abstract class BaseViewModel<S : State, A : Action<S>, E : Effect, M : Mutation<S>> :
     ViewModel() {
 
-    private val cancelableMap = mutableMapOf<KClass<out A>, Job>()
+    private val cancelableMap = ConcurrentHashMap<KClass<out A>, Job>()
 
     private val mutableState = MutableStateFlow(initialState())
     val state: StateFlow<S> = mutableState.asStateFlow()
@@ -42,44 +43,42 @@ abstract class BaseViewModel<S : State, A : Action<S>, E : Effect, M : Mutation<
 
     init {
         mutableAction
-            .onEach { action ->
-                val scope = provideScopeForAction(action)
-                observe(action, scope)
-            }
+            .onEach { action -> dispatch(action) }
             .launchIn(viewModelScope)
     }
 
-    private fun provideScopeForAction(action: A): CoroutineScope =
-        if (action.isCancellable()) {
-            val job = Job(viewModelScope.coroutineContext[Job])
-            (viewModelScope + job).also { cancelableMap[action::class] = job }
-        } else {
-            viewModelScope
-        }
-
-    private fun observe(action: A, scope: CoroutineScope) {
-//  Dispatch the action directly to the ViewModel's internal method.
+    private fun dispatch(action: A) {
+        val scope = provideScopeForAction(action)
         handleAction(action, state.value)
-            .onEach { mutation ->
-                changeState(mutation)
-                sendEffect(mutation)
-            }
-            .onCompletion {
-                if (action.isCancellable()) cancelableMap.remove(action::class)
-            }
+            .onEach(::changeState)
+            .onCompletion { releaseScope(action, scope) }
             .launchIn(scope)
+    }
+
+    private fun provideScopeForAction(action: A): CoroutineScope {
+        if (!action.isCancellable()) return viewModelScope
+        cancelableMap[action::class]?.cancel()
+        val job = Job(viewModelScope.coroutineContext[Job])
+        cancelableMap[action::class] = job
+        return viewModelScope + job
+    }
+
+    private fun releaseScope(action: A, scope: CoroutineScope) {
+        if (!action.isCancellable()) return
+        val job = scope.coroutineContext[Job] ?: return
+        cancelableMap.remove(action::class, job)
     }
 
     abstract fun handleAction(action: A, currentState: S): Flow<M>
 
     abstract fun initialState(): S
 
-    private fun sendEffect(mutation: M) {
-        mutation.reduce()?.let { mutableEffect.tryEmit(it) }
+    protected fun changeState(mutation: M) {
+        mutableState.update { currentState -> mutation.reduce(currentState) }
     }
 
-    private fun changeState(mutation: M) {
-        mutableState.update { currentState -> mutation.reduce(currentState) }
+    protected fun emitEffect(effect: E) {
+        mutableEffect.tryEmit(effect)
     }
 
     fun emitAction(action: A) {
@@ -89,7 +88,6 @@ abstract class BaseViewModel<S : State, A : Action<S>, E : Effect, M : Mutation<
     }
 
     fun cancelAction(action: A) {
-        cancelableMap[action::class]?.cancel()
-        cancelableMap.remove(action::class)
+        cancelableMap.remove(action::class)?.cancel()
     }
 }
