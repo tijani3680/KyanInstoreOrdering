@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.tijani.android.library)
     alias(libs.plugins.tijani.hilt)
-    alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose)
 }

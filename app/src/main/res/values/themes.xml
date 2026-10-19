@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Allows us to override night specific attributes in the
-         values-night folder. -->
-    <style name="NightAdjusted.Theme.TijaniArchitectureTemplate" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Allows overriding night-specific attributes in values-night -
+         kept deliberately identical to light, see values-night/themes.xml -->
+    <style name="NightAdjusted.Theme.TijaniArchitectureTemplate" parent="android:Theme.Material.Light.NoActionBar.Fullscreen">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
 
     <!-- The final theme we use -->
     <style name="Theme.TijaniArchitectureTemplate" parent="NightAdjusted.Theme.TijaniArchitectureTemplate">
         <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 
+    <!-- Parent Theme for Splash Screen -->
     <style name="NightAdjusted.Theme.Splash" parent="Theme.SplashScreen">
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
+    <!-- The Splash theme referenced in AndroidManifest.xml -->
     <style name="Theme.TijaniArchitectureTemplate.Splash" parent="NightAdjusted.Theme.Splash">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <!-- پس‌زمینه اسپلش سیستم کاملاً شفاف -->
+        <item name="windowSplashScreenBackground">@android:color/transparent</item>
+
+        <!-- آیکون بی‌رنگ و شفاف جهت عدم نمایش لوگوی سیستمی -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_transparent</item>
+
+        <!-- تم اصلی برنامه که پس از اتمام اسپلش اعمال می‌شود -->
         <item name="postSplashScreenTheme">@style/Theme.TijaniArchitectureTemplate</item>
     </style>
 

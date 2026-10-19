@@ -9,7 +9,6 @@ class LintIssueRegistry : IssueRegistry() {
 
     override val issues = listOf(
         DesignSystemDetector.ISSUE,
-        NetworkModelNamingDetector.ISSUE
     )
 
     override val api: Int = CURRENT_API

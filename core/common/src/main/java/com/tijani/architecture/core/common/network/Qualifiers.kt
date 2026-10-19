@@ -23,5 +23,17 @@ annotation class MainOkHttpClient
 annotation class AnonymousApi
 
 @Qualifier
-@Retention(AnnotationRetention.RUNTIME)
-annotation class CoreApi
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthenticatedApi
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class PaymentTerminalDesKey
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class PaymentTerminalId
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class PaymentTerminalSoftwareVersion

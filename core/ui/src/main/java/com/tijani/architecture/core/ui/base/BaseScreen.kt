@@ -5,11 +5,16 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Lifecycle.Event
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun <S : State, A : Action<S>, E : Effect, VM : BaseViewModel<S, A, E, *>> BaseScreen(
@@ -27,9 +32,17 @@ fun <S : State, A : Action<S>, E : Effect, VM : BaseViewModel<S, A, E, *>> BaseS
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(viewModel.effect) {
-        viewModel.effect.collect { effect ->
-            handleEffect(effect)
+    // The latest handleEffect, even if the screen recomposed with a new lambda after collecting began.
+    val currentHandleEffect by rememberUpdatedState(handleEffect)
+    LaunchedEffect(viewModel, lifecycleOwner) {
+        // Only while the screen is visible: effects sent in the background wait in the ViewModel's
+        // buffer until the user is back, instead of navigating behind their back.
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // Handle each effect in the same frame it is received, so it cannot be lost if the
+            // screen is torn down between receiving and handling it.
+            withContext(Dispatchers.Main.immediate) {
+                viewModel.effect.collect { effect -> currentHandleEffect(effect) }
+            }
         }
     }
 

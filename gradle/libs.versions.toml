@@ -2,10 +2,11 @@
 
 # Build tools / Gradle plugins
 # AGP and androidTools should be updated together
-androidGradlePlugin = "9.3.1"
+androidGradlePlugin = "9.4.1"
 androidTools = "32.3.1"
 androidxLintGradle = "1.0.0"
 androidDesugarJdkLibs = "2.1.5"
+zxing = "3.5.4"
 dependencyGuard = "0.5.0"
 jacoco = "0.8.12"
 ktlint = "1.8.0"
@@ -34,7 +35,8 @@ androidxSavedStateCompose = "1.5.0"
 material = "1.14.0"
 
 # Compose
-androidxComposeBom = "2026.02.01"
+#androidxComposeBom = "2026.02.01"
+androidxComposeBom = "2024.09.03"
 androidxComposeMaterial3Adaptive = "1.2.0"
 androidxComposeMaterial3AdaptiveNavigation3 = "1.3.0-alpha04"
 androidxComposeRuntimeTracing = "1.7.6"
@@ -55,6 +57,9 @@ hiltExt = "1.2.0"
 
 # Room
 room = "2.8.3"
+
+# Paging
+androidxPaging = "3.3.6"
 
 # Networking (OkHttp / Retrofit / Protobuf)
 okhttp = "5.4.0"
@@ -158,6 +163,13 @@ hilt-ext-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hi
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
+
+# Paging
+androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "androidxPaging" }
+androidx-paging-runtime = { group = "androidx.paging", name = "paging-runtime-ktx", version.ref = "androidxPaging" }
+androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "androidxPaging" }
+androidx-paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "androidxPaging" }
 
 # Coil
 coil-kt = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
@@ -221,6 +233,10 @@ pluto-exceptions-noop = { module = "com.androidpluto.plugins:exceptions-no-op", 
 # Leakcanary
 leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 
+# for create barcode
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+
+
 # Dependencies of the included build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "androidGradlePlugin" }
 android-tools-common = { group = "com.android.tools", name = "common", version.ref = "androidTools" }
@@ -228,7 +244,7 @@ compose-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
-androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "uiTestJunit4" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" ,version.ref ="uiTestJunit4"}
 spotless-gradlePlugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junit" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }

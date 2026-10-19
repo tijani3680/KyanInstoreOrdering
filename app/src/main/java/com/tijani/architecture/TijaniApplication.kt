@@ -19,7 +19,6 @@ class TijaniApplication : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         DebugInitializer.init(this)
-
         setStrictModePolicy()
     }
 

@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 
 /**
@@ -66,13 +66,13 @@ fun IconButtonPreview() {
             onCheckedChange = { },
             icon = {
                 Icon(
-                    imageVector = MyIcons.BookmarkBorder,
+                    imageVector = AppIcons.BookmarkBorder,
                     contentDescription = null,
                 )
             },
             checkedIcon = {
                 Icon(
-                    imageVector = MyIcons.Bookmark,
+                    imageVector = AppIcons.Bookmark,
                     contentDescription = null,
                 )
             },
@@ -89,13 +89,13 @@ fun IconButtonPreviewUnchecked() {
             onCheckedChange = { },
             icon = {
                 Icon(
-                    imageVector = MyIcons.BookmarkBorder,
+                    imageVector = AppIcons.BookmarkBorder,
                     contentDescription = null,
                 )
             },
             checkedIcon = {
                 Icon(
-                    imageVector = MyIcons.Bookmark,
+                    imageVector = AppIcons.Bookmark,
                     contentDescription = null,
                 )
             },

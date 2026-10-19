@@ -39,7 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 
 /**
@@ -268,14 +268,14 @@ class MyNavigationSuiteScope internal constructor(
 fun MyNavigationBarPreview() {
     val items = listOf("For you", "Saved", "Interests")
     val icons = listOf(
-        MyIcons.UpcomingBorder,
-        MyIcons.BookmarksBorder,
-        MyIcons.Grid3x3,
+        AppIcons.UpcomingBorder,
+        AppIcons.BookmarksBorder,
+        AppIcons.Grid3x3,
     )
     val selectedIcons = listOf(
-        MyIcons.Upcoming,
-        MyIcons.Bookmarks,
-        MyIcons.Grid3x3,
+        AppIcons.Upcoming,
+        AppIcons.Bookmarks,
+        AppIcons.Grid3x3,
     )
 
     MyTheme {
@@ -308,14 +308,14 @@ fun MyNavigationBarPreview() {
 fun MyNavigationRailPreview() {
     val items = listOf("For you", "Saved", "Interests")
     val icons = listOf(
-        MyIcons.UpcomingBorder,
-        MyIcons.BookmarksBorder,
-        MyIcons.Grid3x3,
+        AppIcons.UpcomingBorder,
+        AppIcons.BookmarksBorder,
+        AppIcons.Grid3x3,
     )
     val selectedIcons = listOf(
-        MyIcons.Upcoming,
-        MyIcons.Bookmarks,
-        MyIcons.Grid3x3,
+        AppIcons.Upcoming,
+        AppIcons.Bookmarks,
+        AppIcons.Grid3x3,
     )
 
     MyTheme {

@@ -17,7 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 
 /**
@@ -277,7 +277,7 @@ fun MyButtonLeadingIconPreview() {
             MyButton(
                 onClick = {},
                 text = { Text("Test button") },
-                leadingIcon = { Icon(imageVector = MyIcons.Add, contentDescription = null) },
+                leadingIcon = { Icon(imageVector = AppIcons.Add, contentDescription = null) },
             )
         }
     }

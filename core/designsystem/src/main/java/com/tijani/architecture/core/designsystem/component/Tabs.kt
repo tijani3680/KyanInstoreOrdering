@@ -2,6 +2,7 @@ package com.tijani.architecture.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SecondaryTabRow
@@ -61,6 +62,7 @@ fun MyTab(
  * @param tabs The tabs inside this tab row. Typically this will be multiple [MyTab]s. Each element
  * inside this lambda will be measured and placed evenly across the row, each taking up equal space.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyTabRow(
     selectedTabIndex: Int,

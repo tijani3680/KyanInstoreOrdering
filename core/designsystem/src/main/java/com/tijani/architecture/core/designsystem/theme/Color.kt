@@ -67,3 +67,26 @@ internal val Teal30 = Color(0xFF214D56)
 internal val Teal40 = Color(0xFF3A656F)
 internal val Teal80 = Color(0xFFA2CED9)
 internal val Teal90 = Color(0xFFBEEAF6)
+
+internal val Success = Color(0xFF4CAF50)
+internal val Warning = Color(0xFFFF9800)
+
+internal val Green = Color(0xFF18B451)
+internal val Red = Color(0xFFE31E24)
+
+// --- ۴. رنگ‌های معنایی پیام (Message/Banner Semantic Colors) ---
+// success از همون سبزِ ProgressBar استفاده می‌کند تا با نوار پیشرفتِ پرداخت هم‌خوان باشد.
+internal val SuccessGreenContainer = Color(0xFFDCF5E3)
+internal val OnSuccessGreenContainer = Color(0xFF0B4020)
+
+// error از KyanBrandRed (رنگ اختصاصی برند) استفاده می‌کند.
+internal val ErrorRedContainer = Color(0xFFFDE1DE)
+internal val OnErrorRedContainer = Color(0xFF5C0F0C)
+
+internal val WarningAmber = Color(0xFFF5A623)
+internal val WarningAmberContainer = Color(0xFFFFF1D6)
+internal val OnWarningAmberContainer = Color(0xFF5C3D06)
+
+internal val InfoBlue = Color(0xFF3B82F6)
+internal val InfoBlueContainer = Color(0xFFE1EEFF)
+internal val OnInfoBlueContainer = Color(0xFF0B3A75)

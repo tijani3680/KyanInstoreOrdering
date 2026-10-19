@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 
 /**
@@ -48,7 +48,7 @@ fun MyFilterChip(
         leadingIcon = if (selected) {
             {
                 Icon(
-                    imageVector = MyIcons.Check,
+                    imageVector = AppIcons.Add,
                     contentDescription = null,
                 )
             }

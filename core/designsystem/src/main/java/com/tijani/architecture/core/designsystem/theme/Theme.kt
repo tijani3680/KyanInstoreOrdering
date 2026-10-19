@@ -13,8 +13,11 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
 /**
@@ -173,6 +176,7 @@ fun MyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     androidTheme: Boolean = false,
     disableDynamicTheming: Boolean = true,
+    detectionStrategy: DetectionStrategy = DetectionStrategy.STANDARD_DP,
     content: @Composable () -> Unit,
 ) {
     // Color scheme
@@ -213,15 +217,68 @@ fun MyTheme(
         else -> TintTheme()
     }
 
-    ProvideDeviceConfiguration {
-        CompositionLocalProvider(
-            LocalGradientColors provides gradientColors,
-            LocalBackgroundTheme provides backgroundTheme,
-            LocalTintTheme provides tintTheme,
-        ) {
+    val defaultExtendedColors = ExtendedColors(
+        success = Success,
+        warning = Warning,
+        messageSuccess = MessageTypeColors(
+            container = SuccessGreenContainer,
+            onContainer = OnSuccessGreenContainer,
+            accent = Green,
+        ),
+        messageError = MessageTypeColors(
+            container = ErrorRedContainer,
+            onContainer = OnErrorRedContainer,
+            accent = Red,
+        ),
+        messageWarning = MessageTypeColors(
+            container = WarningAmberContainer,
+            onContainer = OnWarningAmberContainer,
+            accent = WarningAmber,
+        ),
+        messageInfo = MessageTypeColors(
+            container = InfoBlueContainer,
+            onContainer = OnInfoBlueContainer,
+            accent = InfoBlue,
+        ),
+    )
+
+    // Density override, chosen based on the active detection strategy:
+    // 1. KIOSK_HARDWARE: density is locked to 1.0f (so 1dp == 1px exactly).
+    //    Screen-size classification in this mode already uses raw physical
+    //    pixels (see calculateKioskScreenSize), so locking density this way
+    //    makes every dp/sp value in AppDimensions/AppTypography map directly
+    //    to a fixed pixel count — the UI renders identically regardless of
+    //    whatever densityDpi the device's firmware happens to report. This
+    //    guarantees consistent pixel sizing (and thus a consistent tier
+    //    classification) across kiosks, but it does NOT guarantee the same
+    //    physical cm/inch size if two kiosks share a resolution while having
+    //    different actual panel sizes — that trade-off is intentional here.
+    // 2. STANDARD_DP: density follows the system's natural value, since
+    //    classification in this mode is based on smallestScreenWidthDp
+    //    (which itself already factors in density).
+    // fontScale is pinned to 1.0f in both cases: kiosks are shared/public
+    // devices, so a previous user's system-level "font size" accessibility
+    // setting must not silently rescale our carefully sized layouts for the
+    // next person.
+    val currentDensity = LocalDensity.current
+    val effectiveDensity = remember(currentDensity, detectionStrategy) {
+        when (detectionStrategy) {
+            DetectionStrategy.KIOSK_HARDWARE -> Density(density = 1.0f, fontScale = 1.0f)
+            DetectionStrategy.STANDARD_DP -> Density(density = currentDensity.density, fontScale = 1.0f)
+        }
+    }
+
+    CompositionLocalProvider(
+        LocalDensity provides effectiveDensity,
+        LocalGradientColors provides defaultGradientColors,
+        LocalBackgroundTheme provides defaultBackgroundTheme,
+        LocalTintTheme provides tintTheme,
+        LocalExtendedColors provides defaultExtendedColors,
+    ) {
+        ProvideDeviceConfiguration(strategy = detectionStrategy) {
             MaterialTheme(
                 colorScheme = colorScheme,
-                typography = MyTypography,
+                typography = LocalAppTypography.current,
                 content = content,
             )
         }
@@ -237,10 +294,20 @@ object MyTheme {
         @ReadOnlyComposable
         get() = LocalAppDimensions.current
 
+    val typography
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAppTypography.current
+
     val appScreenSize: AppScreenSize
         @Composable
         @ReadOnlyComposable
         get() = LocalScreenSize.current
+
+    val extendedColors: ExtendedColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalExtendedColors.current
 }
 
 @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)

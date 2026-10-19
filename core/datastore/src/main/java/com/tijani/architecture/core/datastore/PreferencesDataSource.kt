@@ -1,7 +1,6 @@
 package com.tijani.architecture.core.datastore
 
 import androidx.datastore.core.DataStore
-import com.tijani.architecture.core.model.IpInfo
 import com.tijani.architecture.core.model.UserData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -12,52 +11,48 @@ class PreferencesDataSource @Inject constructor(
 ) {
 
     val userData: Flow<UserData> = dataStore.data.map { preferences ->
-        val ipInfo = IpInfo(
-            country = preferences.ipInfo.country.ifEmpty { null },
-            query = preferences.ipInfo.query.ifEmpty { null },
-        )
-
         UserData(
-            ipInfo = ipInfo,
-            stringTest = preferences.stringTest,
-            booleanTest = preferences.booleanTest,
-            longTest = preferences.longTest,
+            serverBaseUrl = preferences.serverBaseUrl.ifEmpty { null },
+            accessToken = preferences.accessToken.ifEmpty { null },
+            deviceSession = preferences.deviceSession.ifEmpty { null },
         )
     }
 
-    suspend fun saveIpInfo(ipInfo: IpInfo) {
+    suspend fun saveServerBaseUrl(baseUrl: String) {
         dataStore.updateData { currentPreferences ->
             currentPreferences.toBuilder()
-                .setIpInfo(
-                    IpInfoProto.newBuilder()
-                        .setCountry(ipInfo.country.orEmpty())
-                        .setQuery(ipInfo.query.orEmpty())
-                        .build(),
-                )
+                .setServerBaseUrl(baseUrl)
                 .build()
         }
     }
 
-    suspend fun saveStringTest(value: String) {
+    suspend fun saveTokens(accessToken: String, deviceSession: String?) {
+        dataStore.updateData { currentPreferences ->
+            val builder = currentPreferences.toBuilder()
+                .setAccessToken(accessToken)
+
+            if (deviceSession != null) {
+                builder.setDeviceSession(deviceSession)
+            } else {
+                builder.clearDeviceSession()
+            }
+
+            builder.build()
+        }
+    }
+
+    suspend fun clearAccessToken() {
         dataStore.updateData { currentPreferences ->
             currentPreferences.toBuilder()
-                .setStringTest(value)
+                .clearAccessToken()
                 .build()
         }
     }
 
-    suspend fun saveBooleanTest(value: Boolean) {
+    suspend fun clearDeviceSession() {
         dataStore.updateData { currentPreferences ->
             currentPreferences.toBuilder()
-                .setBooleanTest(value)
-                .build()
-        }
-    }
-
-    suspend fun saveLongTest(value: Long) {
-        dataStore.updateData { currentPreferences ->
-            currentPreferences.toBuilder()
-                .setLongTest(value)
+                .clearDeviceSession()
                 .build()
         }
     }

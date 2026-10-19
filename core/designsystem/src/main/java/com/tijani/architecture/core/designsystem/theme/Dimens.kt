@@ -39,4 +39,14 @@ val ExpandedDimensions = AppDimensions(
     isScrollableByDefault = false,
 )
 
+val LargeFormatDimensions = AppDimensions(
+    paddingExtraSmall = 4.dp,
+    paddingSmall = 8.dp,
+    paddingMedium = 24.dp,
+    paddingLarge = 32.dp,
+    minTouchTargetSize = 48.dp,
+    defaultButtonHeight = 52.dp,
+    isScrollableByDefault = false,
+)
+
 val LocalAppDimensions = staticCompositionLocalOf { MediumDimensions }

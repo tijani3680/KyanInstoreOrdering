@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 
 /**
@@ -53,7 +53,7 @@ fun MyViewToggleButton(
             text = if (expanded) expandedText else compactText,
             trailingIcon = {
                 Icon(
-                    imageVector = if (expanded) MyIcons.ViewDay else MyIcons.ShortText,
+                    imageVector = if (expanded) AppIcons.ViewDay else AppIcons.ShortText,
                     contentDescription = null,
                 )
             },

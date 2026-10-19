@@ -19,7 +19,9 @@ class Navigator(val state: NavigationState) {
      * @param key کلید مقصد
      * @param isFullScreen اگر true باشد، صفحه بدون Bottom Bar و در پشته اصلی باز می‌شود.
      */
-    fun navigate(key: NavKey, isFullScreen: Boolean = false) {
+    fun navigate(key: NavKey, isFullScreen: Boolean? = null) {
+        val fullScreen = resolveFullScreen(key, isFullScreen)
+
         when {
             // سناریو ۱: کلید ورودی یکی از تب‌های اصلی پایینی است.
             // اگر همان تب فعلی باشد، ساب‌استکش خالی می‌شود؛ در غیر این صورت به آن تب می‌رویم.
@@ -32,7 +34,7 @@ class Navigator(val state: NavigationState) {
             }
 
             // سناریو ۲: صفحه تمام‌صفحه است یا کلاً خارج از سیستم تب‌ها قرار دارد (مثل Onboarding)
-            isFullScreen || isAtRootLevel() -> {
+            fullScreen || isAtRootLevel() -> {
                 goToRootKey(key)
             }
 
@@ -94,9 +96,9 @@ class Navigator(val state: NavigationState) {
         key: NavKey,
         popUpToKey: NavKey?,
         inclusive: Boolean = false,
-        isFullScreen: Boolean = false,
+        isFullScreen: Boolean? = null,
     ) {
-        val targetStack = getTargetStack(isFullScreen) ?: return
+        val targetStack = getTargetStack(resolveFullScreen(key, isFullScreen)) ?: return
 
         if (popUpToKey == null) {
             // کل پشته را خالی کن
@@ -119,9 +121,11 @@ class Navigator(val state: NavigationState) {
 
     /**
      * جایگزین کردن آخرین صفحه پشته فعلی با صفحه جدید (پرکاربرد برای اسپلش به لاگین/مخفی کردن تاریخچه).
+     *
+     * @param isFullScreen همان معنای [navigate]: null یعنی از [FullScreenNavKey] بودنِ [key] پیروی کن.
      */
-    fun navigateAndReplaceTop(key: NavKey, isFullScreen: Boolean = false) {
-        val targetStack = getTargetStack(isFullScreen) ?: return
+    fun navigateAndReplaceTop(key: NavKey, isFullScreen: Boolean? = null) {
+        val targetStack = getTargetStack(resolveFullScreen(key, isFullScreen)) ?: return
 
         targetStack.apply {
             if (isNotEmpty()) {
@@ -129,6 +133,25 @@ class Navigator(val state: NavigationState) {
             }
             add(key)
         }
+    }
+
+    /**
+     * پاک کردن تمام پشته‌ها و انتقال کاربر به صفحه‌ی لاگین (در هنگام اکسپایر شدن توکن)
+     */
+
+    fun resetTo(loginKey: NavKey) {
+        state.subStacks.forEach { (tabKey, subStack) ->
+            subStack.apply {
+                clear()
+                add(tabKey)
+            }
+        }
+        state.tabStack.apply {
+            clear()
+            add(state.tabStartKey)
+        }
+        state.rootStack.clear()
+        state.rootStack.add(loginKey)
     }
 
     /**
@@ -182,6 +205,10 @@ class Navigator(val state: NavigationState) {
     /** آیا کاربر هنوز در پشته ریشه است و به سیستم تب‌ها وارد نشده (مثلاً در Onboarding)؟ */
     private fun isAtRootLevel(): Boolean =
         state.currentRootKey !in state.tabKeys && state.currentRootKey != state.tabStartKey
+
+    /** override صریحِ فراخواننده اولویت دارد؛ در غیر این صورت کلیدهای [FullScreenNavKey] تمام‌صفحه‌اند. */
+    private fun resolveFullScreen(key: NavKey, isFullScreen: Boolean?): Boolean =
+        isFullScreen ?: (key is FullScreenNavKey)
 
     /** تابع کمکیِ داخلی برای بازگرداندن پشته‌ی فعال بر اساس موقعیت کاربر. */
     private fun getTargetStack(isFullScreen: Boolean): NavBackStack<NavKey>? {

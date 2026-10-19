@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
@@ -15,8 +16,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 import com.tijani.architecture.core.domain.api.OnlineStatusProvider
+import com.tijani.architecture.core.navigation.EntryInstaller
 import com.tijani.architecture.feature.onboard.api.navigation.OnboardNavKey
 import com.tijani.architecture.ui.MainApp
+import com.tijani.architecture.ui.SplashScreen
 import com.tijani.architecture.ui.rememberMainAppState
 import com.tijani.architecture.util.isSystemInDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,6 +36,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var onlineStatusProvider: OnlineStatusProvider
+
+    @Inject
+    lateinit var entryInstallers: Set<@JvmSuppressWildcards EntryInstaller>
 
     private val viewModel: MainActivityViewModel by viewModels()
 
@@ -96,13 +102,23 @@ class MainActivity : ComponentActivity() {
                 rootStartKey = OnboardNavKey,
                 onlineStatusProvider = onlineStatusProvider,
             )
+            var isSplashVisible by remember { mutableStateOf(true) }
 
             MyTheme(
                 darkTheme = themeSettings.darkTheme,
                 androidTheme = themeSettings.androidTheme,
                 disableDynamicTheming = themeSettings.disableDynamicTheming,
             ) {
-                MainApp(appState)
+                if (isSplashVisible) {
+                    SplashScreen(
+                        onSplashFinished = { isSplashVisible = false },
+                    )
+                } else {
+                    MainApp(
+                        appState = appState,
+                        entryInstallers = entryInstallers,
+                    )
+                }
             }
         }
     }

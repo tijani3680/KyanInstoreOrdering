@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,9 +69,9 @@ private fun MyTopAppBarPreview() {
     MyTheme {
         MyTopAppBar(
             titleRes = R.string.untitled,
-            navigationIcon = MyIcons.Search,
+            navigationIcon = AppIcons.Search,
             navigationIconContentDescription = "Navigation icon",
-            actionIcon = MyIcons.MoreVert,
+            actionIcon = AppIcons.MoreVert,
             actionIconContentDescription = "Action icon",
         )
     }

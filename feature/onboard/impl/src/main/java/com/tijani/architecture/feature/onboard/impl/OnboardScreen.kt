@@ -23,11 +23,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.tijani.architecture.core.designsystem.component.MyButton
-import com.tijani.architecture.core.designsystem.icon.MyIcons
+import com.tijani.architecture.core.designsystem.icon.AppIcons
 import com.tijani.architecture.core.designsystem.theme.MyTheme
 import com.tijani.architecture.core.ui.base.BaseScreen
 import com.tijani.architecture.core.ui.util.DevicePreviews
-import com.tijani.architecture.feature.onboard.impl.OnboardingEffect.ShowToast
 
 @Composable
 fun OnboardScreen(
@@ -38,17 +37,12 @@ fun OnboardScreen(
     BaseScreen(
         viewModel = viewModel,
         handleEffect = { effect ->
-            when (effect) {
-                is ShowToast -> {
-                }
-            }
         },
         onStart = { emit ->
-            emit(OnboardingAction.GetData)
         },
     ) { _, emitAction, _ ->
         OnboardContent(
-            onStartClick = { emitAction(OnboardingAction.ChangeUserData) },
+            onStartClick = { },
             modifier = modifier,
         )
     }
@@ -79,7 +73,7 @@ internal fun OnboardContent(
         verticalArrangement = Arrangement.SpaceEvenly,
     ) {
         Icon(
-            imageVector = MyIcons.Person,
+            imageVector = AppIcons.Person,
             contentDescription = "Launch Icon",
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(120.dp),

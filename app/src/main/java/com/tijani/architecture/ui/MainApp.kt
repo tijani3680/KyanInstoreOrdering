@@ -37,6 +37,7 @@ import com.tijani.architecture.R
 import com.tijani.architecture.core.designsystem.component.MyBackground
 import com.tijani.architecture.core.designsystem.component.MyGradientBackground
 import com.tijani.architecture.core.designsystem.theme.GradientColors
+import com.tijani.architecture.core.navigation.EntryInstaller
 import com.tijani.architecture.core.navigation.LocalNavResultStore
 import com.tijani.architecture.core.navigation.NavResultStore
 import com.tijani.architecture.core.navigation.Navigator
@@ -52,6 +53,8 @@ private const val NAV_TRANSITION_DURATION_MS = 300
 @Composable
 fun MainApp(
     appState: MainAppState,
+    entryInstallers: Set<EntryInstaller>,
+
     modifier: Modifier = Modifier,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
 ) {
@@ -76,7 +79,10 @@ fun MainApp(
                 LocalSnackbarHostState provides snackbarHostState,
                 LocalNavResultStore provides navResultStore,
             ) {
-                MainContent(appState = appState)
+                MainContent(
+                    appState = appState,
+                    entryInstallers = entryInstallers,
+                )
             }
         }
     }
@@ -86,10 +92,11 @@ fun MainApp(
 @Composable
 internal fun MainContent(
     appState: MainAppState,
+    entryInstallers: Set<EntryInstaller>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val navigator = remember { Navigator(appState.navigationState) }
+    val navigator = remember(appState.navigationState) { Navigator(appState.navigationState) }
     val dialogSceneStrategy = remember { DialogSceneStrategy<NavKey>() }
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
     val sceneStrategies = listOf(dialogSceneStrategy, listDetailStrategy)
@@ -97,8 +104,10 @@ internal fun MainContent(
         navigator.goBack()
     }
 
-    val entryProvider = entryProvider {
-        onboardEntry(navigator)
+    val entryProvider = remember(navigator, entryInstallers) {
+        entryProvider<NavKey> {
+            entryInstallers.forEach { it.install(this, navigator) }
+        }
     }
 
     // دریافت وضعیت نمایش Bottom Bar از استیت هوشمند جدیدمان

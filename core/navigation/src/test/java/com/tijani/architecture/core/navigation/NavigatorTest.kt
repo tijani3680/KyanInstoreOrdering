@@ -3,6 +3,9 @@ package com.tijani.architecture.core.navigation
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.google.common.truth.Truth.assertThat
+import com.tijani.architecture.core.navigation.FullScreenNavKey
+import com.tijani.architecture.core.navigation.NavigationState
+import com.tijani.architecture.core.navigation.Navigator
 import org.junit.Before
 import org.junit.Test
 
@@ -15,6 +18,7 @@ private object TestTabC : NavKey
 private object TestScreenX : NavKey
 private object TestScreenY : NavKey
 private object TestFullScreenKey : NavKey
+private object TestMarkedFullScreenKey : NavKey, FullScreenNavKey
 
 class NavigatorTest {
 
@@ -398,6 +402,42 @@ class NavigatorTest {
         assertThat(navigationState.rootStack).containsExactly(TestFullScreenKey).inOrder()
     }
 
+    @Test
+    fun navigateAndPopUpTo_fullScreenNavKey_targetsRootStackWithoutFlag() {
+        enterTabWorld()
+        navigator.navigate(TestScreenX)
+
+        navigator.navigateAndPopUpTo(TestMarkedFullScreenKey, popUpToKey = tabStartKey)
+
+        assertThat(navigationState.rootStack).containsExactly(
+            tabStartKey,
+            TestMarkedFullScreenKey,
+        ).inOrder()
+        assertThat(navigationState.subStacks[TestTabA]).containsExactly(
+            TestTabA,
+            TestScreenX,
+        ).inOrder()
+        assertThat(navigationState.shouldShowBottomBar).isFalse()
+    }
+
+    @Test
+    fun navigateAndPopUpTo_fullScreenNavKey_canBeOverriddenToStayInsideTab() {
+        enterTabWorld()
+        navigator.navigate(TestScreenX)
+
+        navigator.navigateAndPopUpTo(
+            TestMarkedFullScreenKey,
+            popUpToKey = TestTabA,
+            isFullScreen = false,
+        )
+
+        assertThat(navigationState.rootStack).containsExactly(tabStartKey).inOrder()
+        assertThat(navigationState.subStacks[TestTabA]).containsExactly(
+            TestTabA,
+            TestMarkedFullScreenKey,
+        ).inOrder()
+    }
+
     // ---------------------------------------------------------------------
     // navigateAndReplaceTop()
     // ---------------------------------------------------------------------
@@ -420,5 +460,35 @@ class NavigatorTest {
         navigator.navigateAndReplaceTop(TestFullScreenKey, isFullScreen = true)
 
         assertThat(navigationState.rootStack).containsExactly(TestFullScreenKey).inOrder()
+    }
+
+    @Test
+    fun navigateAndReplaceTop_fullScreenNavKey_replacesTopOfRootStackWithoutFlag() {
+        enterTabWorld()
+        navigator.navigate(TestFullScreenKey, isFullScreen = true)
+
+        navigator.navigateAndReplaceTop(TestMarkedFullScreenKey)
+
+        assertThat(navigationState.rootStack).containsExactly(
+            tabStartKey,
+            TestMarkedFullScreenKey,
+        ).inOrder()
+        assertThat(navigationState.subStacks[TestTabA]).containsExactly(
+            TestTabA,
+        ).inOrder()
+    }
+
+    @Test
+    fun navigateAndReplaceTop_fullScreenNavKey_canBeOverriddenToStayInsideTab() {
+        enterTabWorld()
+        navigator.navigate(TestScreenX)
+
+        navigator.navigateAndReplaceTop(TestMarkedFullScreenKey, isFullScreen = false)
+
+        assertThat(navigationState.rootStack).containsExactly(tabStartKey).inOrder()
+        assertThat(navigationState.subStacks[TestTabA]).containsExactly(
+            TestTabA,
+            TestMarkedFullScreenKey,
+        ).inOrder()
     }
 }
