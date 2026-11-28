@@ -46,16 +46,26 @@ fun <S : State, A : Action<S>, E : Effect, VM : BaseViewModel<S, A, E, *>> BaseS
         }
     }
 
-    LaunchedEffect(Unit) {
-        onStart?.invoke(viewModel::emitAction)
-    }
+    // The latest callbacks, so the lifecycle observer below never calls a stale lambda.
+    val currentOnStart by rememberUpdatedState(onStart)
+    val currentOnStop by rememberUpdatedState(onStop)
 
-    DisposableEffect(lifecycleOwner) {
+    // Symmetric start/stop: onStart runs on EVERY ON_START (first entry, return from background,
+    // screen turned back on), mirroring onStop which runs on every ON_STOP. Previously onStart ran
+    // only once per composition, so after a screen off/on cycle onStop had released resources
+    // that onStart never restored.
+    DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Event.ON_STOP) {
-                coroutineScope.launch {
-                    onStop?.invoke(viewModel::emitAction)
+            when (event) {
+                Event.ON_START -> coroutineScope.launch {
+                    currentOnStart?.invoke(viewModel::emitAction)
                 }
+
+                Event.ON_STOP -> coroutineScope.launch {
+                    currentOnStop?.invoke(viewModel::emitAction)
+                }
+
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
