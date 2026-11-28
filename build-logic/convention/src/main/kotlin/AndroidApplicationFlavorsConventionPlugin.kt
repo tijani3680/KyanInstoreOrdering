@@ -1,6 +1,6 @@
 
 import com.android.build.api.dsl.ApplicationExtension
-import com.tijani.architecture.configureFlavors
+import com.kyansoftco.instore.ordering.configureFlavors
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure

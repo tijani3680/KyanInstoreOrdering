@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tijani.architecture.core.designsystem"
+    namespace = "com.kyansoftco.instore.ordering.core.designsystem"
     testOptions.unitTests.isIncludeAndroidResources = true
     defaultConfig{
         consumerProguardFiles("src/main/keepRules/rules.keep")

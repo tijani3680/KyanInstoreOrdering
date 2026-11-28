@@ -1,4 +1,4 @@
-import com.tijani.architecture.BaseBuildType
+import com.kyansoftco.instore.ordering.BaseBuildType
 import java.io.File
 import java.util.Properties
 
@@ -24,7 +24,7 @@ if (localPropertiesFile.exists()) {
 
 android {
     defaultConfig {
-        applicationId = "com.tijani.architecture"
+        applicationId = "com.kyansoftco.instore.ordering"
         versionCode = 1
         versionName = "1.0.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
     }
@@ -81,7 +81,7 @@ android {
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
-    namespace = "com.tijani.architecture"
+    namespace = "com.kyansoftco.instore.ordering"
 }
 
 dependencies {

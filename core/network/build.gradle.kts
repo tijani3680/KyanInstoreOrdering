@@ -15,7 +15,7 @@ android {
     buildFeatures {
         buildConfig = true
     }
-    namespace = "com.tijani.architecture.core.network"
+    namespace = "com.kyansoftco.instore.ordering.core.network"
     testOptions.unitTests.isIncludeAndroidResources = true
     defaultConfig{
         consumerProguardFiles("src/main/keepRules/rules.keep")

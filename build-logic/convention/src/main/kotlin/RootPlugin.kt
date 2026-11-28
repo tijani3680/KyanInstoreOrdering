@@ -1,6 +1,6 @@
 
-import com.tijani.architecture.configureGraphTasks
-import com.tijani.architecture.configureSpotlessForRootProject
+import com.kyansoftco.instore.ordering.configureGraphTasks
+import com.kyansoftco.instore.ordering.configureSpotlessForRootProject
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.configuration.BuildFeatures

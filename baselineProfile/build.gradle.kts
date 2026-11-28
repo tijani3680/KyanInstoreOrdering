@@ -1,4 +1,4 @@
-import com.tijani.architecture.configureFlavors
+import com.kyansoftco.instore.ordering.configureFlavors
 
 plugins {
     alias(libs.plugins.tijani.android.test)
@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tijani.architecture.baselineprofile"
+    namespace = "com.kyansoftco.instore.ordering.baselineprofile"
 
     defaultConfig {
         minSdk = 28

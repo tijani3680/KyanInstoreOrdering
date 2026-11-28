@@ -55,8 +55,8 @@ from pathlib import Path
 
 # --- CONFIGURATION ---
 # Set your package names here
-DEFAULT_OLD_PKG = "com.kyan.nour"
-DEFAULT_NEW_PKG = "com.tijani.architecture"
+DEFAULT_OLD_PKG = "com.tijani.architecture"
+DEFAULT_NEW_PKG = "com.kyansoftco.instore.ordering"
 
 # Directories to ignore
 IGNORED_DIR_NAMES = {".git", ".gradle", ".idea", "build", "node_modules", ".kotlin", "out"}

@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.tijani.architecture.feature.onboard.api"
+    namespace = "com.kyansoftco.instore.ordering.feature.onboard.api"
 }

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tijani.architecture.core.navigation"
+    namespace = "com.kyansoftco.instore.ordering.core.navigation"
     defaultConfig{
         consumerProguardFiles("src/main/keepRules/rules.keep")
     }

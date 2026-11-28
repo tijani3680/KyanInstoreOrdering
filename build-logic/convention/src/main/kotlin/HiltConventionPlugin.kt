@@ -1,4 +1,4 @@
-import com.tijani.architecture.libs
+import com.kyansoftco.instore.ordering.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply

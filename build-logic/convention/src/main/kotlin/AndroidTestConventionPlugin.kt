@@ -1,8 +1,8 @@
 
 
 import com.android.build.api.dsl.TestExtension
-import com.tijani.architecture.configureGradleManagedDevices
-import com.tijani.architecture.configureKotlinAndroid
+import com.kyansoftco.instore.ordering.configureGradleManagedDevices
+import com.kyansoftco.instore.ordering.configureKotlinAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply

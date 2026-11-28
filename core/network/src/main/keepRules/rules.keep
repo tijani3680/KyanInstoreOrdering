@@ -6,4 +6,4 @@
     @retrofit2.http.** <methods>;
 }
 
--keep interface com.tijani.architecture.core.network.** { *; }
+-keep interface com.kyansoftco.instore.ordering.core.network.** { *; }

@@ -1,10 +1,10 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
-import com.tijani.architecture.configureBadgingTasks
-import com.tijani.architecture.configureGradleManagedDevices
-import com.tijani.architecture.configureKotlinAndroid
-import com.tijani.architecture.configurePrintApksTask
-import com.tijani.architecture.configureSpotlessForAndroid
+import com.kyansoftco.instore.ordering.configureBadgingTasks
+import com.kyansoftco.instore.ordering.configureGradleManagedDevices
+import com.kyansoftco.instore.ordering.configureKotlinAndroid
+import com.kyansoftco.instore.ordering.configurePrintApksTask
+import com.kyansoftco.instore.ordering.configureSpotlessForAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply

@@ -35,7 +35,7 @@ check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
     """.trimIndent()
 }
 
-rootProject.name = "TijaniArchitectureTemplate"
+rootProject.name = "InstoreOrdering"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":app")

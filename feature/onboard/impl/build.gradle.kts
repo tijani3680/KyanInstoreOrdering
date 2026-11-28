@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tijani.architecture.feature.onboard.impl"
+    namespace = "com.kyansoftco.instore.ordering.feature.onboard.impl"
 }
 
 dependencies {
