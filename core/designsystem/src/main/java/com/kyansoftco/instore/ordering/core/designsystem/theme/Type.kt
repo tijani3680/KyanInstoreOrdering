@@ -14,8 +14,11 @@ import androidx.compose.ui.unit.sp
  * viewing distance changes with device class: a handheld POS/PDA is read from
  * ~20-30cm like a phone, a standard tablet/kiosk from arm's length, and a large
  * standalone/storefront kiosk (21"+) often from a few steps away while standing.
- * Font sizes scale up per tier to stay legible at that distance, not just to
- * fill space.
+ *
+ * Sizes follow the Material 3 type scale at the Compact tier and grow gradually per
+ * tier. Every style is monotonic: a larger tier never uses a smaller size than a
+ * smaller tier. Line heights are ~1.4-1.6x the font size, which suits Persian text
+ * (Vazirmatn has tall ascenders/descenders and clips easily with tight line heights).
  */
 
 // -----------------------------------------------------------------------------
@@ -142,76 +145,76 @@ private fun createTypography(
 // TYPOGRAPHY TIERS
 // -----------------------------------------------------------------------------
 
-// Handheld POS/PDA - held close like a phone, but often read quickly on the move
+// Handheld POS/PDA and phones - held close, read quickly. Closest to the Material 3 baseline.
 val CompactTypography = createTypography(
-    displayLargeSize = 46.sp, displayLargeLineHeight = 54.sp,
-    displayMediumSize = 37.sp, displayMediumLineHeight = 47.sp,
-    headlineLargeSize = 46.sp, headlineLargeLineHeight = 54.sp,
-    headlineMediumSize = 38.sp, headlineMediumLineHeight = 46.sp,
-    headlineSmallSize = 34.sp, headlineSmallLineHeight = 42.sp,
-    titleLargeSize = 30.sp, titleLargeLineHeight = 38.sp,
-    titleMediumSize = 31.sp, titleMediumLineHeight = 39.sp,
-    titleSmallSize = 23.sp, titleSmallLineHeight = 31.sp,
-    bodyLargeSize = 25.sp, bodyLargeLineHeight = 35.sp,
-    bodyMediumSize = 21.sp, bodyMediumLineHeight = 29.sp,
-    bodySmallSize = 20.sp, bodySmallLineHeight = 25.sp,
-    labelLargeSize = 19.sp, labelLargeLineHeight = 22.sp,
-    labelMediumSize = 20.sp, labelMediumLineHeight = 24.sp,
-    labelSmallSize = 19.sp, labelSmallLineHeight = 23.sp,
+    displayLargeSize = 40.sp, displayLargeLineHeight = 48.sp,
+    displayMediumSize = 34.sp, displayMediumLineHeight = 42.sp,
+    headlineLargeSize = 28.sp, headlineLargeLineHeight = 36.sp,
+    headlineMediumSize = 24.sp, headlineMediumLineHeight = 32.sp,
+    headlineSmallSize = 22.sp, headlineSmallLineHeight = 30.sp,
+    titleLargeSize = 20.sp, titleLargeLineHeight = 28.sp,
+    titleMediumSize = 16.sp, titleMediumLineHeight = 24.sp,
+    titleSmallSize = 14.sp, titleSmallLineHeight = 22.sp,
+    bodyLargeSize = 16.sp, bodyLargeLineHeight = 26.sp,
+    bodyMediumSize = 14.sp, bodyMediumLineHeight = 22.sp,
+    bodySmallSize = 12.sp, bodySmallLineHeight = 18.sp,
+    labelLargeSize = 14.sp, labelLargeLineHeight = 20.sp,
+    labelMediumSize = 12.sp, labelMediumLineHeight = 18.sp,
+    labelSmallSize = 11.sp, labelSmallLineHeight = 16.sp,
 )
 
 // Standard Mobile / Tablets / Small Kiosks
 val MediumTypography = createTypography(
-    displayLargeSize = 54.sp, displayLargeLineHeight = 62.sp,
-    displayMediumSize = 44.sp, displayMediumLineHeight = 52.sp,
-    headlineLargeSize = 54.sp, headlineLargeLineHeight = 62.sp,
-    headlineMediumSize = 44.sp, headlineMediumLineHeight = 52.sp,
-    headlineSmallSize = 38.sp, headlineSmallLineHeight = 46.sp,
-    titleLargeSize = 34.sp, titleLargeLineHeight = 42.sp,
-    titleMediumSize = 28.sp, titleMediumLineHeight = 36.sp,
-    titleSmallSize = 22.sp, titleSmallLineHeight = 30.sp,
-    bodyLargeSize = 27.sp, bodyLargeLineHeight = 37.sp,
-    bodyMediumSize = 23.sp, bodyMediumLineHeight = 31.sp,
-    bodySmallSize = 18.sp, bodySmallLineHeight = 26.sp,
-    labelLargeSize = 17.sp, labelLargeLineHeight = 22.sp,
-    labelMediumSize = 16.sp, labelMediumLineHeight = 20.sp,
-    labelSmallSize = 15.sp, labelSmallLineHeight = 19.sp,
+    displayLargeSize = 48.sp, displayLargeLineHeight = 56.sp,
+    displayMediumSize = 40.sp, displayMediumLineHeight = 48.sp,
+    headlineLargeSize = 32.sp, headlineLargeLineHeight = 40.sp,
+    headlineMediumSize = 28.sp, headlineMediumLineHeight = 36.sp,
+    headlineSmallSize = 24.sp, headlineSmallLineHeight = 32.sp,
+    titleLargeSize = 22.sp, titleLargeLineHeight = 30.sp,
+    titleMediumSize = 17.sp, titleMediumLineHeight = 26.sp,
+    titleSmallSize = 15.sp, titleSmallLineHeight = 22.sp,
+    bodyLargeSize = 17.sp, bodyLargeLineHeight = 27.sp,
+    bodyMediumSize = 15.sp, bodyMediumLineHeight = 24.sp,
+    bodySmallSize = 13.sp, bodySmallLineHeight = 20.sp,
+    labelLargeSize = 15.sp, labelLargeLineHeight = 22.sp,
+    labelMediumSize = 13.sp, labelMediumLineHeight = 18.sp,
+    labelSmallSize = 12.sp, labelSmallLineHeight = 16.sp,
 )
 
 // Standard Kiosks (15"-17") - read from arm's length
 val ExpandedTypography = createTypography(
-    displayLargeSize = 64.sp, displayLargeLineHeight = 72.sp,
-    displayMediumSize = 52.sp, displayMediumLineHeight = 60.sp,
-    headlineLargeSize = 64.sp, headlineLargeLineHeight = 72.sp,
-    headlineMediumSize = 52.sp, headlineMediumLineHeight = 60.sp,
-    headlineSmallSize = 44.sp, headlineSmallLineHeight = 52.sp,
-    titleLargeSize = 38.sp, titleLargeLineHeight = 46.sp,
-    titleMediumSize = 30.sp, titleMediumLineHeight = 40.sp,
-    titleSmallSize = 23.sp, titleSmallLineHeight = 33.sp,
-    bodyLargeSize = 31.sp, bodyLargeLineHeight = 41.sp,
-    bodyMediumSize = 26.sp, bodyMediumLineHeight = 34.sp,
-    bodySmallSize = 19.sp, bodySmallLineHeight = 27.sp,
-    labelLargeSize = 17.sp, labelLargeLineHeight = 23.sp,
-    labelMediumSize = 15.sp, labelMediumLineHeight = 20.sp,
-    labelSmallSize = 13.sp, labelSmallLineHeight = 17.sp,
+    displayLargeSize = 54.sp, displayLargeLineHeight = 62.sp,
+    displayMediumSize = 44.sp, displayMediumLineHeight = 52.sp,
+    headlineLargeSize = 36.sp, headlineLargeLineHeight = 44.sp,
+    headlineMediumSize = 30.sp, headlineMediumLineHeight = 38.sp,
+    headlineSmallSize = 26.sp, headlineSmallLineHeight = 34.sp,
+    titleLargeSize = 24.sp, titleLargeLineHeight = 32.sp,
+    titleMediumSize = 19.sp, titleMediumLineHeight = 28.sp,
+    titleSmallSize = 16.sp, titleSmallLineHeight = 24.sp,
+    bodyLargeSize = 19.sp, bodyLargeLineHeight = 29.sp,
+    bodyMediumSize = 17.sp, bodyMediumLineHeight = 26.sp,
+    bodySmallSize = 14.sp, bodySmallLineHeight = 22.sp,
+    labelLargeSize = 16.sp, labelLargeLineHeight = 24.sp,
+    labelMediumSize = 14.sp, labelMediumLineHeight = 20.sp,
+    labelSmallSize = 12.sp, labelSmallLineHeight = 18.sp,
 )
 
 // Large-format standalone/storefront kiosks (21"+ displays / 4K)
 val LargeFormatTypography = createTypography(
-    displayLargeSize = 76.sp, displayLargeLineHeight = 86.sp,
-    displayMediumSize = 62.sp, displayMediumLineHeight = 72.sp,
-    headlineLargeSize = 76.sp, headlineLargeLineHeight = 86.sp,
-    headlineMediumSize = 62.sp, headlineMediumLineHeight = 72.sp,
-    headlineSmallSize = 52.sp, headlineSmallLineHeight = 62.sp,
-    titleLargeSize = 44.sp, titleLargeLineHeight = 52.sp,
-    titleMediumSize = 34.sp, titleMediumLineHeight = 44.sp,
-    titleSmallSize = 25.sp, titleSmallLineHeight = 35.sp,
-    bodyLargeSize = 36.sp, bodyLargeLineHeight = 46.sp,
-    bodyMediumSize = 30.sp, bodyMediumLineHeight = 38.sp,
-    bodySmallSize = 21.sp, bodySmallLineHeight = 29.sp,
-    labelLargeSize = 19.sp, labelLargeLineHeight = 25.sp,
-    labelMediumSize = 17.sp, labelMediumLineHeight = 22.sp,
-    labelSmallSize = 14.sp, labelSmallLineHeight = 18.sp,
+    displayLargeSize = 64.sp, displayLargeLineHeight = 72.sp,
+    displayMediumSize = 52.sp, displayMediumLineHeight = 60.sp,
+    headlineLargeSize = 42.sp, headlineLargeLineHeight = 50.sp,
+    headlineMediumSize = 34.sp, headlineMediumLineHeight = 42.sp,
+    headlineSmallSize = 30.sp, headlineSmallLineHeight = 38.sp,
+    titleLargeSize = 28.sp, titleLargeLineHeight = 36.sp,
+    titleMediumSize = 22.sp, titleMediumLineHeight = 32.sp,
+    titleSmallSize = 18.sp, titleSmallLineHeight = 26.sp,
+    bodyLargeSize = 22.sp, bodyLargeLineHeight = 32.sp,
+    bodyMediumSize = 19.sp, bodyMediumLineHeight = 28.sp,
+    bodySmallSize = 16.sp, bodySmallLineHeight = 24.sp,
+    labelLargeSize = 18.sp, labelLargeLineHeight = 26.sp,
+    labelMediumSize = 16.sp, labelMediumLineHeight = 22.sp,
+    labelSmallSize = 14.sp, labelSmallLineHeight = 20.sp,
 )
 
 // -----------------------------------------------------------------------------

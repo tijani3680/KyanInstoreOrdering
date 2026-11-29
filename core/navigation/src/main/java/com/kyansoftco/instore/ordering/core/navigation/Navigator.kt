@@ -46,6 +46,35 @@ class Navigator(val state: NavigationState) {
     }
 
     /**
+     * مثل [navigate] ولی از انباشته شدن چند صفحه‌ی هم‌نوع روی هم جلوگیری می‌کند
+     * (مثلاً اسکن بارکد وقتی همین الان در صفحه‌ی پروداکت هستیم).
+     *
+     * اگر بالاترین کلیدِ پشته‌ی هدف از همان نوعِ [key] باشد (مثلاً Product(۱) و Product(۲))،
+     * به‌جای افزودن صفحه‌ی جدید، همان بالاترین صفحه با [key] جایگزین می‌شود؛ در غیر این صورت
+     * دقیقاً مثل [navigate] رفتار می‌کند. نتیجه: با یک بار Back به صفحه‌ی قبلی برمی‌گردیم.
+     *
+     * کلیدهای تب به [navigate] واگذار می‌شوند و پشته‌ای که فقط یک عنصر دارد (کلید پایه)
+     * هرگز جایگزین نمی‌شود تا invariant کلاس حفظ شود.
+     *
+     * @param isFullScreen همان معنای [navigate].
+     */
+    fun navigateSingleTop(key: NavKey, isFullScreen: Boolean? = null) {
+        if (key in state.tabKeys) {
+            navigate(key, isFullScreen)
+            return
+        }
+
+        val targetStack = getTargetStack(resolveFullScreen(key, isFullScreen))
+        val top = targetStack?.lastOrNull()
+
+        if (targetStack != null && top != null && targetStack.size > 1 && top::class == key::class) {
+            targetStack[targetStack.lastIndex] = key
+        } else {
+            navigate(key, isFullScreen)
+        }
+    }
+
+    /**
      * مدیریت دکمه بازگشت به صورت سلسله‌مراتبی و هوشمند.
      *
      * ترتیب چک‌ها اهمیت حیاتی دارد: باید همیشه از "بالاترین لایه‌ی قابل‌مشاهده" شروع کنیم.

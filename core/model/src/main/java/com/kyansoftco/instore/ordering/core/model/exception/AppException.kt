@@ -43,6 +43,27 @@ sealed class AppException(cause: Throwable? = null) : Exception(cause) {
     class SessionDoesNotBelongToOperator(cause: Throwable? = null) : AppException(cause)
     class SessionAlreadyEnded(cause: Throwable? = null) : AppException(cause)
 
+    // Barcode and Store
+    class InvalidBarcode(cause: Throwable? = null) : AppException(cause)
+    class BarcodeNotFound(cause: Throwable? = null) : AppException(cause)
+    class ItemIsInactive(cause: Throwable? = null) : AppException(cause)
+    class SaleInventoryNotDefined(cause: Throwable? = null) : AppException(cause)
+    class ItemHasNoPrice(cause: Throwable? = null) : AppException(cause)
+    class EmptyRetailStoreIdNotAllowed(cause: Throwable? = null) : AppException(cause)
+    class RemoteServerHasError(cause: Throwable? = null) : AppException(cause)
+    class ItemNotFound(cause: Throwable? = null) : AppException(cause)
+    class ItemIsNotTemplateItem(cause: Throwable? = null) : AppException(cause)
+    class InvalidTemplateLookup(cause: Throwable? = null) : AppException(cause)
+    class TemplateIdMismatch(cause: Throwable? = null) : AppException(cause)
+    class ExactlyOneOfBarcodeOrItemIdIsRequired(cause: Throwable? = null) : AppException(cause)
+    class InvalidTemplate(cause: Throwable? = null) : AppException(cause)
+    class InvalidSelectedProperties(cause: Throwable? = null) : AppException(cause)
+    class MatchedItemPropertyNotFound(cause: Throwable? = null) : AppException(cause)
+    class RetailStoreNotFound(cause: Throwable? = null) : AppException(cause)
+    class ItemInventoryStateNotExist(cause: Throwable? = null) : AppException(cause)
+    class PageNumberAndPageSizeShouldBeFill(cause: Throwable? = null) : AppException(cause)
+    class RetailStoreNotActive(cause: Throwable? = null) : AppException(cause)
+
     /** A 400 whose errorName matched nothing known, or any other unrecognized HTTP code. */
     class ServerError(val httpCode: Int, cause: Throwable? = null) : AppException(cause)
 

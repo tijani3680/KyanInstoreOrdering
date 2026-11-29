@@ -1,7 +1,9 @@
 package com.kyansoftco.instore.ordering.core.designsystem.theme
 
 import android.content.Context
-import android.os.Build
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
+import android.util.DisplayMetrics
 import android.util.Size
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
@@ -10,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import com.kyansoftco.instore.ordering.core.designsystem.theme.AppDimensions
 import kotlin.math.sqrt
 
 enum class AppScreenSize {
@@ -50,7 +51,7 @@ val LocalScreenSize = staticCompositionLocalOf { AppScreenSize.EXPANDED }
 
 @Composable
 fun ProvideDeviceConfiguration(
-    strategy: DetectionStrategy = DetectionStrategy.KIOSK_HARDWARE,
+    strategy: DetectionStrategy = DetectionStrategy.STANDARD_DP,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -160,13 +161,13 @@ private fun physicalDiagonalInches(context: Context, widthPixels: Int, heightPix
 private fun getRawScreenPixels(context: Context): Size {
     val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    return if (VERSION.SDK_INT >= VERSION_CODES.R) {
         val bounds = windowManager.currentWindowMetrics.bounds
         Size(bounds.width(), bounds.height())
     } else {
         @Suppress("DEPRECATION")
         val display = windowManager.defaultDisplay
-        val realMetrics = android.util.DisplayMetrics()
+        val realMetrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         display.getRealMetrics(realMetrics)
         Size(realMetrics.widthPixels, realMetrics.heightPixels)

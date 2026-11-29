@@ -6,9 +6,15 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import java.math.BigDecimal
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.time.Clock.System
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+
+private val persianLocale = Locale.forLanguageTag("fa-IR")
 
 /**
  * Extension function on [Int] to create a countdown flow.
@@ -34,4 +40,22 @@ fun LocalDateTime.toIsoString(): String {
 fun getCurrentIsoDateTime(): String {
     val now = System.now().toLocalDateTime(TimeZone.currentSystemDefault())
     return now.toIsoString()
+}
+
+fun Long.toFormattedTime(): String {
+    return SimpleDateFormat("HH:mm", persianLocale).format(Date(this))
+}
+
+/**
+ * حذف صفرهای اعشاری اضافی از BigDecimal برای نمایش تمیز در UI
+ * مثال: 16.000 -> 16
+ * مثال: 1.500 -> 1.5
+ * مثال: 0.000 -> 0
+ */
+fun BigDecimal.toCleanString(): String {
+    return try {
+        this.stripTrailingZeros().toPlainString()
+    } catch (e: Exception) {
+        this.toPlainString()
+    }
 }

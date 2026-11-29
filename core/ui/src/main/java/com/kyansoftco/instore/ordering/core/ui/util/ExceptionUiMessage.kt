@@ -1,25 +1,44 @@
 package com.kyansoftco.instore.ordering.core.ui.util
 
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.BarcodeNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceIsNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceNotConfiguredException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceSessionIsInvalid
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.EmptyRetailStoreIdNotAllowed
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ExactlyOneOfBarcodeOrItemIdIsRequired
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidBarcode
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidDeviceDateTime
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidSelectedProperties
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidTemplate
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidTemplateLookup
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemHasNoPrice
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemInventoryStateNotExist
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsInactive
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsNotTemplateItem
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.LocalDateTimeIsDifferentWithServerDateTime
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.MatchedItemPropertyNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoInternet
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OperatorDoesNotAssignedToTargetRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDateInFuture
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.PageNumberAndPageSizeShouldBeFill
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ReferenceCodeAlreadyExists
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RemoteServerHasError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreDoesNotExists
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotActive
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.SaleInventoryNotDefined
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ServerError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionAlreadyEnded
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotBelongToDevice
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotBelongToOperator
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionHasFinishedEndTheSession
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.TemplateIdMismatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Timeout
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unauthorized
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
@@ -49,6 +68,25 @@ fun AppException.toUiText(): String = when (this) {
     is SessionDoesNotExists -> UiExceptionMessage.SESSION_DOES_NOT_EXIST
     is SessionHasFinishedEndTheSession -> UiExceptionMessage.SESSION_HAS_FINISHED
     is DeviceNotConfiguredException -> UiExceptionMessage.DEVICE_NOT_CONFIGURED
+    is BarcodeNotFound -> UiExceptionMessage.BARCODE_NOT_FOUND
+    is EmptyRetailStoreIdNotAllowed -> UiExceptionMessage.EMPTY_RETAIL_STORE_ID_NOT_ALLOWED
+    is ExactlyOneOfBarcodeOrItemIdIsRequired -> UiExceptionMessage.EXACTLY_ONE_OF_BARCODE_OR_ITEM_ID_IS_REQUIRED
+    is InvalidBarcode -> UiExceptionMessage.INVALID_BARCODE
+    is InvalidSelectedProperties -> UiExceptionMessage.INVALID_SELECTED_PROPERTIES
+    is InvalidTemplate -> UiExceptionMessage.INVALID_TEMPLATE
+    is InvalidTemplateLookup -> UiExceptionMessage.INVALID_TEMPLATE_LOOKUP
+    is ItemHasNoPrice -> UiExceptionMessage.ITEM_HAS_NO_PRICE
+    is ItemInventoryStateNotExist -> UiExceptionMessage.ITEM_INVENTORY_STATE_NOT_EXIST
+    is ItemIsInactive -> UiExceptionMessage.ITEM_IS_INACTIVE
+    is ItemIsNotTemplateItem -> UiExceptionMessage.ITEM_IS_NOT_TEMPLATE_ITEM
+    is ItemNotFound -> UiExceptionMessage.ITEM_NOT_FOUND
+    is MatchedItemPropertyNotFound -> UiExceptionMessage.MATCHED_ITEM_PROPERTY_NOT_FOUND
+    is PageNumberAndPageSizeShouldBeFill -> UiExceptionMessage.PAGE_NUMBER_AND_PAGE_SIZE_SHOULD_BE_FILL
+    is RemoteServerHasError -> UiExceptionMessage.REMOTE_SERVER_HAS_ERROR
+    is RetailStoreNotFound -> UiExceptionMessage.RETAIL_STORE_NOT_FOUND
+    is SaleInventoryNotDefined -> UiExceptionMessage.SALE_INVENTORY_NOT_DEFINED
+    is TemplateIdMismatch -> UiExceptionMessage.TEMPLATE_ID_MISMATCH
+    is RetailStoreNotActive -> UiExceptionMessage.RETAIL_STORE_NOT_ACTIVE
 }
 
 internal object UiExceptionMessage {
@@ -79,4 +117,30 @@ internal object UiExceptionMessage {
     const val SESSION_DOES_NOT_EXIST = "شیفت کاری فعالی یافت نشد. لطفاً دوباره وارد شوید."
     const val SESSION_HAS_FINISHED = "زمان شیفت کاری به پایان رسیده است. لطفاً شیفت را ببندید."
     const val DEVICE_NOT_CONFIGURED = "اطلاعات دستگاه یافت نشد. لطفاً تنظیمات کیوسک را بررسی کنید."
+
+    const val BARCODE_NOT_FOUND = "بارکد واردشده معتبر نیست. لطفاً بارکد را بررسی کنید."
+    const val EMPTY_RETAIL_STORE_ID_NOT_ALLOWED =
+        "اطلاعات فروشگاه مشخص نشده است. لطفاً مجدداً تلاش کنید."
+    const val EXACTLY_ONE_OF_BARCODE_OR_ITEM_ID_IS_REQUIRED =
+        "لطفاً بارکد یا شماره کالا را وارد کنید."
+    const val INVALID_BARCODE = "بارکد واردشده معتبر نیست. لطفاً بارکد را بررسی کنید."
+    const val INVALID_SELECTED_PROPERTIES =
+        "مشخصات انتخاب شده معتبر نیستند. لطفا مجددا انتخاب کنید."
+    const val INVALID_TEMPLATE = "الگوی کالای موردنظر یافت نشد."
+    const val INVALID_TEMPLATE_LOOKUP =
+        "تنظیمات الگوی کالا معتبر نیست. لطفاً تنظیمات را بررسی کنید."
+    const val ITEM_HAS_NO_PRICE = "برای این کالا قیمت فروش تعریف نشده است."
+    const val ITEM_INVENTORY_STATE_NOT_EXIST = "این کالا در انبار فروشگاه تعریف نشده است."
+    const val ITEM_IS_INACTIVE = "این کالا غیرفعال است."
+    const val ITEM_IS_NOT_TEMPLATE_ITEM = "کالای انتخاب شده از نوع کالای الگو نیست."
+    const val ITEM_NOT_FOUND = "کالای موردنظر یافت نشد."
+    const val MATCHED_ITEM_PROPERTY_NOT_FOUND = "کالایی با مشخصات انتخاب شده یافت نشد."
+    const val PAGE_NUMBER_AND_PAGE_SIZE_SHOULD_BE_FILL =
+        "دریافت اطلاعات با مشکل مواجه شد. لطفاً مجدداً تلاش کنید."
+    const val REMOTE_SERVER_HAS_ERROR =
+        "دریافت اطلاعات با مشکل مواجه شد. لطفاً کمی بعد دوباره تلاش کنید."
+    const val RETAIL_STORE_NOT_FOUND = "اطلاعات فروشگاه یافت نشد."
+    const val SALE_INVENTORY_NOT_DEFINED = "انبار فروش برای این فروشگاه تعریف نشده است."
+    const val TEMPLATE_ID_MISMATCH = "الگوی انتخاب شده با کالای موردنظر مطابقت ندارد."
+    const val RETAIL_STORE_NOT_ACTIVE = "فروشگاه فعال نمی باشد."
 }

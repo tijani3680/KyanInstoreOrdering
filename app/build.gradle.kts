@@ -23,6 +23,9 @@ if (localPropertiesFile.exists()) {
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
     defaultConfig {
         applicationId = "com.kyansoftco.instore.ordering"
         versionCode = 1
@@ -85,13 +88,17 @@ android {
 }
 
 dependencies {
-    implementation(projects.feature.onboard.api)
-    implementation(projects.feature.onboard.impl)
+    implementation(projects.feature.inspector.api)
+    implementation(projects.feature.inspector.impl)
+
+    implementation(projects.feature.login.api)
+    implementation(projects.feature.login.impl)
 
     implementation(projects.core.common)
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
+    implementation(projects.core.hardware.scanner)
     implementation(projects.core.domain)
     implementation(projects.core.model)
 

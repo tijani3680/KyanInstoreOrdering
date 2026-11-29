@@ -3,6 +3,7 @@ package com.kyansoftco.instore.ordering.lint
 import com.android.tools.lint.client.api.UElementHandler
 import com.android.tools.lint.detector.api.Category
 import com.android.tools.lint.detector.api.Detector
+import com.android.tools.lint.detector.api.Detector.UastScanner
 import com.android.tools.lint.detector.api.Implementation
 import com.android.tools.lint.detector.api.Issue
 import com.android.tools.lint.detector.api.JavaContext
@@ -17,7 +18,7 @@ import org.jetbrains.uast.UQualifiedReferenceExpression
  * A detector that checks for incorrect usages of Compose Material APIs over equivalents in
  * the Now in Android design system module.
  */
-class DesignSystemDetector : Detector(), Detector.UastScanner {
+class DesignSystemDetector : Detector(), UastScanner {
 
     override fun getApplicableUastTypes(): List<Class<out UElement>> = listOf(
         UCallExpression::class.java,
@@ -45,8 +46,8 @@ class DesignSystemDetector : Detector(), Detector.UastScanner {
             id = "DesignSystem",
             briefDescription = "Design system",
             explanation = "This check highlights calls in code that use Compose Material " +
-                    "composables instead of equivalents from the Tijani Architecture Template design system " +
-                    "module.",
+                "composables instead of equivalents from the Tijani Architecture Template design system " +
+                "module.",
             category = Category.CUSTOM_LINT_CHECKS,
             priority = 7,
             severity = Severity.ERROR,
@@ -60,29 +61,33 @@ class DesignSystemDetector : Detector(), Detector.UastScanner {
         // Android module, so we can't use composable function references (eg. ::Button.name)
         // instead of hardcoded names.
         val METHOD_NAMES = mapOf(
-            "MaterialTheme" to "MyTheme",
-            "Button" to "MyButton",
-            "OutlinedButton" to "MyOutlinedButton",
-            "TextButton" to "MyTextButton",
-            "FilterChip" to "MyFilterChip",
-            "ElevatedFilterChip" to "MyFilterChip",
-            "NavigationBar" to "MyNavigationBar",
-            "NavigationBarItem" to "MyNavigationBarItem",
-            "NavigationRail" to "MyNavigationRail",
-            "NavigationRailItem" to "MyNavigationRailItem",
-            "TabRow" to "MyTabRow",
-            "Tab" to "MyTab",
-            "IconToggleButton" to "MyIconToggleButton",
-            "FilledIconToggleButton" to "MyIconToggleButton",
-            "FilledTonalIconToggleButton" to "MyIconToggleButton",
-            "OutlinedIconToggleButton" to "MyIconToggleButton",
-            "CenterAlignedTopAppBar" to "MyTopAppBar",
-            "SmallTopAppBar" to "MyTopAppBar",
-            "MediumTopAppBar" to "MyTopAppBar",
-            "LargeTopAppBar" to "MyTopAppBar",
+            "MaterialTheme" to "KyanTheme",
+            "Button" to "KyanButton",
+            "OutlinedButton" to "KyanOutlinedButton",
+            "TextButton" to "KyanTextButton",
+            "FilterChip" to "KyanFilterChip",
+            "ElevatedFilterChip" to "KyanFilterChip",
+            "Card" to "KyanCard",
+            "OutlinedCard" to "KyanOutlinedCard",
+            "ElevatedCard" to "KyanElevatedCard",
+            "Dialog" to "KyanDialog",
+            "OutlinedTextField" to "KyanOutlinedTextField",
+            "TextField" to "KyanFilledTextField",
+            "NavigationBar" to "KyanNavigationBar",
+            "NavigationBarItem" to "KyanNavigationBarItem",
+            "NavigationRail" to "KyanNavigationRail",
+            "NavigationRailItem" to "KyanNavigationRailItem",
+            "IconToggleButton" to "KyanIconToggleButton",
+            "FilledIconToggleButton" to "KyanIconToggleButton",
+            "FilledTonalIconToggleButton" to "KyanIconToggleButton",
+            "OutlinedIconToggleButton" to "KyanIconToggleButton",
+            "CenterAlignedTopAppBar" to "KyanTopAppBar",
+            "SmallTopAppBar" to "KyanTopAppBar",
+            "MediumTopAppBar" to "KyanTopAppBar",
+            "LargeTopAppBar" to "KyanTopAppBar",
         )
         val RECEIVER_NAMES = mapOf(
-            "Icons" to "MyIcons",
+            "Icons" to "AppIcons",
         )
 
         fun reportIssue(

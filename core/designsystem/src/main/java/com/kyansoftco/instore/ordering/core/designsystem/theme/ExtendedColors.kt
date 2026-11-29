@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.Color
  */
 @Immutable
 data class ExtendedColors(
+    val cardWarm: Color = SurfaceCardCustomWarm,
+    val cardLight: Color = SurfaceCardLight,
+    val shadowColor: Color = ShadowCardNavy,
     val progressIndicator: Color = Color.Unspecified,
     val success: Color = Color.Unspecified,
     val warning: Color = Color.Unspecified,
@@ -23,7 +26,6 @@ data class ExtendedColors(
     val messageInfo: MessageTypeColors = MessageTypeColors(),
 )
 
-/** Container/content/accent triad for one [KioskMessageType]. */
 @Immutable
 data class MessageTypeColors(
     val container: Color = Color.Unspecified,

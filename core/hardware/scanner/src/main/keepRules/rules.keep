@@ -1,0 +1,33 @@
+# نادیده گرفتن هشدار مربوط به کلاس داخلی اندروید که SDK پوینت موبایل از آن استفاده می‌کند
+-dontwarn android.os.ServiceManager
+
+# حفظ کلاس‌ها و متدهای پکیج device.sdk و device.common از اوبفاسکیت شدن توسط R8
+-keep class device.sdk.** { *; }
+-keep class device.common.** { *; }
+
+# قوانین جلوگیری از خطاهای R8 برای SDK پوینت موبایل
+-dontwarn android.os.ServiceManager
+-dontwarn android.content.pm.UserInfo
+-dontwarn android.media.AudioSystem
+
+# محافظت کامل از پکیج‌های SDK تا نام کلاس‌ها و متدهایشان تغییر نکند
+-keep class device.sdk.** { *; }
+-keep class device.common.** { *; }
+
+
+# قوانین محافظت از ML Kit Barcode Scanning در بیلد ریلیز
+-keep class com.google.mlkit.** { *; }
+-keep interface com.google.mlkit.** { *; }
+
+# محافظت از کلاس‌ها و ارتباطات Google Play Services که ML Kit به آن‌ها وابسته است
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.internal.mlkit_vision_barcode.**
+
+
+# ── ZCS SmartPos SDK (vendored jar; JNI + reflection) ─────────────────────────
+# The SDK resolves classes/methods from native code (libSmartPosJni.so), so keep
+# everything under com.zcs and never rename it.
+-keep class com.zcs.** { *; }
+-keep class com.zcs.sdk** { *; }
+-dontwarn com.zcs.**

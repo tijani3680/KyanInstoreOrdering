@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Tijani Architecture</string>
+    <string name="app_name">Instore Ordering</string>
     <string name="not_connected">⚠️ You aren’t connected to the internet</string>
-
 </resources>

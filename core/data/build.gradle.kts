@@ -18,6 +18,19 @@ dependencies {
     api(projects.core.database)
     api(projects.core.datastore)
     api(projects.core.network)
+    api(projects.core.hardware.scanner)
 
     implementation(projects.core.domain)
+    implementation(libs.androidx.paging.common)
+    implementation(libs.androidx.paging.runtime)
+
+
+    // CameraX core dependencies
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+
+    // Google ML Kit Barcode Scanning
+    implementation(libs.barcode.scanning)
 }

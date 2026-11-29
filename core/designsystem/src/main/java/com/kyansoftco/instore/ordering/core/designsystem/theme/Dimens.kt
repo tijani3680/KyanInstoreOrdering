@@ -9,34 +9,178 @@ data class AppDimensions(
     val paddingSmall: Dp = 8.dp,
     val paddingMedium: Dp = 16.dp,
     val paddingLarge: Dp = 24.dp,
-    val minTouchTargetSize: Dp = 48.dp, // Standard touch target, larger for gloved/industrial use
+    val paddingExtraLarge: Dp = 32.dp,
+
+    val radiusSmall: Dp = 8.dp,
+    val radiusMedium: Dp = 12.dp,
+    val radiusLarge: Dp = 18.dp,
+    val radiusExtraLarge: Dp = 24.dp,
+
+    val cardElevation: Dp = 4.dp,
+
+    val minTouchTargetSize: Dp = 48.dp,
     val defaultButtonHeight: Dp = 48.dp,
     val isScrollableByDefault: Boolean = false,
+    val maxContentWidth: Dp = 580.dp,
+    val maxImageSliderWidth: Dp = 580.dp,
+    // نسبت عرض به ارتفاع اسلایدر تصویر محصول (عرض / ارتفاع). عدد بزرگ‌تر یعنی
+    // اسلایدر کوتاه‌تر و عریض‌تر؛ نزدیک به ۱ یعنی تقریباً مربع.
+    val imageSliderAspectRatio: Float = 1.1f,
+
+    val iconSizeExtraSmall: Dp = 18.dp,
+    val iconSizeSmall: Dp = 24.dp,
+    val iconSizeMedium: Dp = 28.dp,
+    val iconSizeExtraLarge: Dp = 38.dp,
+    val iconTileSize: Dp = 35.dp,
+
+    val progressIndicatorSize: Dp = 54.dp,
+    val progressIndicatorStrokeWidth: Dp = 4.dp,
+    val progressOverlayIndicatorSize: Dp = 68.dp,
+    val progressOverlayStrokeWidth: Dp = 5.dp,
+
+    val overlayLoadingContainerSize: Dp = 50.dp,
+
+    val drawerWidth: Dp = 300.dp,
+
+    val tabRowCornerRadius: Dp = 28.dp,
+    val tabIndicatorCornerRadius: Dp = 24.dp,
+
+    val badgeContentPadding: Dp = 6.dp,
+
 )
 
-// Compact screens (POS/PDA handhelds) - taller buttons for easier scanning, smaller paddings
+// Compact screens (دستگاه‌های PDA دستی و پوزهای کوچک با قابلیت اسکن بالا)
 val CompactDimensions = AppDimensions(
     paddingExtraSmall = 2.dp,
     paddingSmall = 6.dp,
     paddingMedium = 12.dp,
     paddingLarge = 16.dp,
-    minTouchTargetSize = 52.dp,
-    defaultButtonHeight = 56.dp,
-    isScrollableByDefault = true, // Prevent content cut-off on low-resolution screens
+    paddingExtraLarge = 24.dp,
+    radiusSmall = 6.dp,
+    radiusMedium = 8.dp,
+    radiusLarge = 14.dp,
+
+    cardElevation = 4.dp,
+
+    radiusExtraLarge = 16.dp,
+    minTouchTargetSize = 48.dp,
+    defaultButtonHeight = 48.dp,
+    isScrollableByDefault = true,
+
+    maxContentWidth = 580.dp,
+    maxImageSliderWidth = 580.dp,
+    // صفحه کوچیک → اسلایدر عریض‌تر و کوتاه‌تر تا ارتفاع کمتری از صفحه بگیره
+    imageSliderAspectRatio = 1.6f,
+
+    iconSizeExtraSmall = 18.dp,
+    iconSizeSmall = 24.dp,
+    iconSizeMedium = 28.dp,
+    iconSizeExtraLarge = 38.dp,
+    iconTileSize = 35.dp,
+
+    progressIndicatorSize = 54.dp,
+    progressIndicatorStrokeWidth = 4.dp,
+    progressOverlayIndicatorSize = 68.dp,
+    progressOverlayStrokeWidth = 5.dp,
+
+    overlayLoadingContainerSize = 50.dp,
+
+    drawerWidth = 260.dp,
+
+    tabRowCornerRadius = 28.dp,
+    tabIndicatorCornerRadius = 24.dp,
+
+    badgeContentPadding = 6.dp,
+
 )
 
-// Standard mobile phone dimensions
-val MediumDimensions = AppDimensions()
+// Standard mobile phone dimensions (موبایل‌های استاندارد)
+val MediumDimensions = AppDimensions(
+    paddingExtraSmall = 4.dp,
+    paddingSmall = 8.dp,
+    paddingMedium = 16.dp,
+    paddingLarge = 24.dp,
+    paddingExtraLarge = 32.dp,
+    radiusSmall = 8.dp,
+    radiusMedium = 12.dp,
+    radiusLarge = 18.dp,
+    radiusExtraLarge = 24.dp,
 
-// Expanded screens (tablets, large storefront POS terminals)
+    cardElevation = 6.dp,
+
+    minTouchTargetSize = 48.dp,
+    defaultButtonHeight = 48.dp,
+
+    isScrollableByDefault = true,
+
+    maxContentWidth = 650.dp,
+    maxImageSliderWidth = 650.dp,
+    imageSliderAspectRatio = 1.5f,
+
+    iconSizeExtraSmall = 18.dp,
+    iconSizeSmall = 26.dp,
+    iconSizeMedium = 30.dp,
+    iconSizeExtraLarge = 40.dp,
+
+    iconTileSize = 35.dp,
+
+    progressIndicatorSize = 68.dp,
+    progressIndicatorStrokeWidth = 5.5.dp,
+    progressOverlayIndicatorSize = 90.dp,
+    progressOverlayStrokeWidth = 7.dp,
+
+    overlayLoadingContainerSize = 55.dp,
+
+    drawerWidth = 260.dp,
+
+    tabRowCornerRadius = 30.dp,
+    tabIndicatorCornerRadius = 26.dp,
+    badgeContentPadding = 8.dp,
+
+)
+
+// Expanded screens (تبلت‌ها و کیوسک‌های فروشگاهی)
 val ExpandedDimensions = AppDimensions(
     paddingExtraSmall = 4.dp,
     paddingSmall = 8.dp,
     paddingMedium = 24.dp,
     paddingLarge = 32.dp,
-    minTouchTargetSize = 48.dp,
-    defaultButtonHeight = 52.dp,
-    isScrollableByDefault = false,
+    paddingExtraLarge = 48.dp,
+    radiusSmall = 10.dp,
+    radiusMedium = 16.dp,
+    radiusLarge = 28.dp,
+    radiusExtraLarge = 32.dp,
+
+    cardElevation = 8.dp,
+
+    minTouchTargetSize = 68.dp,
+    defaultButtonHeight = 70.dp,
+
+    isScrollableByDefault = true,
+
+    maxContentWidth = 1100.dp,
+    maxImageSliderWidth = 1100.dp,
+    imageSliderAspectRatio = 1.1f,
+
+    iconSizeExtraSmall = 18.dp,
+    iconSizeSmall = 28.dp,
+    iconSizeMedium = 32.dp,
+    iconSizeExtraLarge = 42.dp,
+    iconTileSize = 45.dp,
+
+    progressIndicatorSize = 80.dp,
+    progressIndicatorStrokeWidth = 7.dp,
+    progressOverlayIndicatorSize = 112.dp,
+    progressOverlayStrokeWidth = 9.dp,
+
+    overlayLoadingContainerSize = 55.dp,
+
+    drawerWidth = 380.dp,
+
+    tabRowCornerRadius = 32.dp,
+    tabIndicatorCornerRadius = 28.dp,
+    badgeContentPadding = 9.dp,
+
 )
 
 val LargeFormatDimensions = AppDimensions(
@@ -44,9 +188,43 @@ val LargeFormatDimensions = AppDimensions(
     paddingSmall = 8.dp,
     paddingMedium = 24.dp,
     paddingLarge = 32.dp,
-    minTouchTargetSize = 48.dp,
-    defaultButtonHeight = 52.dp,
+    paddingExtraLarge = 48.dp,
+    radiusSmall = 12.dp,
+    radiusMedium = 16.dp,
+    radiusLarge = 30.dp,
+    radiusExtraLarge = 32.dp,
+
+    cardElevation = 10.dp,
+
+    minTouchTargetSize = 70.dp,
+    defaultButtonHeight = 70.dp,
+
     isScrollableByDefault = false,
+
+    maxContentWidth = 1000.dp,
+    maxImageSliderWidth = 1000.dp,
+    imageSliderAspectRatio = 1.3f,
+
+    iconSizeExtraSmall = 22.dp,
+    iconSizeSmall = 34.dp,
+    iconSizeMedium = 40.dp,
+    iconSizeExtraLarge = 52.dp,
+    iconTileSize = 55.dp,
+
+    progressIndicatorSize = 96.dp,
+    progressIndicatorStrokeWidth = 8.dp,
+    progressOverlayIndicatorSize = 132.dp,
+    progressOverlayStrokeWidth = 11.dp,
+
+    overlayLoadingContainerSize = 60.dp,
+
+    drawerWidth = 380.dp,
+
+    tabRowCornerRadius = 36.dp,
+    tabIndicatorCornerRadius = 30.dp,
+
+    badgeContentPadding = 10.dp,
+
 )
 
 val LocalAppDimensions = staticCompositionLocalOf { MediumDimensions }

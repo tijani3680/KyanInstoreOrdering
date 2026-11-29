@@ -2,84 +2,57 @@ package com.kyansoftco.instore.ordering.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-/**
- * Project colors.
- */
-internal val Blue10 = Color(0xFF001F28)
-internal val Blue20 = Color(0xFF003544)
-internal val Blue30 = Color(0xFF004D61)
-internal val Blue40 = Color(0xFF006780)
-internal val Blue80 = Color(0xFF5DD5FC)
-internal val Blue90 = Color(0xFFB8EAFF)
-internal val DarkGreen10 = Color(0xFF0D1F12)
-internal val DarkGreen20 = Color(0xFF223526)
-internal val DarkGreen30 = Color(0xFF394B3C)
-internal val DarkGreen40 = Color(0xFF4F6352)
-internal val DarkGreen80 = Color(0xFFB7CCB8)
-internal val DarkGreen90 = Color(0xFFD3E8D3)
-internal val DarkGreenGray10 = Color(0xFF1A1C1A)
-internal val DarkGreenGray20 = Color(0xFF2F312E)
-internal val DarkGreenGray90 = Color(0xFFE2E3DE)
-internal val DarkGreenGray95 = Color(0xFFF0F1EC)
-internal val DarkGreenGray99 = Color(0xFFFBFDF7)
-internal val DarkPurpleGray10 = Color(0xFF201A1B)
-internal val DarkPurpleGray20 = Color(0xFF362F30)
-internal val DarkPurpleGray90 = Color(0xFFECDFE0)
-internal val DarkPurpleGray95 = Color(0xFFFAEEEF)
-internal val DarkPurpleGray99 = Color(0xFFFCFCFC)
-internal val Green10 = Color(0xFF00210B)
-internal val Green20 = Color(0xFF003919)
-internal val Green30 = Color(0xFF005227)
-internal val Green40 = Color(0xFF006D36)
-internal val Green80 = Color(0xFF0EE37C)
-internal val Green90 = Color(0xFF5AFF9D)
-internal val GreenGray30 = Color(0xFF414941)
-internal val GreenGray50 = Color(0xFF727971)
-internal val GreenGray60 = Color(0xFF8B938A)
-internal val GreenGray80 = Color(0xFFC1C9BF)
-internal val GreenGray90 = Color(0xFFDDE5DB)
-internal val Orange10 = Color(0xFF380D00)
-internal val Orange20 = Color(0xFF5B1A00)
-internal val Orange30 = Color(0xFF812800)
-internal val Orange40 = Color(0xFFA23F16)
-internal val Orange80 = Color(0xFFFFB59B)
-internal val Orange90 = Color(0xFFFFDBCF)
-internal val Purple10 = Color(0xFF36003C)
-internal val Purple20 = Color(0xFF560A5D)
-internal val Purple30 = Color(0xFF702776)
-internal val Purple40 = Color(0xFF8B418F)
-internal val Purple80 = Color(0xFFFFA9FE)
-internal val Purple90 = Color(0xFFFFD6FA)
-internal val PurpleGray30 = Color(0xFF4D444C)
-internal val PurpleGray50 = Color(0xFF7F747C)
-internal val PurpleGray60 = Color(0xFF998D96)
-internal val PurpleGray80 = Color(0xFFD0C3CC)
-internal val PurpleGray90 = Color(0xFFEDDEE8)
-internal val Red10 = Color(0xFF410002)
-internal val Red20 = Color(0xFF690005)
-internal val Red30 = Color(0xFF93000A)
-internal val Red40 = Color(0xFFBA1A1A)
-internal val Red80 = Color(0xFFFFB4AB)
-internal val Red90 = Color(0xFFFFDAD6)
-internal val Teal10 = Color(0xFF001F26)
-internal val Teal20 = Color(0xFF02363F)
-internal val Teal30 = Color(0xFF214D56)
-internal val Teal40 = Color(0xFF3A656F)
-internal val Teal80 = Color(0xFFA2CED9)
-internal val Teal90 = Color(0xFFBEEAF6)
+// --- ۱. رنگ‌های اصلی برند و اکشن (Brand & Action Colors) ---
+val BrandPrimary = Color(0xFFF08A24) // نارنجی: دکمه اصلی مرحله فعلی، خط زیر نوار و عمل اصلی
+val BrandPrimaryLight = Color(0xFFFFB35C) // نارنجی روشن: ابتدای شیب دکمه نارنجی و زمینه اطلاعات
+val BrandPrimaryPressed = Color(0xFFD97716) // حالت فشرده نارنجی اصلی
+val BrandSubtle = Color(0xFFFDE9D0) // کرم نارنجی: در انتظار پرداخت، جدید و هشدار
+
+val BrandNavy = Color(0xFF14275A) // سرمه‌ای: متن، قاب دکمه ناوبری، عمل مهم دوم و مرحله انجام‌شده
+val BrandRoyalBlue = Color(0xFF2D63C8) // آبی سلطنتی: ابتدای شیب دکمه اصلی / رنگ پایه
+val BrandBlue = Color(0xFF1A74B5) // آبی: انتخاب تخفیف در حال پرداخت و حاشیه مورد انتخاب‌شده / قابل ویرایش
+val BrandLightBlue = Color(0xFFDCEBF7) // آبی روشن: تگ قابل ویرایش و نوار اطلاعات
+
+// --- ۲. سطوح، پس‌زمینه و حاشیه‌ها (Surfaces, Backgrounds & Borders) ---
+val SurfaceCanvasWarm = Color(0xFFF9F6EE) // شروع پس‌زمینه صفحه
+val SurfaceCanvasWarmEnd = Color(0xFFF2EEE2) // پایان شیب پس‌زمینه صفحه
+val SurfaceCardWhite = Color(0xFFFFFFFF) // کارت معمولی / سطح محتوا
+val SurfaceCardLocked = Color(0xFFF6F2E7) // کارت قفل‌شده (فروشنده دیگر / فقط خواندنی)
+val SurfaceDisabledColor = Color(0xFFECE9E4) // سطوح و دکمه‌های غیرفعال
+
+val BorderCard = Color(0xFFE3DBC8) // حاشیه کارت معمولی
+val BorderPixel = Color(0xFFD8D4CD) // مرز یک‌پیکسلی
+val DividerColor = Color(0xFFDDD5C2) // جداکننده
+
+val ScrimDarkBlue = Color(0x9E0C1838) // پرده دیالوگ و کشو: rgba(12, 24, 56, 0.62)
+
+// --- ۳. رنگ‌های متن (Text Colors) ---
+val TextMain = Color(0xFF14275A) // متن اصلی (سرمه‌ای تیره مطابق هویت سند)
+val TextSub = Color(0xFF56627F) // متن کم‌رنگ / پشتیبان و اطلاعات جانبی
+val TextOnOrangeCream = Color(0xFF7A3A04) // قهوه‌ای: متن روی کرم نارنجی
+val TextOnPrimary = Color(0xFFFFFFFF) // متن روی دکمه‌های پرشده نارنجی / سرمه‌ای / آبی
+
+// --- ۴. وضعیت سفارش و پیام‌ها (Order Status & Semantic Colors) ---
+// توجه: در سند، وضعیت سفارش سه رنگ مجزا دارد (در انتظار پرداخت: کرم/نارنجی، در حال پرداخت: آبی، پرداخت‌شده: سرمه‌ای)
+val OrderPendingCream = Color(0xFFFDE9D0) // وضعیت در انتظار پرداخت (کرم / نارنجی)
+val OrderPayingBlue = Color(0xFF1A74B5) // وضعیت در حال پرداخت (آبی)
+val OrderPaidNavy = Color(0xFF14275A) // وضعیت پرداخت‌شده (سرمه‌ای - هرگز نارنجی نیست)
+
+val StatusGreenAvailable = Color(0xFF39724F) // وضعیت موجود و متصل
+val StatusAmberLow = Color(0xFFF08A24) // وضعیت منتظر اقدام / هشدار نارنجی
+val StatusRedError = Color(0xFFBC342B) // خطا و خروج
+
+val DeleteRed = Color(0xFFE24A24) // قرمز حذف (در متن PDF به‌صورت #E2A24 ثبت شده؛ در صورت نیاز به کد دقیق‌تر بررسی شود)
+val DeleteRedContainer = Color(0xFFF6DAD6) // زمینه قرمز حذف
 
 internal val Success = Color(0xFF4CAF50)
 internal val Warning = Color(0xFFFF9800)
-
 internal val Green = Color(0xFF18B451)
 internal val Red = Color(0xFFE31E24)
 
-// --- ۴. رنگ‌های معنایی پیام (Message/Banner Semantic Colors) ---
-// success از همون سبزِ ProgressBar استفاده می‌کند تا با نوار پیشرفتِ پرداخت هم‌خوان باشد.
 internal val SuccessGreenContainer = Color(0xFFDCF5E3)
 internal val OnSuccessGreenContainer = Color(0xFF0B4020)
 
-// error از KyanBrandRed (رنگ اختصاصی برند) استفاده می‌کند.
 internal val ErrorRedContainer = Color(0xFFFDE1DE)
 internal val OnErrorRedContainer = Color(0xFF5C0F0C)
 
@@ -90,3 +63,18 @@ internal val OnWarningAmberContainer = Color(0xFF5C3D06)
 internal val InfoBlue = Color(0xFF3B82F6)
 internal val InfoBlueContainer = Color(0xFFE1EEFF)
 internal val OnInfoBlueContainer = Color(0xFF0B3A75)
+
+val SurfaceCardCustomWarm = Color(0xFFECE8E1)
+val SurfaceCardLight = Color(0xFFD8D4CD)
+
+// --- ۵. گرادیان‌ها و سایه‌ها (Gradients & Shadows) ---
+val KyanGradientTop = Color(0xFFF9F6EE)
+val KyanGradientBottom = Color(0xFFF2EEE2)
+val KyanGradientContainer = Color(0xFFF6F2E7)
+
+val ShadowCardNavy = Color(0x1C14275A) // ~rgba(20, 39, 90, 0.11)
+val ShadowCardNavySubtle = Color(0x0F14275A) // ~rgba(20, 39, 90, 0.06)
+val ShadowButtonPrimaryNavy = Color(0x5914275A) // ~rgba(20, 39, 90, 0.35)
+val ShadowOrangeGlow = Color(0x4DF08A24) // ~rgba(240, 138, 36, 0.30)
+val ShadowButtonOrange = Color(0x73F08A24) // ~rgba(240, 138, 36, 0.45)
+val ShadowBlueSelection = Color(0x4D1A74B5) // ~rgba(26, 116, 181, 0.30)

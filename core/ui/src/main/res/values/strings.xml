@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_footer_store">فروشگاه</string>
+    <string name="core_ui_footer_user">کاربر</string>
+    <string name="core_ui_footer_rmc_version">نسخه RMC</string>
+    <string name="core_ui_footer_kiosk_version">نسخه دستگاه</string>
+
+
+    <string name="core_ui_session_finished_title">جلسه کاری شما به پایان رسیده است</string>
+    <string name="core_ui_session_finished_description">برای ادامه‌ی کار باید دوباره وارد سیستم شوید.</string>
+    <string name="core_ui_session_finished_login_button">ورود مجدد</string>
+
+    <string name="core_ui_session_already_closed_title">جلسه کاری قبلاً بسته شده است</string>
+    <string name="core_ui_session_already_closed_description">این جلسه از قبل پایان یافته است. لطفاً از برنامه خارج شوید.</string>
+    <string name="core_ui_session_already_closed_exit_button">خروج</string>
+
+</resources>

@@ -18,7 +18,13 @@ data class GradientColors(
     val container: Color = Color.Unspecified,
 )
 
+val defaultKyanGradientColors = GradientColors(
+    top = KyanGradientTop,
+    bottom = KyanGradientBottom,
+    container = KyanGradientContainer,
+)
+
 /**
  * A composition local for [GradientColors].
  */
-val LocalGradientColors = staticCompositionLocalOf { GradientColors() }
+val LocalGradientColors = staticCompositionLocalOf { defaultKyanGradientColors }

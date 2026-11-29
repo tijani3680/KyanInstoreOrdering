@@ -23,6 +23,9 @@ object JalaliCalendarConverter {
         1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178,
     )
 
+    // Matches the date part of ISO strings like "2027-11-11T00:00:00", "2027-11-11", "2027-11-11T00:00:00Z"
+    private val ISO_DATE_REGEX = Regex("""^\s*(\d{4})-(\d{2})-(\d{2})""")
+
     private data class JalCalResult(val leap: Int, val gy: Int, val march: Int)
 
     /**
@@ -76,6 +79,39 @@ object JalaliCalendarConverter {
         val monthName = MONTH_NAMES.getOrElse(jm - 1) { "" }
 
         return "$dayFa $monthName"
+    }
+
+    /**
+     * Formats an ISO-8601 date/date-time string (e.g. "2027-11-11T00:00:00")
+     * to a short Jalali "day monthName" string (e.g. "۲۰ آبان").
+     *
+     * Notes:
+     * - Only the date part (yyyy-MM-dd) is read; the time, fractional seconds and any
+     *   "Z" / "+03:30" offset are ignored, so NO timezone conversion happens and the
+     *   date never shifts by a day.
+     * - Returns "" if [isoDateTime] is null, blank, malformed, or out of range.
+     *
+     * @param persianDigits true → "۲۰ آبان", false → "20 آبان"
+     */
+    fun formatIsoToPersianDayMonth(
+        isoDateTime: String?,
+        persianDigits: Boolean = true,
+    ): String {
+        if (isoDateTime.isNullOrBlank()) return ""
+
+        val match = ISO_DATE_REGEX.find(isoDateTime) ?: return ""
+        val (yStr, mStr, dStr) = match.destructured
+        val gYear = yStr.toInt()
+        val gMonth = mStr.toInt()
+        val gDay = dStr.toInt()
+
+        if (gMonth !in 1..12 || gDay !in 1..31) return ""
+
+        val (_, jm, jd) = toJalali(gYear, gMonth, gDay)
+        val monthName = MONTH_NAMES.getOrElse(jm - 1) { return "" }
+        val dayText = if (persianDigits) String.format(PERSIAN_LOCALE, "%d", jd) else jd.toString()
+
+        return "$dayText $monthName"
     }
 
     /**

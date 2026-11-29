@@ -5,6 +5,9 @@ plugins {
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
     namespace = "com.kyansoftco.instore.ordering.core.ui"
     defaultConfig{
         consumerProguardFiles("src/main/keepRules/rules.keep")

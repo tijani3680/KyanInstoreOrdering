@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.core.domain.api
 
 import com.kyansoftco.instore.ordering.core.model.UserData
+import com.kyansoftco.instore.ordering.core.model.UserSession
 import kotlinx.coroutines.flow.Flow
 
 interface UserDataRepository {
@@ -11,5 +12,9 @@ interface UserDataRepository {
     suspend fun clearAccessToken()
     suspend fun clearDeviceSession()
 
+    suspend fun saveUserProfile(userSession: UserSession)
+    suspend fun clearUserProfile()
     suspend fun saveServerBaseUrl(url: String)
+
+    fun getUserProfile(): Flow<UserSession?>
 }

@@ -15,7 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.kyansoftco.instore.ordering.core.designsystem.component.MyTextButton
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanTextButton
 
 /**
  * ============================================================================
@@ -113,7 +113,7 @@ object PermissionSystemDocumentation {
                 title = { Text("Storage Permission Needed") },
                 text = { Text("Access to files is required to pick photos. Please grant permission in App Settings.") },
                 confirmButton = {
-                    MyTextButton(
+                    KyanTextButton(
                         onClick = {
                             showDialog = false
                             openAppSettings(context)
@@ -123,7 +123,7 @@ object PermissionSystemDocumentation {
                     }
                 },
                 dismissButton = {
-                    MyTextButton(onClick = { showDialog = false }) {
+                    KyanTextButton(onClick = { showDialog = false }) {
                         Text("Cancel")
                     }
                 },

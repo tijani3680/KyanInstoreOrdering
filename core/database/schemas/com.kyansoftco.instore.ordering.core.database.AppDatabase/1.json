@@ -2,8 +2,114 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "ac02ca2a6d9e6f3d47dbd5f3409db6c2",
+    "identityHash": "81483ed8bdadc19739a0530176e6d359",
     "entities": [
+      {
+        "tableName": "network_logs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`routePath` TEXT NOT NULL, `url` TEXT NOT NULL, `method` TEXT NOT NULL, `requestBody` TEXT, `responseBody` TEXT NOT NULL, `statusCode` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL, PRIMARY KEY(`routePath`))",
+        "fields": [
+          {
+            "fieldPath": "routePath",
+            "columnName": "routePath",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "url",
+            "columnName": "url",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "method",
+            "columnName": "method",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestBody",
+            "columnName": "requestBody",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "responseBody",
+            "columnName": "responseBody",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "statusCode",
+            "columnName": "statusCode",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestamp",
+            "columnName": "timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "routePath"
+          ]
+        }
+      },
+      {
+        "tableName": "crash_logs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `exceptionName` TEXT NOT NULL, `exceptionMessage` TEXT NOT NULL, `stackTrace` TEXT NOT NULL, `timestamp` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exceptionName",
+            "columnName": "exceptionName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exceptionMessage",
+            "columnName": "exceptionMessage",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stackTrace",
+            "columnName": "stackTrace",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestamp",
+            "columnName": "timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_crash_logs_timestamp",
+            "unique": false,
+            "columnNames": [
+              "timestamp"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_crash_logs_timestamp` ON `${TABLE_NAME}` (`timestamp`)"
+          }
+        ]
+      },
       {
         "tableName": "user_profile",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`operatorId` INTEGER NOT NULL, `username` TEXT NOT NULL, `displayName` TEXT NOT NULL, `deviceId` TEXT NOT NULL, `deviceName` TEXT NOT NULL, `deviceType` TEXT NOT NULL, `retailStoreId` INTEGER NOT NULL, `workstationId` INTEGER NOT NULL, `targetRetailStoreId` INTEGER NOT NULL, `targetRetailStoreName` TEXT NOT NULL, PRIMARY KEY(`operatorId`))",
@@ -75,11 +181,175 @@
             "operatorId"
           ]
         }
+      },
+      {
+        "tableName": "devices",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`deviceId` TEXT NOT NULL, `retailStoreId` INTEGER NOT NULL, `deviceName` TEXT, `deviceType` TEXT NOT NULL, `isActive` INTEGER NOT NULL, `description` TEXT, PRIMARY KEY(`deviceId`))",
+        "fields": [
+          {
+            "fieldPath": "deviceId",
+            "columnName": "deviceId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "retailStoreId",
+            "columnName": "retailStoreId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceName",
+            "columnName": "deviceName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "deviceType",
+            "columnName": "deviceType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isActive",
+            "columnName": "isActive",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "deviceId"
+          ]
+        }
+      },
+      {
+        "tableName": "device_connections",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `deviceId` TEXT NOT NULL, `sequence` INTEGER NOT NULL, `hardwareType` TEXT NOT NULL, `hardwareLocationType` TEXT NOT NULL, `connectionName` TEXT, `tenderId` INTEGER, `tenderName` TEXT, `virtualWalletId` TEXT, `rawConnectionString` TEXT, `pos_posDeviceType` TEXT NOT NULL, `pos_posCommunicationProtocol` TEXT NOT NULL, `pos_isoStandard` TEXT, `pos_ipAddress` TEXT, `pos_port` INTEGER, FOREIGN KEY(`deviceId`) REFERENCES `devices`(`deviceId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceId",
+            "columnName": "deviceId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sequence",
+            "columnName": "sequence",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hardwareType",
+            "columnName": "hardwareType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hardwareLocationType",
+            "columnName": "hardwareLocationType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "connectionName",
+            "columnName": "connectionName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tenderId",
+            "columnName": "tenderId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tenderName",
+            "columnName": "tenderName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "virtualWalletId",
+            "columnName": "virtualWalletId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rawConnectionString",
+            "columnName": "rawConnectionString",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "posConfig.posDeviceType",
+            "columnName": "pos_posDeviceType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "posConfig.posCommunicationProtocol",
+            "columnName": "pos_posCommunicationProtocol",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "posConfig.isoStandard",
+            "columnName": "pos_isoStandard",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "posConfig.ipAddress",
+            "columnName": "pos_ipAddress",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "posConfig.port",
+            "columnName": "pos_port",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_device_connections_deviceId",
+            "unique": false,
+            "columnNames": [
+              "deviceId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_device_connections_deviceId` ON `${TABLE_NAME}` (`deviceId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "devices",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "deviceId"
+            ],
+            "referencedColumns": [
+              "deviceId"
+            ]
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ac02ca2a6d9e6f3d47dbd5f3409db6c2')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '81483ed8bdadc19739a0530176e6d359')"
     ]
   }
 }

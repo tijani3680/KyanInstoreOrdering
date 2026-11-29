@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Login & Server Config Screen -->
+    <string name="feature_login_api_title">ورود به برنامه</string>
+    <string name="feature_login_api_server_host_placeholder">آدرس سرور</string>
+    <string name="feature_login_api_server_port_placeholder">پورت</string>
+    <string name="feature_login_api_port_error">شماره پورت ولید نیست</string>
+    <string name="feature_login_api_username_placeholder">نام کاربری</string>
+    <string name="feature_login_api_password_placeholder">رمز عبور</string>
+    <string name="feature_login_api_device_id_placeholder">شناسه</string>
+    <string name="feature_login_api_login_button">ورود</string>
+</resources>
