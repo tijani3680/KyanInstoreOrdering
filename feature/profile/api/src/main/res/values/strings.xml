@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_profile_api_welcome">خوش آمدید</string>
+    <string name="feature_profile_api_menu_content_desc">منوی پروفایل</string>
+    <string name="feature_profile_api_logout">خروج از حساب کاربری</string>
+    <string name="feature_profile_api_orders_section_title">سفارش‌های ثبت‌شده شما</string>
+    <string name="feature_profile_api_orders_section_hint">این فهرست فقط سفارش‌هایی را نمایش می‌دهد که با این کاربر ثبت شده‌اند.</string>
+    <string name="feature_profile_api_empty_orders_title">هنوز سفارشی ثبت نکرده‌اید</string>
+    <string name="feature_profile_api_empty_orders_description">با زدن دکمه «شروع»، مشتری را انتخاب کنید و اولین سفارش را ثبت کنید. سفارش‌ها بعد از ثبت در همین فهرست نمایش داده می‌شوند.</string>
+    <string name="feature_profile_api_start_button">شروع</string>
+    <string name="feature_profile_api_status_pending_payment">در انتظار پرداخت</string>
+    <string name="feature_profile_api_status_paying">در حال پرداخت</string>
+    <string name="feature_profile_api_status_paid">پرداخت شده</string>
+    <string name="feature_profile_api_action_view">مشاهده</string>
+    <string name="feature_profile_api_action_edit">ویرایش</string>
+
+    <string name="feature_profile_api_meta_items_count">%1$s قلم</string>
+    <string name="feature_profile_api_meta_order_number">شماره %1$s</string>
+    <string name="feature_profile_api_meta_today">امروز</string>
+    <string name="feature_profile_api_meta_yesterday">دیروز</string>
+
+    <plurals name="feature_profile_api_orders_count">
+        <item quantity="one">%d سفارش</item>
+        <item quantity="other">%d سفارش</item>
+    </plurals>
+</resources>

@@ -12,7 +12,7 @@ fun KyanLogo(
     modifier: Modifier = Modifier,
 ) {
     Image(
-        painter = painterResource(drawable.core_designsystem_kyan_logo),
+        painter = painterResource(drawable.core_designsystem_kyan_logo_white),
         contentDescription = null,
         modifier = modifier,
         contentScale = ContentScale.Fit,

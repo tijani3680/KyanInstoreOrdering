@@ -2,7 +2,6 @@ package com.kyansoftco.instore.ordering.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// --- ۱. رنگ‌های اصلی برند و اکشن (Brand & Action Colors) ---
 val BrandPrimary = Color(0xFFF08A24) // نارنجی: دکمه اصلی مرحله فعلی، خط زیر نوار و عمل اصلی
 val BrandPrimaryLight = Color(0xFFFFB35C) // نارنجی روشن: ابتدای شیب دکمه نارنجی و زمینه اطلاعات
 val BrandPrimaryPressed = Color(0xFFD97716) // حالت فشرده نارنجی اصلی

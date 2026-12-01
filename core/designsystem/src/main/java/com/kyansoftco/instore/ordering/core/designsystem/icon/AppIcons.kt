@@ -17,13 +17,16 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -62,6 +65,8 @@ object AppIcons {
     val ArrowBack = AutoMirrored.Rounded.ArrowBack
     val ArrowForward = AutoMirrored.Rounded.ArrowForward
     val ErrorOutline = Outlined.ErrorOutline
+    val ViewActionIcon = Icons.Default.Info
+    val EditActionIcon = Icons.Default.Edit
 
     val Tune = Rounded.Tune
     val LocalOffer = Filled.LocalOffer
@@ -80,6 +85,7 @@ object AppIcons {
     val Warning = Icons.Default.Warning
     val Error = Icons.Default.Error
     val MoreVert = Icons.Default.MoreVert
+    val MoreHoriz = Icons.Default.MoreHoriz
     val Lock = Icons.Default.Lock
     val Key = Icons.Default.Key
     val LockOpen = Icons.Default.LockOpen

@@ -94,6 +94,9 @@ dependencies {
     implementation(projects.feature.login.api)
     implementation(projects.feature.login.impl)
 
+    implementation(projects.feature.profile.api)
+    implementation(projects.feature.profile.impl)
+
     implementation(projects.core.common)
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)

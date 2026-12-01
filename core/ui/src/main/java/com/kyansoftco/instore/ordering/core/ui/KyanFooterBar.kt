@@ -104,7 +104,7 @@ fun KyanFooterBar(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                         ),
-                        color = colorScheme.secondary,
+                        color = colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -114,7 +114,7 @@ fun KyanFooterBar(
                 Box(
                     modifier = Modifier
                         .size(width = 1.dp, height = 20.dp)
-                        .background(colorScheme.onPrimary.copy(alpha = 0.3f)),
+                        .background(colorScheme.onSurfaceVariant.copy(alpha = 0.3f)),
                 )
             }
         }

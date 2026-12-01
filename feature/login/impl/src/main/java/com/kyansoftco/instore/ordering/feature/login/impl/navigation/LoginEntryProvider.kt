@@ -5,12 +5,13 @@ import androidx.navigation3.runtime.NavKey
 import com.kyansoftco.instore.ordering.core.navigation.Navigator
 import com.kyansoftco.instore.ordering.feature.login.api.LoginNavKey
 import com.kyansoftco.instore.ordering.feature.login.impl.LoginScreen
+import com.kyansoftco.instore.ordering.feature.profile.api.navigateToProfileScreen
 
 fun EntryProviderScope<NavKey>.loginEntry(navigator: Navigator) {
     entry<LoginNavKey> {
         LoginScreen(
             onLoginSuccess = {
-//                navigator.navigateAndReplaceTopToHomeScreen()
+                navigator.navigateToProfileScreen()
             },
         )
     }

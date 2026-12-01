@@ -1,8 +1,10 @@
 package com.kyansoftco.instore.ordering.core.network.retrofit.api
 
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 internal interface CoreRetrofitApi {
     // region Device
@@ -18,6 +20,13 @@ internal interface CoreRetrofitApi {
 
     @GET("/api/ems/device-operator-session/end")
     suspend fun endOperatorSession()
+
+    // endregion
+
+    // region General item (کالای عمومی)
+
+    @GET("/api/oms/v1/kyan/get-item-info-by-barcode")
+    suspend fun getItemByBarcode(@Query("barcode") barcode: String): ProductResponseDto
 
     // endregion
 }

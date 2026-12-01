@@ -17,7 +17,10 @@ data class AppDimensions(
     val radiusExtraLarge: Dp = 24.dp,
 
     val cardElevation: Dp = 4.dp,
+    // ضخامت حاشیه‌ها (border) و خط‌چین‌ها
+    val borderWidth: Dp = 1.dp,
 
+    val topBarHeight: Dp = 64.dp,
     val minTouchTargetSize: Dp = 48.dp,
     val defaultButtonHeight: Dp = 48.dp,
     val isScrollableByDefault: Boolean = false,
@@ -26,6 +29,9 @@ data class AppDimensions(
     // نسبت عرض به ارتفاع اسلایدر تصویر محصول (عرض / ارتفاع). عدد بزرگ‌تر یعنی
     // اسلایدر کوتاه‌تر و عریض‌تر؛ نزدیک به ۱ یعنی تقریباً مربع.
     val imageSliderAspectRatio: Float = 1.1f,
+
+    // حداکثر عرض فرم‌های تک‌ستونه (مثل لاگین) تا روی صفحه‌های بزرگ بیش‌ازحد کشیده نشوند.
+    val formMaxWidth: Dp = 480.dp,
 
     val iconSizeExtraSmall: Dp = 18.dp,
     val iconSizeSmall: Dp = 24.dp,
@@ -46,7 +52,6 @@ data class AppDimensions(
     val tabIndicatorCornerRadius: Dp = 24.dp,
 
     val badgeContentPadding: Dp = 6.dp,
-
 )
 
 // Compact screens (دستگاه‌های PDA دستی و پوزهای کوچک با قابلیت اسکن بالا)
@@ -61,8 +66,10 @@ val CompactDimensions = AppDimensions(
     radiusLarge = 14.dp,
 
     cardElevation = 4.dp,
+    borderWidth = 1.dp,
 
     radiusExtraLarge = 16.dp,
+    topBarHeight = 56.dp,
     minTouchTargetSize = 48.dp,
     defaultButtonHeight = 48.dp,
     isScrollableByDefault = true,
@@ -71,6 +78,8 @@ val CompactDimensions = AppDimensions(
     maxImageSliderWidth = 580.dp,
     // صفحه کوچیک → اسلایدر عریض‌تر و کوتاه‌تر تا ارتفاع کمتری از صفحه بگیره
     imageSliderAspectRatio = 1.6f,
+
+    formMaxWidth = 480.dp,
 
     iconSizeExtraSmall = 18.dp,
     iconSizeSmall = 24.dp,
@@ -91,7 +100,6 @@ val CompactDimensions = AppDimensions(
     tabIndicatorCornerRadius = 24.dp,
 
     badgeContentPadding = 6.dp,
-
 )
 
 // Standard mobile phone dimensions (موبایل‌های استاندارد)
@@ -107,7 +115,9 @@ val MediumDimensions = AppDimensions(
     radiusExtraLarge = 24.dp,
 
     cardElevation = 6.dp,
+    borderWidth = 1.dp,
 
+    topBarHeight = 64.dp,
     minTouchTargetSize = 48.dp,
     defaultButtonHeight = 48.dp,
 
@@ -116,6 +126,8 @@ val MediumDimensions = AppDimensions(
     maxContentWidth = 650.dp,
     maxImageSliderWidth = 650.dp,
     imageSliderAspectRatio = 1.5f,
+
+    formMaxWidth = 520.dp,
 
     iconSizeExtraSmall = 18.dp,
     iconSizeSmall = 26.dp,
@@ -136,7 +148,6 @@ val MediumDimensions = AppDimensions(
     tabRowCornerRadius = 30.dp,
     tabIndicatorCornerRadius = 26.dp,
     badgeContentPadding = 8.dp,
-
 )
 
 // Expanded screens (تبلت‌ها و کیوسک‌های فروشگاهی)
@@ -152,7 +163,9 @@ val ExpandedDimensions = AppDimensions(
     radiusExtraLarge = 32.dp,
 
     cardElevation = 8.dp,
+    borderWidth = 1.5.dp,
 
+    topBarHeight = 84.dp,
     minTouchTargetSize = 68.dp,
     defaultButtonHeight = 70.dp,
 
@@ -161,6 +174,8 @@ val ExpandedDimensions = AppDimensions(
     maxContentWidth = 1100.dp,
     maxImageSliderWidth = 1100.dp,
     imageSliderAspectRatio = 1.1f,
+
+    formMaxWidth = 560.dp,
 
     iconSizeExtraSmall = 18.dp,
     iconSizeSmall = 28.dp,
@@ -180,7 +195,6 @@ val ExpandedDimensions = AppDimensions(
     tabRowCornerRadius = 32.dp,
     tabIndicatorCornerRadius = 28.dp,
     badgeContentPadding = 9.dp,
-
 )
 
 val LargeFormatDimensions = AppDimensions(
@@ -195,7 +209,9 @@ val LargeFormatDimensions = AppDimensions(
     radiusExtraLarge = 32.dp,
 
     cardElevation = 10.dp,
+    borderWidth = 2.dp,
 
+    topBarHeight = 96.dp,
     minTouchTargetSize = 70.dp,
     defaultButtonHeight = 70.dp,
 
@@ -204,6 +220,8 @@ val LargeFormatDimensions = AppDimensions(
     maxContentWidth = 1000.dp,
     maxImageSliderWidth = 1000.dp,
     imageSliderAspectRatio = 1.3f,
+
+    formMaxWidth = 640.dp,
 
     iconSizeExtraSmall = 22.dp,
     iconSizeSmall = 34.dp,
@@ -224,7 +242,6 @@ val LargeFormatDimensions = AppDimensions(
     tabIndicatorCornerRadius = 30.dp,
 
     badgeContentPadding = 10.dp,
-
 )
 
 val LocalAppDimensions = staticCompositionLocalOf { MediumDimensions }

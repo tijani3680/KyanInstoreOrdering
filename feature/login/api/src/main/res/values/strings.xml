@@ -9,4 +9,10 @@
     <string name="feature_login_api_password_placeholder">رمز عبور</string>
     <string name="feature_login_api_device_id_placeholder">شناسه</string>
     <string name="feature_login_api_login_button">ورود</string>
+    <string name="feature_login_api_subtitle">سفارش مشتری را ثبت کنید؛ نهایی‌سازی در صندوق کیان انجام می‌شود.</string>
+    <string name="feature_login_api_server_section_title">اطلاعات سرور</string>
+    <string name="feature_login_api_user_section_title">اطلاعات کاربر</string>
+    <string name="feature_login_api_headline">ثبت فروش و رزرو لحظه‌ای موجودی</string>
+    <string name="feature_login_api_select_protocol">انتخاب پروتکل</string>
+    <string name="feature_login_api_toolbar_title">ورود به برنامه</string>
 </resources>

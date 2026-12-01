@@ -8,6 +8,7 @@ import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.ui.KioskFooterUserSession
 import com.kyansoftco.instore.ordering.feature.login.api.LoginNavKey
+import com.kyansoftco.instore.ordering.feature.profile.api.ProfileNavKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,9 +56,7 @@ class MainActivityViewModel @Inject constructor(
 
             val destination = when {
                 !isServerIpSaved || !isLoggedIn -> LoginNavKey
-
-                //                else -> HomeNavKey
-                else -> LoginNavKey // /TODO(CHANGE TO SCREEN HOME )
+                else -> ProfileNavKey
             }
 
             _startDestination.value = destination

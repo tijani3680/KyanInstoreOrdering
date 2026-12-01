@@ -8,6 +8,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import kotlin.time.Clock.System
@@ -15,6 +19,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private val persianLocale = Locale.forLanguageTag("fa-IR")
+private val HourMinuteFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
 /**
  * Extension function on [Int] to create a countdown flow.
@@ -45,6 +51,13 @@ fun getCurrentIsoDateTime(): String {
 fun Long.toFormattedTime(): String {
     return SimpleDateFormat("HH:mm", persianLocale).format(Date(this))
 }
+
+/** پارس یک تاریخ ISO با offset (مثل 2026-12-01T10:14:00+03:30) به ساعت محلی دستگاه؛ اگر نامعتبر بود null. */
+fun String.toLocalZonedDateTimeOrNull(zone: ZoneId = ZoneId.systemDefault()): ZonedDateTime? =
+    runCatching { OffsetDateTime.parse(this).atZoneSameInstant(zone) }.getOrNull()
+
+/** ساعت و دقیقه با ارقام انگلیسی، مثل 10:14. (برخلاف Long.toFormattedTime که ارقام فارسی می‌دهد.) */
+fun ZonedDateTime.toHourMinuteString(): String = format(HourMinuteFormatter)
 
 /**
  * حذف صفرهای اعشاری اضافی از BigDecimal برای نمایش تمیز در UI

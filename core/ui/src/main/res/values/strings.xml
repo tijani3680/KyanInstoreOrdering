@@ -13,5 +13,7 @@
     <string name="core_ui_session_already_closed_title">جلسه کاری قبلاً بسته شده است</string>
     <string name="core_ui_session_already_closed_description">این جلسه از قبل پایان یافته است. لطفاً از برنامه خارج شوید.</string>
     <string name="core_ui_session_already_closed_exit_button">خروج</string>
+    <string name="core_ui_session_retry_button">تلاش مجدد</string>
+    <string name="core_ui_session_orders_error_message">دریافت اطلاعات با خطا مواجه شد</string>
 
 </resources>

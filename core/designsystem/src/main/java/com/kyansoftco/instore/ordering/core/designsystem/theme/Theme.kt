@@ -21,17 +21,20 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Light default theme color scheme (هماهنگ با سیستم طراحی اپ ثبت سفارش)
+ *
+ * رنگ اصلی اپ: سرمه‌ای (BrandNavy) → primary
+ * رنگ تأکیدی/برند ثانویه: نارنجی (BrandPrimary) → secondary
  */
 @VisibleForTesting
 val LightDefaultColorScheme = lightColorScheme(
-    primary = BrandPrimary,
+    primary = BrandNavy,
     onPrimary = TextOnPrimary,
-    primaryContainer = BrandSubtle,
-    onPrimaryContainer = TextOnOrangeCream,
-    secondary = BrandNavy,
+    primaryContainer = BrandLightBlue,
+    onPrimaryContainer = BrandNavy,
+    secondary = BrandPrimary,
     onSecondary = TextOnPrimary,
-    secondaryContainer = BrandLightBlue,
-    onSecondaryContainer = BrandNavy,
+    secondaryContainer = BrandSubtle,
+    onSecondaryContainer = TextOnOrangeCream,
     tertiary = BrandBlue,
     onTertiary = TextOnPrimary,
     error = DeleteRed,
@@ -54,14 +57,14 @@ val LightDefaultColorScheme = lightColorScheme(
  */
 @VisibleForTesting
 val DarkDefaultColorScheme = darkColorScheme(
-    primary = BrandPrimary,
+    primary = BrandNavy,
     onPrimary = TextOnPrimary,
-    primaryContainer = BrandSubtle,
-    onPrimaryContainer = TextOnOrangeCream,
-    secondary = BrandNavy,
+    primaryContainer = BrandLightBlue,
+    onPrimaryContainer = BrandNavy,
+    secondary = BrandPrimary,
     onSecondary = TextOnPrimary,
-    secondaryContainer = BrandLightBlue,
-    onSecondaryContainer = BrandNavy,
+    secondaryContainer = BrandSubtle,
+    onSecondaryContainer = TextOnOrangeCream,
     tertiary = BrandBlue,
     onTertiary = TextOnPrimary,
     error = DeleteRed,

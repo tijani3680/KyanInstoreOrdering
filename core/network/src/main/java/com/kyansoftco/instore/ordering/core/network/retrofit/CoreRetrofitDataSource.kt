@@ -3,6 +3,8 @@ package com.kyansoftco.instore.ordering.core.network.retrofit
 import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
 import com.kyansoftco.instore.ordering.core.network.exeption.runNetworkCatching
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.retrofit.api.CoreRetrofitApi
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -30,4 +32,9 @@ internal class CoreRetrofitDataSource @Inject constructor(
     override suspend fun endOperatorSession(): Result<Unit> = runNetworkCatching(json) {
         coreRetrofitApi.endOperatorSession()
     }
+
+    override suspend fun getItemByBarcode(itemByBarcodeRequestDto: ItemByBarcodeRequestDto): Result<ProductResponseDto> =
+        runNetworkCatching(json) {
+            coreRetrofitApi.getItemByBarcode(itemByBarcodeRequestDto.barcode)
+        }
 }

@@ -1,0 +1,28 @@
+package com.kyansoftco.instore.ordering.core.data.mapper
+
+import com.kyansoftco.instore.ordering.core.model.GeneralTraitModel
+import com.kyansoftco.instore.ordering.core.model.ProductModel
+import com.kyansoftco.instore.ordering.core.network.model.GeneralTraitDto
+import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
+import java.math.BigDecimal
+
+internal fun ProductResponseDto.asExternalModel(): ProductModel = ProductModel(
+    itemId = itemId,
+    barcode = barcode,
+    itemName = name,
+    images = images ?: emptyList(),
+    description = description,
+    consumerPrice = consumerPrice,
+    permanentPrice = permanentPrice,
+    onSalePrice = onSalePrice,
+    onSalePriceEndDate = onSalePriceEndDate,
+    quantity = quantity,
+    shouldShowPrice = quantity > BigDecimal.ZERO,
+    properties = itemTraits.map { it.asExternalModel() },
+    lastUpdateTime = System.currentTimeMillis(),
+)
+
+internal fun GeneralTraitDto.asExternalModel(): GeneralTraitModel = GeneralTraitModel(
+    name = traitName,
+    value = traitValue,
+)

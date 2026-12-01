@@ -10,6 +10,7 @@ android {
 dependencies {
     implementation(projects.core.domain)
     implementation(projects.feature.login.api)
+    implementation(projects.feature.profile.api)
     implementation(libs.androidx.activity.compose)
 
     androidTestImplementation(libs.bundles.androidx.compose.ui.test)
