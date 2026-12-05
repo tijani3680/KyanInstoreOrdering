@@ -104,7 +104,7 @@ private const val TAG_RETRY_BUTTON = "profile_retry_button"
 
 @Composable
 fun ProfileScreen(
-    navigateToCreateCustomerScreen: () -> Unit,
+    navigateToCustomerScreen: () -> Unit,
     onOrderClick: (String) -> Unit,
     onOrderEditClick: (String) -> Unit,
     onLogoutSuccess: () -> Unit,
@@ -121,7 +121,7 @@ fun ProfileScreen(
         viewModel = viewModel,
         handleEffect = { effect ->
             when (effect) {
-                is NavigateToCustomer -> navigateToCreateCustomerScreen()
+                is NavigateToCustomer -> navigateToCustomerScreen()
 
                 is NavigateToOrderDetail -> onOrderClick(effect.orderId)
 
@@ -174,7 +174,6 @@ fun ProfileScreen(
             }
         }
 
-
         ProfileContent(
             uiState = uiState,
             onStartOrderClick = {
@@ -210,7 +209,6 @@ fun ProfileScreen(
 
                 is SessionAlreadyClosed ->
                     dialogState.copy(onExitClick = handleClearToken)
-
             }
 
             KyanOperatorSessionFinishedDialog(state = resolvedState)
@@ -267,7 +265,7 @@ internal fun ProfileContent(
         ) {
             // هدر پروفایل ثابت در بالا؛ سایر بخش‌ها زیر آن اسکرول می‌شوند
             ProfileHeader(
-                userName = uiState.userName,
+                userName = uiState.operatorUserName,
                 isLoggingOut = uiState.isLoggingOut,
                 onLogoutClick = onLogoutClick,
             )
@@ -353,7 +351,8 @@ internal fun ProfileContent(
                 if (isButtonComposed) {
                     StartOrderFloatingButton(
                         progress = { buttonProgress.value },
-                        enabled = !uiState.isLoggingOut && isButtonVisible.value,
+                        enabled = !uiState.isLoggingOut && isButtonVisible.value && !uiState.isCheckingDeviceValidation,
+                        isLoading = uiState.isCheckingDeviceValidation,
                         onClick = onStartOrderClick,
                         onHeightChanged = { buttonHeightPx = it },
                         modifier = Modifier
@@ -370,6 +369,7 @@ internal fun ProfileContent(
 private fun StartOrderFloatingButton(
     progress: () -> Float,
     enabled: Boolean,
+    isLoading: Boolean,
     onClick: () -> Unit,
     onHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -397,25 +397,25 @@ private fun StartOrderFloatingButton(
                 .height(dimens.defaultButtonHeight)
                 .testTag(TAG_START_BUTTON),
             enabled = enabled,
+            loading = isLoading,
             container = KyanButtonDefaults.orangeGradient(),
             text = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
                 ) {
-                    Icon(
-                        imageVector = AppIcons.KeyboardArrowLeft,
-                        contentDescription = null,
-                        modifier = Modifier.size(dimens.iconSizeMedium),
-                        tint = MaterialTheme.colorScheme.onSecondary,
-                    )
-
                     Text(
                         text = stringResource(R.string.feature_profile_api_start_button),
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondary,
                         ),
+                    )
+                    Icon(
+                        imageVector = AppIcons.KeyboardArrowRight,
+                        contentDescription = null,
+                        modifier = Modifier.size(dimens.iconSizeMedium),
+                        tint = MaterialTheme.colorScheme.onSecondary,
                     )
                 }
             },
@@ -455,7 +455,7 @@ private fun ProfileContentWithOrdersPreview() {
                 isLoading = false,
                 isError = false,
                 isLoggingOut = false,
-                userName = "سارا محمدی",
+                operatorUserName = "سارا محمدی",
                 orders = PreviewData.ProfilePreviewOrders,
             ),
             onStartOrderClick = {},
@@ -476,7 +476,7 @@ private fun ProfileContentEmptyOrdersPreview() {
                 isLoading = false,
                 isError = false,
                 isLoggingOut = false,
-                userName = "سارا محمدی",
+                operatorUserName = "سارا محمدی",
                 orders = emptyList(),
             ),
             onStartOrderClick = {},
@@ -497,7 +497,7 @@ private fun ProfileContentErrorPreview() {
                 isLoading = false,
                 isError = true,
                 isLoggingOut = false,
-                userName = "سارا محمدی",
+                operatorUserName = "سارا محمدی",
                 orders = emptyList(),
             ),
             onStartOrderClick = {},
@@ -516,7 +516,7 @@ private fun ProfileContentLoadingPreview() {
         ProfileContent(
             uiState = ProfileState.ShowProfile(
                 isLoading = true,
-                userName = "سارا محمدی",
+                operatorUserName = "سارا محمدی",
             ),
             onStartOrderClick = {},
             onOrderClick = {},

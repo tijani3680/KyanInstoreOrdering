@@ -97,6 +97,15 @@ dependencies {
     implementation(projects.feature.profile.api)
     implementation(projects.feature.profile.impl)
 
+    implementation(projects.feature.cart.api)
+    implementation(projects.feature.cart.impl)
+
+    implementation(projects.feature.customer.api)
+    implementation(projects.feature.customer.impl)
+
+    implementation(projects.feature.receipt.api)
+    implementation(projects.feature.receipt.impl)
+
     implementation(projects.core.common)
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)

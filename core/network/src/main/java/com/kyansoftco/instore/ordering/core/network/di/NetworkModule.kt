@@ -7,6 +7,7 @@ import coil.util.DebugLogger
 import com.kyansoftco.instore.ordering.core.common.network.AnonymousApi
 import com.kyansoftco.instore.ordering.core.common.network.AuthenticatedApi
 import com.kyansoftco.instore.ordering.core.common.network.MainOkHttpClient
+import com.kyansoftco.instore.ordering.core.network.BuildConfig
 import com.kyansoftco.instore.ordering.core.network.interceptor.AuthInterceptor
 import com.kyansoftco.instore.ordering.core.network.interceptor.DynamicBaseUrlInterceptor
 import com.kyansoftco.instore.ordering.core.network.interceptor.NetworkInspectorInterceptor
@@ -14,7 +15,6 @@ import com.kyansoftco.instore.ordering.core.network.interceptor.TokenExpiryInter
 import com.kyansoftco.instore.ordering.core.network.retrofit.api.AuthRetrofitApi
 import com.kyansoftco.instore.ordering.core.network.retrofit.api.CoreRetrofitApi
 import com.kyansoftco.instore.ordering.core.network.util.ImageUrlMapper
-import com.pluto.plugins.network.BuildConfig
 import com.pluto.plugins.network.interceptors.okhttp.PlutoOkhttpInterceptor
 import dagger.Lazy
 import dagger.Module

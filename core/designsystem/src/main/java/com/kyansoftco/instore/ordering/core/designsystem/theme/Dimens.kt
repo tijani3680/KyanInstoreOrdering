@@ -20,6 +20,10 @@ data class AppDimensions(
     // ضخامت حاشیه‌ها (border) و خط‌چین‌ها
     val borderWidth: Dp = 1.dp,
 
+    // Thin brand accent along the top edge of the dialog (clipped by the card's shape).
+
+    val edgeDialogWidth: Dp = 4.dp,
+
     val topBarHeight: Dp = 64.dp,
     val minTouchTargetSize: Dp = 48.dp,
     val defaultButtonHeight: Dp = 48.dp,
@@ -52,6 +56,18 @@ data class AppDimensions(
     val tabIndicatorCornerRadius: Dp = 24.dp,
 
     val badgeContentPadding: Dp = 6.dp,
+
+    // ---- جدید: StepIndicator ----
+    // قطر دایره‌ی شماره‌ی هر مرحله
+    val stepIndicatorCircleSize: Dp = 28.dp,
+    // اندازه‌ی آیکون تیک برای مرحله‌های تمام‌شده (باید از stepIndicatorCircleSize کوچک‌تر باشد)
+    val stepIndicatorCheckIconSize: Dp = 16.dp,
+
+    // ---- جدید: OrderingToolbar ----
+    // ضخامت خط رنگی پایین تولبار
+    val toolbarBottomBorderWidth: Dp = 2.dp,
+    // حداکثر کسری از عرض تولبار که بلوک «نام اپراتور / نام فروشگاه» می‌تواند بگیرد
+    val toolbarInfoMaxWidthFraction: Float = 0.35f,
 )
 
 // Compact screens (دستگاه‌های PDA دستی و پوزهای کوچک با قابلیت اسکن بالا)
@@ -67,6 +83,7 @@ val CompactDimensions = AppDimensions(
 
     cardElevation = 4.dp,
     borderWidth = 1.dp,
+    edgeDialogWidth = 4.dp,
 
     radiusExtraLarge = 16.dp,
     topBarHeight = 56.dp,
@@ -100,6 +117,12 @@ val CompactDimensions = AppDimensions(
     tabIndicatorCornerRadius = 24.dp,
 
     badgeContentPadding = 6.dp,
+
+    stepIndicatorCircleSize = 24.dp,
+    stepIndicatorCheckIconSize = 14.dp,
+
+    toolbarBottomBorderWidth = 2.dp,
+    toolbarInfoMaxWidthFraction = 0.35f,
 )
 
 // Standard mobile phone dimensions (موبایل‌های استاندارد)
@@ -148,6 +171,12 @@ val MediumDimensions = AppDimensions(
     tabRowCornerRadius = 30.dp,
     tabIndicatorCornerRadius = 26.dp,
     badgeContentPadding = 8.dp,
+
+    stepIndicatorCircleSize = 28.dp,
+    stepIndicatorCheckIconSize = 16.dp,
+
+    toolbarBottomBorderWidth = 2.dp,
+    toolbarInfoMaxWidthFraction = 0.35f,
 )
 
 // Expanded screens (تبلت‌ها و کیوسک‌های فروشگاهی)
@@ -164,6 +193,7 @@ val ExpandedDimensions = AppDimensions(
 
     cardElevation = 8.dp,
     borderWidth = 1.5.dp,
+    edgeDialogWidth = 6.dp,
 
     topBarHeight = 84.dp,
     minTouchTargetSize = 68.dp,
@@ -195,6 +225,12 @@ val ExpandedDimensions = AppDimensions(
     tabRowCornerRadius = 32.dp,
     tabIndicatorCornerRadius = 28.dp,
     badgeContentPadding = 9.dp,
+
+    stepIndicatorCircleSize = 38.dp,
+    stepIndicatorCheckIconSize = 22.dp,
+
+    toolbarBottomBorderWidth = 3.dp,
+    toolbarInfoMaxWidthFraction = 0.3f,
 )
 
 val LargeFormatDimensions = AppDimensions(
@@ -210,6 +246,7 @@ val LargeFormatDimensions = AppDimensions(
 
     cardElevation = 10.dp,
     borderWidth = 2.dp,
+    edgeDialogWidth = 8.dp,
 
     topBarHeight = 96.dp,
     minTouchTargetSize = 70.dp,
@@ -242,6 +279,12 @@ val LargeFormatDimensions = AppDimensions(
     tabIndicatorCornerRadius = 30.dp,
 
     badgeContentPadding = 10.dp,
+
+    stepIndicatorCircleSize = 48.dp,
+    stepIndicatorCheckIconSize = 28.dp,
+
+    toolbarBottomBorderWidth = 4.dp,
+    toolbarInfoMaxWidthFraction = 0.25f,
 )
 
 val LocalAppDimensions = staticCompositionLocalOf { MediumDimensions }

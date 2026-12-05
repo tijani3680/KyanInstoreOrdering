@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.theme.DetectionStrategy
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 
@@ -253,6 +254,8 @@ private fun KyanDialogPersianPreview() {
                     icon = null,
                     confirmButton = {
                         KyanButton(
+                            container = KyanButtonDefaults.navyGradient(),
+
                             onClick = {},
                         ) {
                             Text("بله، لغو شود")

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.DialogProperties
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanDialog
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
@@ -128,6 +129,7 @@ fun KyanOperatorSessionFinishedDialog(
                 is SessionFinished -> {
                     KyanButton(
                         onClick = state.onLoginClick,
+                        container = KyanButtonDefaults.navyGradient(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("re_login_button"),
@@ -147,6 +149,7 @@ fun KyanOperatorSessionFinishedDialog(
                 is SessionAlreadyClosed -> {
                     KyanButton(
                         onClick = state.onExitClick,
+                        container = KyanButtonDefaults.navyGradient(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("session_exit_button"),

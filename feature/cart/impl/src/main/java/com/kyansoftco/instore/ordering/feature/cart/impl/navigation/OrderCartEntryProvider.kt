@@ -1,0 +1,13 @@
+package com.kyansoftco.instore.ordering.feature.cart.impl.navigation
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import com.kyansoftco.instore.ordering.core.navigation.Navigator
+import com.kyansoftco.instore.ordering.feature.cart.api.OrderCartNavKey
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartScreen
+
+fun EntryProviderScope<NavKey>.orderCartEntry(navigator: Navigator) {
+    entry<OrderCartNavKey> {
+        OrderCartScreen()
+    }
+}

@@ -4,8 +4,7 @@ import java.math.BigDecimal
 
 data class OrderHistoryModel(
     val orderId: String,
-    val customerName: String,
-    val customerNationalId: String,
+    val customerInfo: CustomerInfo,
     val totalPrice: BigDecimal,
     val totalQuantities: BigDecimal,
     val orderData: String,

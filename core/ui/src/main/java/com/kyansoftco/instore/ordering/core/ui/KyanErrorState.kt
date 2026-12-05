@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.ui.R.string
@@ -316,6 +317,8 @@ private fun RetryButton(
     KyanButton(
         onClick = onClick,
         enabled = !isDisabled || isRetrying,
+        container = KyanButtonDefaults.navyGradient(),
+
         loading = isRetrying,
         modifier = modifier.widthIn(min = dimens.defaultButtonHeight * BUTTON_MIN_WIDTH_FACTOR),
         text = {

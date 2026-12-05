@@ -16,4 +16,23 @@
     <string name="core_ui_session_retry_button">تلاش مجدد</string>
     <string name="core_ui_session_orders_error_message">دریافت اطلاعات با خطا مواجه شد</string>
 
+    <string name="core_ui_action_back">بازگشت</string>
+    <string name="core_ui_step_indicator_a11y">مرحله %1$d از %2$d: %3$s</string>
+
+    <!-- Customer feature -->
+    <string name="core_ui_customer_title">انتخاب مشتری</string>
+    <string name="core_ui_step_customer">مشتری</string>
+    <string name="core_ui_step_items_and_cart">کالا و سبد</string>
+    <string name="core_ui_step_finalize">نهایی کردن</string>
+
+
+
+    <!-- core/ui/src/main/res/values/strings_preview.xml -->
+
+        <!-- Preview-only labels for KyanStepIndicator previews -->
+        <string name="core_ui_preview_step_customer">مشتری</string>
+        <string name="core_ui_preview_step_items_and_cart">کالا و سبد</string>
+        <string name="core_ui_preview_step_finalize">نهایی کردن</string>
+
+
 </resources>

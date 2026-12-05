@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
+import com.kyansoftco.instore.ordering.core.designsystem.component.ThemePreviews
 import com.kyansoftco.instore.ordering.core.designsystem.theme.BrandPrimaryLight
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
@@ -90,7 +91,7 @@ fun VectorUserAvatar(modifier: Modifier = Modifier) {
     )
 }
 
-@DevicePreviews
+@ThemePreviews
 @Composable
 private fun VectorUserAvatarPreview() {
     KyanTheme {

@@ -135,7 +135,7 @@ internal fun OrderSummaryCard(
                     verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
                 ) {
                     KyanMarqueeText(
-                        text = order.customerName,
+                        text = order.customerInfo.fullName,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.ExtraBold,
                         ),

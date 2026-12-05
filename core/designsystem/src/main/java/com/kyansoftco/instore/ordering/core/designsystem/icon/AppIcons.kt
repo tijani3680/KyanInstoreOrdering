@@ -12,6 +12,8 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Clear
@@ -28,11 +30,13 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -64,6 +68,8 @@ object AppIcons {
     val Receipt = Rounded.Receipt
     val ArrowBack = AutoMirrored.Rounded.ArrowBack
     val ArrowForward = AutoMirrored.Rounded.ArrowForward
+    val Badge = Icons.Filled.Badge
+    val PersonAdd = Icons.Filled.PersonAdd
     val ErrorOutline = Outlined.ErrorOutline
     val ViewActionIcon = Icons.Default.Info
     val EditActionIcon = Icons.Default.Edit
@@ -74,6 +80,7 @@ object AppIcons {
     val Info = Rounded.Info
     val ArrowDropDown = Icons.Default.ArrowDropDown
     val Search = Filled.Search
+    val SearchOff = Filled.SearchOff
     val TableRestaurant = Filled.TableRestaurant
     val Clear = Icons.Default.Clear
     val ShoppingCart = Filled.ShoppingCart
@@ -99,6 +106,7 @@ object AppIcons {
     val PhotoCamera = Icons.Default.PhotoCamera
     val Image = Icons.Default.Image
     val Menu = Icons.Default.Menu
+    val Check = Icons.Filled.Check
 
     val Visibility = Icons.Default.Visibility
     val VisibilityOff = Icons.Default.VisibilityOff

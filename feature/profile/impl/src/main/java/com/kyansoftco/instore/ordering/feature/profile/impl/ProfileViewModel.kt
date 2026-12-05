@@ -20,7 +20,6 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.ReLogi
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.RetryLoadOrderHistory
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.ShowOrder
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.StartNewOrder
-import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileEffect.NavigateToCustomer
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileEffect.NavigateToLogin
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileEffect.NavigateToOrderDetail
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileEffect.NavigateToOrderEdit
@@ -54,12 +53,18 @@ class ProfileViewModel @Inject constructor(
         currentState: ProfileState,
     ): Flow<ProfileMutation> = flow {
         when (action) {
-            LoadProfile -> loadProfile()
+            LoadProfile -> loadOperatorProfile()
+
             RetryLoadOrderHistory -> loadOrderHistory()
+
             StartNewOrder -> checkValidation()
+
             is ShowOrder -> emitEffect(NavigateToOrderDetail(action.orderId))
+
             is EditOrder -> emitEffect(NavigateToOrderEdit(action.orderId))
+
             Logout -> logout(currentState)
+
             ClearToken -> {
                 userDataRepository.clearAccessToken()
                 emitEffect(NavigateToLogin)
@@ -69,7 +74,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadProfile() {
+    private suspend fun loadOperatorProfile() {
         val userName = userDataRepository.getUserProfile().firstOrNull()?.username.orEmpty()
         changeState(SetProfileName(userName = userName))
         loadOrderHistory()

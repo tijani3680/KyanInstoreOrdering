@@ -9,7 +9,7 @@ sealed interface ProfileState : State {
         val isError: Boolean = false,
         val isLoggingOut: Boolean = false,
         val isCheckingDeviceValidation: Boolean = false,
-        val userName: String = "",
+        val operatorUserName: String = "",
         val orders: List<OrderHistoryModel> = emptyList(),
     ) : ProfileState
 }

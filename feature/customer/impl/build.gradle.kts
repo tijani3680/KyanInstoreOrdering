@@ -1,0 +1,17 @@
+plugins {
+    alias(libs.plugins.tijani.android.feature.impl)
+    alias(libs.plugins.tijani.android.library.compose)
+}
+
+android {
+    namespace = "com.kyansoftco.instore.ordering.feature.customer.impl"
+}
+
+dependencies {
+    implementation(projects.core.domain)
+    implementation(projects.feature.customer.api)
+    implementation(projects.feature.cart.api)
+    implementation(libs.androidx.activity.compose)
+
+    androidTestImplementation(libs.bundles.androidx.compose.ui.test)
+}

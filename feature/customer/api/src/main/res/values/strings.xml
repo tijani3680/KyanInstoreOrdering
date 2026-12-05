@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_customer_api_customer_search_title">جستجوی مشتری با کد ملی</string>
+    <string name="feature_customer_api_customer_search_national_id_placeholder">کد ملی را وارد کنید</string>
+    <string name="feature_customer_api_customer_search_action">جستجو</string>
+    <string name="feature_customer_api_customer_national_id_error_empty">کد ملی را وارد کنید</string>
+    <string name="feature_customer_api_customer_national_id_error_length">کد ملی باید %1$d رقم باشد</string>
+    <string name="feature_customer_api_customer_national_id_error_invalid">کد ملی معتبر نیست</string>
+    <string name="feature_customer_api_customer_search_subtitle">کد ملی ۱۰ رقمی مشتری را وارد کنید</string>
+    <string name="feature_customer_api_customer_search_clear">پاک کردن کد ملی</string>
+    <string name="feature_customer_api_customer_search_digits_counter">%1$s/%2$s</string>
+
+    <string name="feature_customer_api_create_customer_subtitle">اطلاعات مشتری را برای ثبت سفارش وارد کنید</string>
+
+    <string name="feature_customer_api_create_customer_title">ایجاد مشتری جدید</string>
+    <string name="feature_customer_api_create_customer_close">بستن</string>
+
+    <string name="feature_customer_api_create_customer_first_name_label">نام</string>
+    <string name="feature_customer_api_create_customer_last_name_label">نام خانوادگی</string>
+    <string name="feature_customer_api_create_customer_phone_label">شماره همراه</string>
+    <string name="feature_customer_api_create_customer_national_id_label">کد ملی</string>
+
+    <string name="feature_customer_api_create_customer_first_name_error">نام را وارد کنید</string>
+    <string name="feature_customer_api_create_customer_last_name_error">نام خانوادگی را وارد کنید</string>
+    <string name="feature_customer_api_create_customer_phone_error_empty">شماره همراه را وارد کنید</string>
+    <string name="feature_customer_api_create_customer_phone_error_invalid">شماره همراه باید ۱۱ رقم باشد و با ۰۹ شروع شود</string>
+    <string name="feature_customer_api_create_customer_national_id_valid">کد ملی معتبر است</string>
+
+    <string name="feature_customer_api_create_customer_confirm">ثبت و ادامه</string>
+    <string name="feature_customer_api_create_customer_cancel">انصراف</string>
+    <string name="feature_customer_api_customer_result_unselected">انتخاب</string>
+    <string name="feature_customer_api_customer_result_selected">انتخاب شد</string>
+
+
+    <!-- Customer Not Found Dialog -->
+    <string name="feature_customer_api_customer_not_found_title">مشتری یافت نشد</string>
+    <string name="feature_customer_api_customer_not_found_message">کد ملی %1$s در سیستم یافت نشد.\nجهت ادامه، مشتری را ایجاد نمایید.</string>
+    <string name="feature_customer_api_customer_not_found_create">ایجاد مشتری</string>
+
+    <!-- Customer Screen -->
+    <string name="feature_customer_api_toolbar_title">انتخاب مشتری</string>
+
+    <string name="feature_customer_api_search_result_header">نتیجه جستجو</string>
+    <string name="feature_customer_api_not_in_system_hint">مشتری در سیستم نیست؟</string>
+    <string name="feature_customer_api_create_customer_button">ایجاد مشتری</string>
+    <string name="feature_customer_api_continue_with_customer">ادامه: انتخاب کالا برای %1$s</string>
+    <string name="feature_customer_api_continue_disabled">ادامه: انتخاب کالا</string>
+</resources>

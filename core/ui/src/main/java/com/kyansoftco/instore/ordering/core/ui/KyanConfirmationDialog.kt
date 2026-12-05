@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanDialog
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedButton
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
@@ -165,6 +166,7 @@ fun KyanConfirmationDialog(
 
                 KyanButton(
                     onClick = onConfirm,
+                    container = KyanButtonDefaults.navyGradient(),
                     modifier = Modifier
                         .weight(1f)
                         .height(dimens.minTouchTargetSize),

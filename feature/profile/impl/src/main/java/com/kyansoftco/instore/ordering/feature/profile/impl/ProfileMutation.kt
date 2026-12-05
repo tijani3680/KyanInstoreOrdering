@@ -19,7 +19,7 @@ sealed interface ProfileMutation : Mutation<ProfileState> {
         }
 
         is SetProfileName -> when (state) {
-            is ShowProfile -> state.copy(userName = userName)
+            is ShowProfile -> state.copy(operatorUserName = userName)
         }
 
         is SetProfileOrderHistory -> when (state) {

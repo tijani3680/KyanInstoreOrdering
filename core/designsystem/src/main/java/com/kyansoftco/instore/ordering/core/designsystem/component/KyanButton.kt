@@ -5,10 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -26,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -69,7 +66,15 @@ class KyanButtonContainer(
 @Composable
 fun kyanPrimaryGradientBrush(): Brush = KyanButtonDefaults.navyGradient().toBrush()
 
+@Composable
+fun kyanSecondaryGradientBrush(): Brush = KyanButtonDefaults.orangeGradient().toBrush()
+
 /**
+ * دکمه‌ی اصلی با اسلات محتوای عمومی.
+ *
+ * پس‌زمینه (رنگ خالص یا گرادیانت) روی خود Button رسم می‌شود، نه روی یک Box درونی با
+ * fillMaxSize؛ بنابراین عرض دکمه از محتوایش (یا از Modifier بیرونی مثل fillMaxWidth) تعیین
+ * می‌شود و دکمه‌ی بدون constraint عرضی، کل فضای والد را نمی‌گیرد.
  *
  * @param onClick اکشنی که با کلیک کاربر اجرا می‌شود.
  * @param modifier مودیفایر برای تنظیمات ظاهری.
@@ -91,7 +96,6 @@ fun KyanButton(
 ) {
     val dimens = KyanTheme.dimens
 
-    // پس‌زمینه‌ی گرادیانتی روی محتوای دکمه کشیده می‌شود (Button خودش به shape کلیپ می‌کند)
     val containerBrush: Brush = if (enabled) {
         container.toBrush()
     } else {
@@ -106,7 +110,9 @@ fun KyanButton(
         onClick = onClick,
         modifier = modifier
             .defaultMinSize(minHeight = dimens.minTouchTargetSize)
-            .height(dimens.defaultButtonHeight),
+            .height(dimens.defaultButtonHeight)
+            // پس‌زمینه‌ی گرادیانتی/خالص؛ خود Button شفاف است و به shape کلیپ می‌کند.
+            .background(brush = containerBrush, shape = shape),
         enabled = enabled,
         shape = shape,
         colors = ButtonDefaults.buttonColors(
@@ -117,22 +123,9 @@ fun KyanButton(
                 alpha = KyanButtonDefaults.DISABLED_BUTTON_CONTENT_ALPHA,
             ),
         ),
-        contentPadding = PaddingValues(),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(containerBrush)
-                .padding(contentPadding),
-            contentAlignment = Alignment.Center,
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
-        }
-    }
+        contentPadding = contentPadding,
+        content = content,
+    )
 }
 
 /**
