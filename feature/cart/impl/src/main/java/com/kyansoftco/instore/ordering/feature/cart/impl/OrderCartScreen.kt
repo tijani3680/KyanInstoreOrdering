@@ -5,15 +5,26 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,15 +39,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.coerceAtMost
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanTextButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.ui.KyanStepIndicator
 import com.kyansoftco.instore.ordering.core.ui.KyanToolbar
 import com.kyansoftco.instore.ordering.core.ui.RtlContent
@@ -47,17 +62,14 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitB
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.BarcodeScanHubCard
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScanPlaceholder
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.ScannedProductCard
 import kotlinx.coroutines.launch
 
-private const val ANIMATION_HEIGHT_FRACTION = 0.28f
-private const val ANIMATION_MAX_TO_CONTENT_WIDTH = 0.4f
 private const val ORDER_CART_STEP_INDEX = 1
-private const val HUB_KEY = "scan_hub"
-private const val HUB_CONTENT_TYPE = "hub"
-
-// =============================================================================
-// SCREEN
-// =============================================================================
+private const val STAGE_TOP_ALPHA = 0.24f
+private const val STAGE_BORDER_ALPHA = 0.35f
+private val MinEmptyStageHeight = 148.dp
 
 @Composable
 fun OrderCartScreen(
@@ -84,7 +96,6 @@ fun OrderCartScreen(
                 }
 
                 is OnBarcodeScannedFromHardware -> {
-//                    barcodeQuery = effect.barcode
                     viewModel.emitAction(SubmitBarcode(effect.barcode))
                 }
             }
@@ -102,6 +113,17 @@ fun OrderCartScreen(
                 }
             }
         }
+
+        val onAddScannedProductToCart = remember(emit) {
+            { productModel: ProductModel ->
+                emit(OrderCartAction.AddScannedProductToCart(productModel))
+            }
+        }
+
+        val onCloseScannedProduct = remember(emit) {
+            { emit(OrderCartAction.DismissScannedProduct) }
+        }
+
         val onBindCameraPreview: (PreviewView, () -> Unit) -> Unit =
             remember(viewModel, lifecycleOwner) {
                 { previewView, onScanned ->
@@ -122,6 +144,8 @@ fun OrderCartScreen(
         OrderCartContent(
             state = uiState,
             emit = emit,
+            onAddScannedProductToCart = onAddScannedProductToCart,
+            onCloseScannedProduct = onCloseScannedProduct,
             barcodeQuery = barcodeQuery,
             onBarcodeQueryChange = onBarcodeQueryChange,
             onSearchClick = onSearchClick,
@@ -157,15 +181,21 @@ fun OrderCartContent(
     onBindCameraPreview: (PreviewView, () -> Unit) -> Unit,
     onUnbindCameraPreview: () -> Unit,
     onCameraPermissionDenied: () -> Unit,
+    onAddScannedProductToCart: (ProductModel) -> Unit,
+    onCloseScannedProduct: () -> Unit,
     modifier: Modifier = Modifier,
+    isCartEmpty: Boolean = true,
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
 
+    val scannedProduct = state.productModel
+    val shownProduct = rememberLastNonNull(scannedProduct)
+    val shouldShowPlaceholder = !state.isLoading && scannedProduct == null && isCartEmpty
+
     RtlContent {
         Scaffold(
             topBar = {
-
                 KyanToolbar(
                     title = stringResource(R.string.feature_cart_api_toolbar_title),
                     customerName = state.customerInfo?.fullName,
@@ -181,42 +211,78 @@ fun OrderCartContent(
                     .padding(paddingValues),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                val animationHeight = (maxHeight * ANIMATION_HEIGHT_FRACTION)
-                    .coerceAtMost(dimens.maxContentWidth * ANIMATION_MAX_TO_CONTENT_WIDTH)
+                val isCompactHeight = maxHeight < dimens.maxContentWidth
+                val scrollState = rememberScrollState()
 
-                Column(
+                Box(
                     modifier = Modifier
                         .widthIn(max = dimens.maxContentWidth)
                         .fillMaxSize(),
                 ) {
-                    LazyColumn(
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentPadding = PaddingValues(
-                            horizontal = dimens.paddingMedium,
-                            vertical = dimens.paddingMedium,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
-                    ) {
-                        item(key = "step_indicator", contentType = "step_indicator") {
-                            KyanStepIndicator(
-                                steps = StepIndicatorDefaults.steps,
-                                currentStepIndex = ORDER_CART_STEP_INDEX,
+                            .fillMaxSize()
+                            .then(
+                                if (isCompactHeight) {
+                                    Modifier.verticalScroll(scrollState)
+                                } else {
+                                    Modifier
+                                },
                             )
-                        }
+                            .padding(
+                                horizontal = dimens.paddingMedium,
+                                vertical = dimens.paddingSmall,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                    ) {
+                        KyanStepIndicator(
+                            steps = StepIndicatorDefaults.steps,
+                            currentStepIndex = ORDER_CART_STEP_INDEX,
+                        )
 
-                        item(key = HUB_KEY, contentType = HUB_CONTENT_TYPE) {
-                            BarcodeScanHubCard(
-                                barcodeQuery = barcodeQuery,
-                                onBarcodeQueryChange = onBarcodeQueryChange,
-                                onSearchClick = onSearchClick,
-                                isLoading = state.isLoading,
-                                animationHeight = animationHeight,
-                                hasCamera = hasCamera,
-                                onBindCameraPreview = onBindCameraPreview,
-                                onUnbindCameraPreview = onUnbindCameraPreview,
-                                onCameraPermissionDenied = onCameraPermissionDenied,
+                        BarcodeScanHubCard(
+                            barcodeQuery = barcodeQuery,
+                            onBarcodeQueryChange = onBarcodeQueryChange,
+                            onSearchClick = onSearchClick,
+                            isLoading = state.isLoading,
+                            hasCamera = hasCamera,
+                            onBindCameraPreview = onBindCameraPreview,
+                            onUnbindCameraPreview = onUnbindCameraPreview,
+                            onCameraPermissionDenied = onCameraPermissionDenied,
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(
+                                    if (isCompactHeight) {
+                                        Modifier.heightIn(min = MinEmptyStageHeight)
+                                    } else {
+                                        Modifier.weight(1f)
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (state.isLoading) {
+                                CartLoadingStage()
+                            } else if (shouldShowPlaceholder) {
+                                EmptyCartScanPlaceholder()
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = scannedProduct != null,
+                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        shownProduct?.let { product ->
+                            ScannedProductCard(
+                                product = product,
+                                onAddToCart = onAddScannedProductToCart,
+                                onClose = onCloseScannedProduct,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                     }
@@ -224,6 +290,52 @@ fun OrderCartContent(
             }
         }
     }
+}
+
+@Composable
+private fun CartLoadingStage(modifier: Modifier = Modifier) {
+    val dimens = LocalAppDimensions.current
+    val colorScheme = MaterialTheme.colorScheme
+    val stageShape = remember(dimens.radiusLarge) {
+        RoundedCornerShape(dimens.radiusLarge)
+    }
+    val stageBrush = remember(colorScheme.primaryContainer, colorScheme.surfaceContainerLowest) {
+        Brush.verticalGradient(
+            listOf(
+                colorScheme.primaryContainer.copy(alpha = STAGE_TOP_ALPHA),
+                colorScheme.surfaceContainerLowest,
+            ),
+        )
+    }
+    val stageBorder = remember(colorScheme.outlineVariant, dimens.borderWidth) {
+        BorderStroke(
+            width = dimens.borderWidth,
+            color = colorScheme.outlineVariant.copy(alpha = STAGE_BORDER_ALPHA),
+        )
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .clip(stageShape)
+            .background(stageBrush)
+            .border(stageBorder, stageShape)
+            .padding(dimens.paddingMedium),
+        contentAlignment = Alignment.Center,
+    ) {
+        KyanCircularProgressIndicator()
+    }
+}
+
+private class LastValueHolder<T : Any> {
+    var value: T? = null
+}
+
+@Composable
+private fun <T : Any> rememberLastNonNull(value: T?): T? {
+    val holder = remember { LastValueHolder<T>() }
+    if (value != null) holder.value = value
+    return value ?: holder.value
 }
 
 @Composable

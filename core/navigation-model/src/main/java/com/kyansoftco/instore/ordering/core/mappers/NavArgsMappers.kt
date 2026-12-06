@@ -10,7 +10,6 @@ fun CustomerInfo.asNavArgs(): CustomerInfoArgs = CustomerInfoArgs(
     nationalId = nationalId,
 )
 
-
 fun CustomerInfoArgs.asExternalModel(): CustomerInfo = CustomerInfo(
     firstName = firstName,
     lastName = lastName,

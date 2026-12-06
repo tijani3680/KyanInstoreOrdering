@@ -8,11 +8,23 @@
 
     <string name="feature_cart_api_toolbar_title">کالا و سبد خرید</string>
     <string name="feature_cart_api_camera_scan_instruction_hint">بارکد کالا را در کادر دوربین قرار دهید</string>
-    <string name="feature_cart_api_scan_instruction_hint">بارکد را اسکن کنید یا کد کالا را وارد نمایید</string>
-    <string name="feature_cart_api_barcode_input_placeholder">جستجوی نام یا کد کالا</string>
+    <string name="feature_cart_api_scan_instruction_hint">بارکد کالا را اسکن کنید</string>
+    <string name="feature_cart_api_barcode_input_placeholder">جستجوی بارکد کالا</string>
     <string name="feature_cart_api_search_button">جستجو</string>
     <string name="feature_cart_api_start_camera_scan">اسکن با دوربین</string>
     <string name="feature_cart_api_stop_camera_scan">بستن دوربین</string>
     <string name="feature_cart_api_invalid_barcode_error">لطفاً یک بارکد معتبر وارد کنید</string>
+
+
+    <string name="feature_cart_api_scanned_product_badge">کالای اسکن‌شده</string>
+    <string name="feature_cart_api_scanned_product_expand_hint">برای مشاهده جزئیات بکشید</string>
+    <string name="feature_cart_api_scanned_product_collapse_hint">بستن جزئیات</string>
+    <string name="feature_cart_api_product_stock_format">موجودی: %1$s</string>
+    <string name="feature_cart_api_product_description_title">توضیحات</string>
+    <string name="feature_cart_api_product_properties_title">ویژگی‌ها</string>
+    <string name="feature_cart_api_add_to_cart">افزودن به سبد</string>
+    <string name="feature_cart_api_product_out_of_stock">ناموجود</string>
+    <string name="feature_cart_api_scanned_product_close">بستن</string>
+    <string name="feature_cart_api_loading_product">در حال دریافت اطلاعات کالا…</string>
 
 </resources>

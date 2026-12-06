@@ -1,8 +1,10 @@
 package com.kyansoftco.instore.ordering.core.ui.util
 
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.GeneralTraitModel
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.OrderStatus
+import com.kyansoftco.instore.ordering.core.model.ProductModel
 import java.math.BigDecimal
 
 object PreviewData {
@@ -95,5 +97,24 @@ object PreviewData {
         lastName = "رضایی",
         phoneNumber = "09121234567",
         nationalId = "0012345679",
+    )
+
+    val PreviewProductModel: ProductModel = ProductModel(
+        itemId = 1L,
+        barcode = "6260123456789",
+        itemName = "ماشین لباسشویی ۸ کیلویی",
+        images = emptyList(),
+        description = "ماشین لباسشویی درب از جلو با ظرفیت ۸ کیلوگرم، موتور اینورتر و برنامه شست‌وشوی سریع.",
+        consumerPrice = BigDecimal("216000000"),
+        permanentPrice = BigDecimal("216000000"),
+        onSalePrice = null,
+        onSalePriceEndDate = null,
+        quantity = BigDecimal("12"),
+        shouldShowPrice = true,
+        properties = listOf(
+            GeneralTraitModel(name = "ظرفیت شستشو", value = "۸ کیلوگرم"),
+            GeneralTraitModel(name = "رنگ", value = "سفید"),
+        ),
+        lastUpdateTime = 0L,
     )
 }

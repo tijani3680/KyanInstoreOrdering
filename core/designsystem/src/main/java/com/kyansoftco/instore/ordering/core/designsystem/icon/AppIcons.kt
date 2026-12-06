@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,6 +65,7 @@ object AppIcons {
 
     val Add = Rounded.Add
     val KeyboardArrowDown = Rounded.KeyboardArrowDown
+    val KeyboardArrowUp = Rounded.KeyboardArrowUp
     val KeyboardArrowLeft = AutoMirrored.Rounded.KeyboardArrowLeft
     val Receipt = Rounded.Receipt
     val ArrowBack = AutoMirrored.Rounded.ArrowBack

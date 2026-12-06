@@ -8,19 +8,27 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
 import com.kyansoftco.instore.ordering.core.ui.util.toUiText
+import com.kyansoftco.instore.ordering.feature.cart.api.R
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScannedProductToCart
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DismissScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Init
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.*
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.ClearScannedProduct
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetCustomerInfo
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetLoading
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetProductScanned
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartState.ShowOrderCart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class OrderCartViewModel @Inject constructor(
@@ -46,7 +54,15 @@ class OrderCartViewModel @Inject constructor(
             }
 
             is SubmitBarcode -> handleBarcodeSubmitted(action.barcode)
+
             StopHardwareScannerJob -> stopHardwareScannerListening()
+
+            is AddScannedProductToCart -> {
+                // TODO: اضافه‌کردن واقعی به سبد (repository) اگر هنوز پیاده نشده
+                changeState(ClearScannedProduct)
+            }
+
+            DismissScannedProduct -> changeState(ClearScannedProduct)
         }
     }
 
@@ -70,17 +86,24 @@ class OrderCartViewModel @Inject constructor(
 
     private suspend fun handleBarcodeSubmitted(barcode: String) {
         val trimmedBarcode = barcode.trim()
-        if (trimmedBarcode.isNotBlank()) {
+        if (trimmedBarcode.isBlank()) {
+            emitEffect(OrderCartEffect.ShowError("لطفاً یک بارکد معتبر وارد کنید"))
+            return
+        }
+
+        changeState(SetLoading(true))
+        delay(6.seconds)
+        try {
             productRepository.getProductByBarcode(trimmedBarcode).fold(
-                onSuccess = {
-                    changeState(OrderCartMutation.SetProductScanned(it))
+                onSuccess = { product ->
+                    changeState(SetProductScanned(product))
                 },
-                onFailure = {
-                    emitError(it)
+                onFailure = { error ->
+                    emitError(error)
                 },
             )
-        } else {
-            emitEffect(OrderCartEffect.ShowError("لطفاً یک بارکد معتبر وارد کنید"))
+        } finally {
+            changeState(SetLoading(false))
         }
     }
 

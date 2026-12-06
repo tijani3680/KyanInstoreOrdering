@@ -297,6 +297,7 @@ private fun CreateCustomerDialogContent(
     val nationalIdError = errors.nationalId
     val nationalIdFeedback = when {
         nationalIdError != null -> FieldFeedback.Error(nationalIdError.message())
+
         isNationalIdValid ->
             FieldFeedback.Success(stringResource(string.feature_customer_api_create_customer_national_id_valid))
 

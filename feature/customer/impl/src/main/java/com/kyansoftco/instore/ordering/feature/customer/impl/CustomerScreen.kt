@@ -88,7 +88,7 @@ fun CustomerScreen(
         handleEffect = { effect ->
             when (effect) {
                 is ShowError -> scope.launch { messageHostState.showError(effect.message) }
-               is NavigateToOrderCart -> onNavigateToOrderCart(effect.customerInfo)
+                is NavigateToOrderCart -> onNavigateToOrderCart(effect.customerInfo)
                 NavigateToProfile -> onBackClick()
             }
         },

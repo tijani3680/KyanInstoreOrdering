@@ -1,10 +1,10 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
-import androidx.annotation.RawRes
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -15,18 +15,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -43,11 +40,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -58,12 +57,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.rememberLottieComposition
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanElevatedCard
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedTextField
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
@@ -71,21 +66,38 @@ import com.kyansoftco.instore.ordering.core.ui.permissions.AppPermissions
 import com.kyansoftco.instore.ordering.core.ui.permissions.rememberPermissionState
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 
-private const val HUB_BORDER_ALPHA = 0.3f
-private const val STAGE_GRADIENT_ALPHA = 0.5f
-private const val DIVIDER_ALPHA = 0.4f
-private const val ANIMATION_WIDTH_FRACTION = 0.85f
-private const val CAMERA_OVERLAY_WIDTH_FRACTION = 0.65f
-private const val CAMERA_OVERLAY_HEIGHT_FRACTION = 0.45f
+/**
+ * The camera strip is this many times the height of the controls row. 1f = exactly as tall as
+ * the text field; raise it (e.g. 1.5f) if the strip feels too thin for aiming at a barcode.
+ */
+private const val CAMERA_STRIP_HEIGHT_MULTIPLIER = 2f
+
+// The scan frame is wide and short because barcodes are wide and the strip is slim.
+private const val CAMERA_OVERLAY_WIDTH_FRACTION = 0.8f
+private const val CAMERA_OVERLAY_HEIGHT_FRACTION = 0.6f
 private val CAMERA_BORDER_WIDTH = 2.dp
 
+/**
+ * Height shared by the barcode field and the camera button, so the row lines up
+ * (same rule as the customer search card).
+ */
+@Composable
+private fun controlHeight(): Dp =
+    maxOf(TextFieldDefaults.MinHeight, KyanTheme.dimens.defaultButtonHeight)
+
+/**
+ * Barcode entry row: `[field][camera button]` (in RTL the field is on the right). While the
+ * camera is active, a slim camera strip opens under the row; the row itself never moves.
+ *
+ * The search action lives inside the field (trailing icon, spinner while loading); the keyboard's
+ * Search action and hardware scanners behave exactly as before.
+ */
 @Composable
 internal fun BarcodeScanHubCard(
     barcodeQuery: String,
     onBarcodeQueryChange: (String) -> Unit,
     onSearchClick: () -> Unit,
     isLoading: Boolean,
-    animationHeight: Dp,
     hasCamera: Boolean,
     onBindCameraPreview: (PreviewView, () -> Unit) -> Unit,
     onUnbindCameraPreview: () -> Unit,
@@ -93,7 +105,6 @@ internal fun BarcodeScanHubCard(
     onCameraPermissionDenied: () -> Unit = {},
 ) {
     val dimens = KyanTheme.dimens
-    val colorScheme = MaterialTheme.colorScheme
 
     var isCameraActive by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -121,70 +132,44 @@ internal fun BarcodeScanHubCard(
         }
     }
 
-    val stageBrush = remember(colorScheme.primaryContainer) {
-        Brush.verticalGradient(
-            listOf(
-                colorScheme.primaryContainer.copy(alpha = STAGE_GRADIENT_ALPHA),
-                Color.Transparent,
-            ),
-        )
-    }
-    val hubBorder = remember(colorScheme.outline, dimens.borderWidth) {
-        BorderStroke(dimens.borderWidth, colorScheme.outline.copy(alpha = HUB_BORDER_ALPHA))
-    }
-
-    KyanElevatedCard(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = colorScheme.surface,
-            contentColor = colorScheme.onSurface,
-        ),
-        border = hubBorder,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(),
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(stageBrush)
-                    .padding(dimens.paddingMedium),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
-            ) {
-                if (isCameraActive) {
-                    CameraStage(
-                        height = animationHeight,
-                        onBindCameraPreview = onBindCameraPreview,
-                        onUnbindCameraPreview = onUnbindCameraPreview,
-                        onBarcodeScanned = { isCameraActive = false },
-                    )
-                } else {
-                    IdleStage(
-                        height = animationHeight,
-                    )
-                }
-            }
-
-            OrnamentDivider(modifier = Modifier.padding(horizontal = dimens.paddingMedium))
-
-            SearchControls(
-                barcodeQuery = barcodeQuery,
-                onBarcodeQueryChange = onBarcodeQueryChange,
-                onSubmit = submitSearch,
-                onCameraScanClick = toggleCamera,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        ) {
+            BarcodeField(
+                value = barcodeQuery,
+                onValueChange = onBarcodeQueryChange,
+                onSearch = submitSearch,
                 canSearch = barcodeQuery.isNotBlank() && !isLoading,
                 isLoading = isLoading,
                 focusRequester = focusRequester,
-                hasCamera = hasCamera,
-                isCameraActive = isCameraActive,
-                modifier = Modifier.padding(dimens.paddingMedium),
+                modifier = Modifier.weight(1f),
+            )
+
+            if (hasCamera) {
+                CameraScanButton(onClick = toggleCamera, isCameraActive = isCameraActive)
+            }
+        }
+
+        if (isCameraActive) {
+            CameraStrip(
+                onBindCameraPreview = onBindCameraPreview,
+                onUnbindCameraPreview = onUnbindCameraPreview,
+                onBarcodeScanned = { isCameraActive = false },
             )
         }
     }
 }
 
 @Composable
-private fun CameraStage(
-    height: Dp,
+private fun CameraStrip(
     onBindCameraPreview: (PreviewView, () -> Unit) -> Unit,
     onUnbindCameraPreview: () -> Unit,
     onBarcodeScanned: () -> Unit,
@@ -206,59 +191,45 @@ private fun CameraStage(
         onPauseOrDispose { currentUnbind() }
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(dimens.radiusMedium))
-            .background(colorScheme.scrim),
-        contentAlignment = Alignment.Center,
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
     ) {
-        AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
-
         Box(
             modifier = Modifier
-                .fillMaxWidth(CAMERA_OVERLAY_WIDTH_FRACTION)
-                .fillMaxHeight(CAMERA_OVERLAY_HEIGHT_FRACTION)
-                .border(
-                    width = CAMERA_BORDER_WIDTH,
-                    color = colorScheme.primary,
-                    shape = RoundedCornerShape(dimens.radiusSmall),
-                ),
+                .fillMaxWidth()
+                .height(controlHeight() * CAMERA_STRIP_HEIGHT_MULTIPLIER)
+                .clip(RoundedCornerShape(dimens.radiusMedium))
+                .background(colorScheme.scrim),
+            contentAlignment = Alignment.Center,
+        ) {
+            AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(CAMERA_OVERLAY_WIDTH_FRACTION)
+                    .fillMaxHeight(CAMERA_OVERLAY_HEIGHT_FRACTION)
+                    .border(
+                        width = CAMERA_BORDER_WIDTH,
+                        color = colorScheme.primary,
+                        shape = RoundedCornerShape(dimens.radiusSmall),
+                    ),
+            )
+        }
+
+        StageHint(
+            text = stringResource(R.string.feature_cart_api_camera_scan_instruction_hint),
+            color = colorScheme.primary,
         )
     }
-
-    StageHint(
-        text = stringResource(R.string.feature_cart_api_camera_scan_instruction_hint),
-        color = colorScheme.primary,
-    )
-}
-
-@Composable
-private fun IdleStage(height: Dp) {
-    val composition by rememberLottieComposition(
-        LottieCompositionSpec.RawRes(R.raw.feature_cart_api_lottie_barcode_scanner),
-    )
-
-    LottieAnimation(
-        composition = composition,
-        iterations = LottieConstants.IterateForever,
-        modifier = Modifier
-            .fillMaxWidth(ANIMATION_WIDTH_FRACTION)
-            .height(height),
-    )
-
-    StageHint(
-        text = stringResource(R.string.feature_cart_api_scan_instruction_hint),
-        color = MaterialTheme.colorScheme.onSurface,
-    )
 }
 
 @Composable
 private fun StageHint(text: String, color: Color) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
         color = color,
         textAlign = TextAlign.Center,
         maxLines = 2,
@@ -267,80 +238,12 @@ private fun StageHint(text: String, color: Color) {
 }
 
 @Composable
-private fun OrnamentDivider(modifier: Modifier = Modifier) {
-    val lineColor = MaterialTheme.colorScheme.outline.copy(alpha = DIVIDER_ALPHA)
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KyanTheme.dimens.paddingSmall),
-    ) {
-        HorizontalDivider(modifier = Modifier.weight(1f), color = lineColor)
-        SeparatorDot()
-        HorizontalDivider(modifier = Modifier.weight(1f), color = lineColor)
-    }
-}
-
-@Composable
-private fun SeparatorDot(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(KyanTheme.dimens.paddingSmall / 2)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.outline),
-    )
-}
-
-@Composable
-private fun SearchControls(
-    barcodeQuery: String,
-    onBarcodeQueryChange: (String) -> Unit,
-    onSubmit: () -> Unit,
-    onCameraScanClick: () -> Unit,
-    canSearch: Boolean,
-    isLoading: Boolean,
-    focusRequester: FocusRequester,
-    hasCamera: Boolean,
-    isCameraActive: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = KyanTheme.dimens.paddingSmall
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(spacing),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-        ) {
-            if (hasCamera) {
-                CameraScanButton(onClick = onCameraScanClick, isCameraActive = isCameraActive)
-            }
-            BarcodeField(
-                value = barcodeQuery,
-                onValueChange = onBarcodeQueryChange,
-                onSearch = onSubmit,
-                focusRequester = focusRequester,
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        SearchButton(
-            onClick = onSubmit,
-            enabled = canSearch,
-            isLoading = isLoading,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
 private fun BarcodeField(
     value: String,
     onValueChange: (String) -> Unit,
     onSearch: () -> Unit,
+    canSearch: Boolean,
+    isLoading: Boolean,
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
@@ -360,6 +263,13 @@ private fun BarcodeField(
                     overflow = TextOverflow.Ellipsis,
                 )
             },
+            trailingIcon = {
+                SearchAction(
+                    onClick = onSearch,
+                    enabled = canSearch,
+                    isLoading = isLoading,
+                )
+            },
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -371,6 +281,7 @@ private fun BarcodeField(
             ),
             keyboardActions = KeyboardActions(onSearch = { onSearch() }),
             modifier = modifier
+                .height(controlHeight())
                 .focusRequester(focusRequester)
                 .focusProperties { canFocus = isTouchFocusAllowed }
                 .onFocusChanged { if (!it.isFocused) isTouchFocusAllowed = false }
@@ -384,6 +295,46 @@ private fun BarcodeField(
     }
 }
 
+/** Search icon inside the field; replaced by a small spinner while a search is in flight. */
+@Composable
+private fun SearchAction(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    isLoading: Boolean,
+) {
+    val dimens = KyanTheme.dimens
+
+    if (isLoading) {
+        Box(
+            modifier = Modifier.size(dimens.minTouchTargetSize),
+            contentAlignment = Alignment.Center,
+        ) {
+            KyanCircularProgressIndicator(
+                size = KyanButtonDefaults.LoadingIndicatorSize,
+                strokeWidth = KyanButtonDefaults.LoadingIndicatorStrokeWidth,
+                color = MaterialTheme.colorScheme.primary,
+                enablePulse = false,
+            )
+        }
+    } else {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(dimens.minTouchTargetSize),
+        ) {
+            Icon(
+                imageVector = AppIcons.Search,
+                contentDescription = stringResource(R.string.feature_cart_api_search_button),
+                modifier = Modifier.size(dimens.iconSizeSmall),
+            )
+        }
+    }
+}
+
+/**
+ * Square, exactly as tall as the text field. Navy gradient when idle (like the design); error
+ * container with a close icon while the camera is active.
+ */
 @Composable
 private fun CameraScanButton(
     onClick: () -> Unit,
@@ -392,49 +343,35 @@ private fun CameraScanButton(
 ) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
+    val idleContainer = KyanButtonDefaults.navyGradient()
 
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(dimens.radiusMedium),
-        color = if (isCameraActive) colorScheme.errorContainer else colorScheme.primaryContainer,
-        contentColor = if (isCameraActive) colorScheme.onErrorContainer else colorScheme.onPrimaryContainer,
-        modifier = modifier.size(dimens.defaultButtonHeight),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = if (isCameraActive) AppIcons.Close else AppIcons.PhotoCamera,
-                contentDescription = stringResource(
-                    if (isCameraActive) {
-                        R.string.feature_cart_api_stop_camera_scan
-                    } else {
-                        R.string.feature_cart_api_start_camera_scan
-                    },
-                ),
-                modifier = Modifier.size(dimens.iconSizeMedium),
-            )
-        }
+    val brush: Brush = if (isCameraActive) {
+        SolidColor(colorScheme.errorContainer)
+    } else {
+        idleContainer.toBrush()
     }
-}
+    val contentColor =
+        if (isCameraActive) colorScheme.onErrorContainer else idleContainer.contentColor
 
-@Composable
-private fun SearchButton(
-    onClick: () -> Unit,
-    enabled: Boolean,
-    isLoading: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    KyanButton(
-        onClick = onClick,
-        enabled = enabled,
-        loading = isLoading,
-        modifier = modifier.height(KyanTheme.dimens.defaultButtonHeight),
-        text = {
-            Text(
-                text = stringResource(R.string.feature_cart_api_search_button),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-    )
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(controlHeight())
+            .clip(RoundedCornerShape(dimens.radiusMedium))
+            .background(brush)
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Icon(
+            imageVector = if (isCameraActive) AppIcons.Close else AppIcons.PhotoCamera,
+            contentDescription = stringResource(
+                if (isCameraActive) {
+                    R.string.feature_cart_api_stop_camera_scan
+                } else {
+                    R.string.feature_cart_api_start_camera_scan
+                },
+            ),
+            tint = contentColor,
+            modifier = Modifier.size(dimens.iconSizeMedium),
+        )
+    }
 }

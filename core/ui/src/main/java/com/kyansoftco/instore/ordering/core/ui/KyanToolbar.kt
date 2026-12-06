@@ -217,7 +217,7 @@ fun KyanToolbar(
                     .padding(horizontal = dimens.paddingSmall, vertical = dimens.paddingSmall),
             ) {
                 OrderingToolbarIconButton(
-                    imageVector =  AppIcons.KeyboardArrowLeft,
+                    imageVector = AppIcons.KeyboardArrowLeft,
                     contentDescription = stringResource(string.core_ui_action_back),
                     onClick = onBackClick,
                     colors = colors,

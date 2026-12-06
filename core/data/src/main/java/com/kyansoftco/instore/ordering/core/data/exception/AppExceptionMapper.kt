@@ -102,8 +102,8 @@ private fun KnownApiError.toAppException(cause: Throwable): AppException = when 
     KnownApiError.SessionDoesNotBelongToDevice -> SessionDoesNotBelongToDevice(cause)
 
     KnownApiError.SessionDoesNotBelongToOperator -> SessionDoesNotBelongToOperator(cause)
-    KnownApiError.SessionAlreadyEnded -> SessionAlreadyEnded(cause)
 
+    KnownApiError.SessionAlreadyEnded -> SessionAlreadyEnded(cause)
 
     KnownApiError.InvalidBarcode -> InvalidBarcode()
 
