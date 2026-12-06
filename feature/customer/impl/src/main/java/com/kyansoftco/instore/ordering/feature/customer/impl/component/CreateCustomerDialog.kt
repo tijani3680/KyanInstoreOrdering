@@ -107,9 +107,10 @@ private const val DIVIDER_ALPHA = 0.6f
  * Phone and national ID are displayed with the locale's numerals while the values passed to
  * [onConfirm] are always Latin. The form scrolls on small screens / with the keyboard open.
  *
- * Layout direction: the direction of the *calling screen* is captured before the dialog window
- * is created and re-provided inside it, so the dialog always matches the screen (e.g. in RTL the
- * icon and title sit on the right, the close button on the left, the first name on the right).
+ * Theme colors, layout direction and keyboard/system-bar insets are all handled by [KyanDialog]:
+ * the dialog gets the calling screen's colors and direction, and the window is not resized by the
+ * keyboard (the card pads itself by the safe-drawing insets instead). Call this dialog from inside
+ * the screen's RTL content so it follows the screen's direction.
  *
  * Responsive: below [COMPACT_FORM_WIDTH] the name fields are stacked and the buttons stretch
  * to full width; wider dialogs keep the side-by-side layout.
@@ -131,9 +132,6 @@ fun CreateCustomerDialog(
     initialNationalId: String = "",
 ) {
     val focusManager = LocalFocusManager.current
-    // Captured OUTSIDE the dialog window: the window/theme wrapper inside KyanDialog may not
-    // inherit it, which flips the whole layout.
-    val hostLayoutDirection = LocalLayoutDirection.current
 
     var firstName by rememberSaveable { mutableStateOf("") }
     var lastName by rememberSaveable { mutableStateOf("") }
@@ -155,82 +153,82 @@ fun CreateCustomerDialog(
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             dismissOnClickOutside = false,
+            // Keyboard + system bars are handled by KyanDialog, not by a window resize.
+            decorFitsSystemWindows = false,
         ),
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides hostLayoutDirection) {
-            CreateCustomerDialogContent(
-                values = CreateCustomerFormValues(
-                    firstName = firstName,
-                    lastName = lastName,
-                    phoneNumber = phoneNumber,
-                    nationalId = nationalId,
-                ),
-                errors = CreateCustomerFormErrors(
-                    firstName = firstNameError,
-                    lastName = lastNameError,
-                    phoneNumber = phoneNumberError,
-                    nationalId = nationalIdError,
-                ),
-                isSubmitting = isSubmitting,
-                onFirstNameChange = {
-                    firstName = PersonNameValidator.sanitize(it)
-                    firstNameError = null
-                },
-                onLastNameChange = {
-                    lastName = PersonNameValidator.sanitize(it)
-                    lastNameError = null
-                },
-                onPhoneNumberChange = { input ->
-                    val sanitized = PhoneNumberValidator.sanitize(input)
-                    phoneNumber = sanitized
-                    phoneNumberError = if (sanitized.length == PhoneNumberValidator.LENGTH) {
-                        PhoneNumberValidator.validate(sanitized)
-                    } else {
-                        null
-                    }
-                },
-                onNationalIdChange = { input ->
-                    val sanitized = NationalIdValidator.sanitize(input)
-                    nationalId = sanitized
-                    nationalIdError = if (sanitized.length == NationalIdValidator.LENGTH) {
-                        NationalIdValidator.validate(sanitized)
-                    } else {
-                        null
-                    }
-                },
-                onSubmit = {
-                    if (!isSubmitting) {
-                        val newFirstNameError = PersonNameValidator.validate(firstName)
-                        val newLastNameError = PersonNameValidator.validate(lastName)
-                        val newPhoneNumberError = PhoneNumberValidator.validate(phoneNumber)
-                        val newNationalIdError = NationalIdValidator.validate(nationalId)
+        CreateCustomerDialogContent(
+            values = CreateCustomerFormValues(
+                firstName = firstName,
+                lastName = lastName,
+                phoneNumber = phoneNumber,
+                nationalId = nationalId,
+            ),
+            errors = CreateCustomerFormErrors(
+                firstName = firstNameError,
+                lastName = lastNameError,
+                phoneNumber = phoneNumberError,
+                nationalId = nationalIdError,
+            ),
+            isSubmitting = isSubmitting,
+            onFirstNameChange = {
+                firstName = PersonNameValidator.sanitize(it)
+                firstNameError = null
+            },
+            onLastNameChange = {
+                lastName = PersonNameValidator.sanitize(it)
+                lastNameError = null
+            },
+            onPhoneNumberChange = { input ->
+                val sanitized = PhoneNumberValidator.sanitize(input)
+                phoneNumber = sanitized
+                phoneNumberError = if (sanitized.length == PhoneNumberValidator.LENGTH) {
+                    PhoneNumberValidator.validate(sanitized)
+                } else {
+                    null
+                }
+            },
+            onNationalIdChange = { input ->
+                val sanitized = NationalIdValidator.sanitize(input)
+                nationalId = sanitized
+                nationalIdError = if (sanitized.length == NationalIdValidator.LENGTH) {
+                    NationalIdValidator.validate(sanitized)
+                } else {
+                    null
+                }
+            },
+            onSubmit = {
+                if (!isSubmitting) {
+                    val newFirstNameError = PersonNameValidator.validate(firstName)
+                    val newLastNameError = PersonNameValidator.validate(lastName)
+                    val newPhoneNumberError = PhoneNumberValidator.validate(phoneNumber)
+                    val newNationalIdError = NationalIdValidator.validate(nationalId)
 
-                        firstNameError = newFirstNameError
-                        lastNameError = newLastNameError
-                        phoneNumberError = newPhoneNumberError
-                        nationalIdError = newNationalIdError
+                    firstNameError = newFirstNameError
+                    lastNameError = newLastNameError
+                    phoneNumberError = newPhoneNumberError
+                    nationalIdError = newNationalIdError
 
-                        val isFormValid = newFirstNameError == null &&
-                            newLastNameError == null &&
-                            newPhoneNumberError == null &&
-                            newNationalIdError == null
+                    val isFormValid = newFirstNameError == null &&
+                        newLastNameError == null &&
+                        newPhoneNumberError == null &&
+                        newNationalIdError == null
 
-                        if (isFormValid) {
-                            focusManager.clearFocus()
-                            onConfirm(
-                                CustomerInfo(
-                                    firstName = firstName.trim(),
-                                    lastName = lastName.trim(),
-                                    phoneNumber = phoneNumber,
-                                    nationalId = nationalId,
-                                ),
-                            )
-                        }
+                    if (isFormValid) {
+                        focusManager.clearFocus()
+                        onConfirm(
+                            CustomerInfo(
+                                firstName = firstName.trim(),
+                                lastName = lastName.trim(),
+                                phoneNumber = phoneNumber,
+                                nationalId = nationalId,
+                            ),
+                        )
                     }
-                },
-                onCancel = dismiss,
-            )
-        }
+                }
+            },
+            onCancel = dismiss,
+        )
     }
 }
 
@@ -299,7 +297,6 @@ private fun CreateCustomerDialogContent(
     val nationalIdError = errors.nationalId
     val nationalIdFeedback = when {
         nationalIdError != null -> FieldFeedback.Error(nationalIdError.message())
-
         isNationalIdValid ->
             FieldFeedback.Success(stringResource(string.feature_customer_api_create_customer_national_id_valid))
 

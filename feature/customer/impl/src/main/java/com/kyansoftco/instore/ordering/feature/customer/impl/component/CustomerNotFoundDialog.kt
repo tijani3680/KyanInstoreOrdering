@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -72,9 +71,9 @@ private const val ICON_OUTER_ALPHA = 0.08f
  *
  * کد ملی داخل متن پیام با ارقام بومی (مثلاً فارسی) و به‌صورت برجسته نمایش داده می‌شود.
  *
- * جهت چیدمان: جهت صفحه‌ی صدازننده قبل از ساخته شدن پنجره‌ی دیالوگ گرفته و داخل آن دوباره
- * provide می‌شود؛ پس دیالوگ همیشه با صفحه هم‌جهت است. (دیالوگ را باید داخل همان محتوای
- * RTL صفحه صدا زد، نه بیرون از آن.)
+ * رنگ‌ها، جهت چیدمان و فاصله‌ی کیبورد/system bars همگی توسط [KyanDialog] مدیریت می‌شوند:
+ * دیالوگ رنگ و جهت صفحه‌ی صدازننده را می‌گیرد. دیالوگ را باید داخل همان محتوای RTL صفحه
+ * صدا زد، نه بیرون از آن.
  *
  * ریسپانسیو: روی عرض کم دکمه‌ها زیر هم و تمام‌عرض می‌شوند، روی عرض زیاد کنار هم.
  *
@@ -89,25 +88,20 @@ fun CustomerNotFoundDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Captured OUTSIDE the dialog window: the window/theme wrapper inside KyanDialog may not
-    // inherit it, which flips the whole layout.
-    val hostLayoutDirection = LocalLayoutDirection.current
-
     KyanDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             dismissOnClickOutside = true,
+            decorFitsSystemWindows = false,
         ),
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides hostLayoutDirection) {
-            CustomerNotFoundDialogContent(
-                nationalId = nationalId,
-                onCreateCustomerClick = onCreateCustomerClick,
-                onCloseClick = onDismissRequest,
-            )
-        }
+        CustomerNotFoundDialogContent(
+            nationalId = nationalId,
+            onCreateCustomerClick = onCreateCustomerClick,
+            onCloseClick = onDismissRequest,
+        )
     }
 }
 
@@ -156,7 +150,7 @@ private fun CustomerNotFoundDialogContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimens.edgeDialogWidth)
+                .height(dimens.borderWidth * 3)
                 .background(kyanSecondaryGradientBrush()),
         )
 

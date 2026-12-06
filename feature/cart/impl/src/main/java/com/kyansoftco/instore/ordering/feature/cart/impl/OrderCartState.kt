@@ -1,7 +1,13 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl
 
+import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.ui.base.State
 
 sealed interface OrderCartState : State {
-    data object ShowOrderCart : OrderCartState
+    data class ShowOrderCart(
+        val isLoading: Boolean = false,
+        val customerInfo: CustomerInfo? = null,
+        val productModel: ProductModel? = null,
+    ) : OrderCartState
 }

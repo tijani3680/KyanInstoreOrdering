@@ -10,32 +10,40 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedButton
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedCard
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.CustomerInfoArgs
 import com.kyansoftco.instore.ordering.core.ui.KyanStepIndicator
 import com.kyansoftco.instore.ordering.core.ui.KyanToolbar
 import com.kyansoftco.instore.ordering.core.ui.RtlContent
@@ -68,7 +76,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CustomerScreen(
     onBackClick: () -> Unit,
-    onNavigateToOrderCart: () -> Unit,
+    onNavigateToOrderCart: (CustomerInfo) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CustomerViewModel = hiltViewModel(),
 ) {
@@ -80,7 +88,7 @@ fun CustomerScreen(
         handleEffect = { effect ->
             when (effect) {
                 is ShowError -> scope.launch { messageHostState.showError(effect.message) }
-                NavigateToOrderCart -> onNavigateToOrderCart()
+               is NavigateToOrderCart -> onNavigateToOrderCart(effect.customerInfo)
                 NavigateToProfile -> onBackClick()
             }
         },
@@ -245,27 +253,78 @@ private fun NotInSystemDivider(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Entry point to the create-customer flow, drawn as a tappable card:
+ * orange gradient icon tile (same as the create-customer dialog header), title + subtitle at
+ * the start, and a "forward" chevron at the end. The whole card is the touch target.
+ */
 @Composable
 private fun CreateCustomerButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
+    val typography = LocalAppTypography.current
+    val colorScheme = MaterialTheme.colorScheme
+    val tileContainer = KyanButtonDefaults.orangeGradient()
 
-    KyanOutlinedButton(
+    KyanOutlinedCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        leadingIcon = {
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = dimens.minTouchTargetSize)
+                .padding(dimens.paddingMedium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(dimens.iconTileSize)
+                    .clip(CircleShape)
+                    .background(tileContainer.toBrush()),
+            ) {
+                Icon(
+                    imageVector = AppIcons.PersonAdd,
+                    contentDescription = null,
+                    tint = tileContainer.contentColor,
+                    modifier = Modifier.size(dimens.iconSizeSmall),
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(string.feature_customer_api_create_customer_button),
+                    style = typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onSurface,
+                    textAlign = TextAlign.Start,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    text = stringResource(string.feature_customer_api_create_customer_button_subtitle),
+                    style = typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Start,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
             Icon(
-                imageVector = AppIcons.PersonAdd,
+                imageVector = AppIcons.KeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(dimens.iconSizeMedium),
+                tint = colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(dimens.iconSizeSmall),
             )
-        },
-        text = {
-            Text(text = stringResource(string.feature_customer_api_create_customer_button))
-        },
-    )
+        }
+    }
 }
 
 /**
@@ -411,5 +470,22 @@ private fun CustomerContentEmptyPreview() {
             ),
             onAction = {},
         )
+    }
+}
+
+/** کارت «ایجاد مشتری» به‌تنهایی (RTL). */
+@DevicePreviews
+@Composable
+private fun CreateCustomerButtonPreview() {
+    KyanTheme {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Box(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(LocalAppDimensions.current.paddingMedium),
+            ) {
+                CreateCustomerButton(onClick = {})
+            }
+        }
     }
 }

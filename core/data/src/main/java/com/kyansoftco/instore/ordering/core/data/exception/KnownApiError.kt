@@ -31,6 +31,27 @@ internal enum class KnownApiError(val errorName: String) {
     SessionDoesNotBelongToDevice("ValidateDeviceOperatorSessionCommandError.ThisSessionDoesNotBelongsToThisDevice"),
     SessionDoesNotBelongToOperator("ValidateDeviceOperatorSessionCommandError.ThisSessionDoesNotBelongsToThisOperator"),
     SessionAlreadyEnded("ValidateDeviceOperatorSessionCommandError.SessionHasBeenAlreadyEnded"),
+
+    InvalidBarcode("GetSalesMateItemError.InvalidBarcode"),
+    BarcodeNotFound("GetSalesMateItemError.BarcodeNotFound"),
+    ItemIsInactive("GetSalesMateItemError.ItemIsInactive"),
+    SaleInventoryNotDefined("GetSalesMateItemError.SaleInventoryNotDefined"),
+    ItemHasNoPrice("GetSalesMateItemError.ItemHasNoPrice"),
+    EmptyRetailStoreIdNotAllowed("GetSalesMateItemError.EmptyRetailStoreIdNotAllowed"),
+    RemoteServerHasError("GetSalesMateItemError.RemoteServerHasError"),
+    ItemNotFound("GetSalesMateItemError.ItemNotFound"),
+    ItemIsNotTemplateItem("GetSalesMateItemError.ItemIsNotTemplateItem"),
+    InvalidTemplateLookup("GetSalesMateItemError.InvalidTemplateLookup"),
+    TemplateIdMismatch("GetSalesMateItemError.TemplateIdMismatch"),
+    ExactlyOneOfBarcodeOrItemIdIsRequired("GetSalesMateItemError.ExactlyOneOfBarcodeOrItemIdIsRequired"),
+    InvalidTemplate("GetSalesMateItemError.InvalidTemplate"),
+    InvalidSelectedProperties("GetSalesMateItemError.InvalidSelectedProperties"),
+    MatchedItemPropertyNotFound("GetSalesMateItemError.MatchedItemPropertyNotFound"),
+    RetailStoreNotFound("GetSalesMateItemError.RetailStoreNotFound"),
+    ItemInventoryStateNotExist("GetSalesMateItemError.ItemInventoryStateNotExist"),
+    PageNumberAndPageSizeShouldBeFill("GetSalesMateItemError.PageNumberAndPageSizeShouldBeFill"),
+    RetailStoreNotActive("GetSalesMateItemError.RetailStoreNotActive"),
+
     ;
 
     companion object {

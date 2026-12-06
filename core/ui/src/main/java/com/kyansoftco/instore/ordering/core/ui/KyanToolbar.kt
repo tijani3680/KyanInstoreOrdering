@@ -165,7 +165,6 @@ fun KyanToolbar(
     val rimWidth = dimens.borderWidth * 2
 
     // روی صفحه‌های خیلی باریک، فاصله‌ی افقی کمتر می‌شود
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val horizontalPadding = dimens.paddingSmall
 
     // ساختار دقیقاً مثل ProfileHeader: پس‌زمینه همیشه تمام عرض والد را می‌گیرد

@@ -1,23 +1,42 @@
 package com.kyansoftco.instore.ordering.core.data.exception
 
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.BarcodeNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceIsNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceSessionIsInvalid
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.EmptyRetailStoreIdNotAllowed
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ExactlyOneOfBarcodeOrItemIdIsRequired
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidBarcode
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidDeviceDateTime
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidSelectedProperties
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidTemplate
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.InvalidTemplateLookup
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemHasNoPrice
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemInventoryStateNotExist
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsInactive
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsNotTemplateItem
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.LocalDateTimeIsDifferentWithServerDateTime
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.MatchedItemPropertyNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OperatorDoesNotAssignedToTargetRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDateInFuture
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.PageNumberAndPageSizeShouldBeFill
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ReferenceCodeAlreadyExists
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RemoteServerHasError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreDoesNotExists
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotActive
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.SaleInventoryNotDefined
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ServerError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionAlreadyEnded
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotBelongToDevice
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotBelongToOperator
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionHasFinishedEndTheSession
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.TemplateIdMismatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unauthorized
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.UsernameOrPasswordIsIncorrect
@@ -83,6 +102,44 @@ private fun KnownApiError.toAppException(cause: Throwable): AppException = when 
     KnownApiError.SessionDoesNotBelongToDevice -> SessionDoesNotBelongToDevice(cause)
 
     KnownApiError.SessionDoesNotBelongToOperator -> SessionDoesNotBelongToOperator(cause)
-
     KnownApiError.SessionAlreadyEnded -> SessionAlreadyEnded(cause)
+
+
+    KnownApiError.InvalidBarcode -> InvalidBarcode()
+
+    KnownApiError.BarcodeNotFound -> BarcodeNotFound()
+
+    KnownApiError.ItemIsInactive -> ItemIsInactive()
+
+    KnownApiError.SaleInventoryNotDefined -> SaleInventoryNotDefined()
+
+    KnownApiError.ItemHasNoPrice -> ItemHasNoPrice()
+
+    KnownApiError.EmptyRetailStoreIdNotAllowed -> EmptyRetailStoreIdNotAllowed()
+
+    KnownApiError.RemoteServerHasError -> RemoteServerHasError()
+
+    KnownApiError.ItemNotFound -> ItemNotFound()
+
+    KnownApiError.ItemIsNotTemplateItem -> ItemIsNotTemplateItem()
+
+    KnownApiError.InvalidTemplateLookup -> InvalidTemplateLookup()
+
+    KnownApiError.TemplateIdMismatch -> TemplateIdMismatch()
+
+    KnownApiError.ExactlyOneOfBarcodeOrItemIdIsRequired -> ExactlyOneOfBarcodeOrItemIdIsRequired()
+
+    KnownApiError.InvalidTemplate -> InvalidTemplate()
+
+    KnownApiError.InvalidSelectedProperties -> InvalidSelectedProperties()
+
+    KnownApiError.MatchedItemPropertyNotFound -> MatchedItemPropertyNotFound()
+
+    KnownApiError.RetailStoreNotFound -> RetailStoreNotFound()
+
+    KnownApiError.ItemInventoryStateNotExist -> ItemInventoryStateNotExist()
+
+    KnownApiError.PageNumberAndPageSizeShouldBeFill -> PageNumberAndPageSizeShouldBeFill()
+
+    KnownApiError.RetailStoreNotActive -> RetailStoreNotActive()
 }

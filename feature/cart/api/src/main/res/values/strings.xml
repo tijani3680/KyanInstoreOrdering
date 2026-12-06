@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_cart_api_camera_permission_title">دسترسی به دوربین</string>
+    <string name="feature_cart_api_camera_permission_message">برای اسکن بارکد با دوربین، اجازهٔ دسترسی به دوربین لازم است. لطفاً از تنظیمات برنامه آن را فعال کنید.</string>
+    <string name="feature_cart_api_open_settings">باز کردن تنظیمات</string>
+    <string name="feature_cart_api_cancel">انصراف</string>
+
+
+    <string name="feature_cart_api_toolbar_title">کالا و سبد خرید</string>
+    <string name="feature_cart_api_camera_scan_instruction_hint">بارکد کالا را در کادر دوربین قرار دهید</string>
+    <string name="feature_cart_api_scan_instruction_hint">بارکد را اسکن کنید یا کد کالا را وارد نمایید</string>
+    <string name="feature_cart_api_barcode_input_placeholder">جستجوی نام یا کد کالا</string>
+    <string name="feature_cart_api_search_button">جستجو</string>
+    <string name="feature_cart_api_start_camera_scan">اسکن با دوربین</string>
+    <string name="feature_cart_api_stop_camera_scan">بستن دوربین</string>
+    <string name="feature_cart_api_invalid_barcode_error">لطفاً یک بارکد معتبر وارد کنید</string>
+
+</resources>

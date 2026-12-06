@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.feature.customer.impl
 
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
+import com.kyansoftco.instore.ordering.core.mappers.asNavArgs
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
@@ -89,12 +90,12 @@ class CustomerViewModel @Inject constructor(
                 delay(MOCK_DELAY_MS.milliseconds)
                 emit(SetSearchResult(action.customerInfo))
                 emit(HideCreateCustomerDialog)
-                emitEffect(NavigateToOrderCart)
+                emitEffect(NavigateToOrderCart(action.customerInfo))
             }
 
             Continue -> {
                 if (state.customerInfo != null && state.isCustomerSelected) {
-                    emitEffect(NavigateToOrderCart)
+                    emitEffect(NavigateToOrderCart(state.customerInfo))
                 }
             }
         }

@@ -14,5 +14,17 @@ dependencies {
     implementation(projects.feature.profile.api)
     implementation(libs.androidx.activity.compose)
 
+    implementation(libs.lottie.compose)
+
+    // CameraX core dependencies
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+
+    // Google ML Kit Barcode Scanning
+    implementation(libs.barcode.scanning)
+
+
     androidTestImplementation(libs.bundles.androidx.compose.ui.test)
 }

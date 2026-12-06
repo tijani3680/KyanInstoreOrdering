@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -39,29 +42,61 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 
 /**
  * Base kiosk dialog with a generic content slot.
+ *
+ * The dialog is rendered in its own window, so the environment of the *calling screen* is
+ * captured before the window is created and re-provided inside it:
+ *  - **Colors**: the screen's color scheme is handed to the inner [KyanTheme], so the dialog
+ *    always has exactly the colors of the screen that opened it (the inner theme would otherwise
+ *    rebuild the scheme from its own default parameters).
+ *  - **Layout direction**: the screen's direction is re-provided, so an RTL screen gets an RTL
+ *    dialog. Call the dialog from inside the screen's RTL content, not outside it.
+ *  - **Keyboard / system bars**: when [properties] has `decorFitsSystemWindows = false` (the
+ *    default), the window is NOT resized by the system when the keyboard opens. Instead the card
+ *    pads itself by the safe-drawing insets (keyboard + system bars) and re-centers smoothly in
+ *    the remaining space. Letting the window resize while a scrollable form also scrolls the
+ *    focused field into view makes text-field borders jitter on portrait phones.
+ *    Pass `decorFitsSystemWindows = true` in [properties] to opt out of both behaviors.
  */
 @Composable
 fun KyanDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     detectionStrategy: DetectionStrategy = DetectionStrategy.STANDARD_DP,
-    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    properties: DialogProperties = KyanDialogDefaults.properties,
     shape: Shape = KyanDialogDefaults.shape,
     content: @Composable () -> Unit,
 ) {
+    // Captured OUTSIDE the dialog window (see KDoc above).
+    val hostColorScheme = MaterialTheme.colorScheme
+    val hostLayoutDirection = LocalLayoutDirection.current
+
+    // The padding and the window flag always go together: pad only when the system does not.
+    val handlesInsetsItself = !properties.decorFitsSystemWindows
+    val cardModifier = if (handlesInsetsItself) {
+        modifier.windowInsetsPadding(WindowInsets.safeDrawing)
+    } else {
+        modifier
+    }
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = properties,
     ) {
         // دیالوگ در یک Window مجزا رندر می‌شود، بنابراین برای انتقال کامل تم (دنسیت، تایپوگرافی و ابعاد)
-        // کل محتوای دیالوگ را مجدداً درون MyTheme با استراتژی مشخص‌شده می‌پیچیم.
-        KyanTheme(detectionStrategy = detectionStrategy) {
-            Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                KioskDialogContent(
-                    modifier = modifier,
-                    shape = shape,
-                    content = content,
-                )
+        // کل محتوای دیالوگ را مجدداً درون KyanTheme با استراتژی مشخص‌شده می‌پیچیم. رنگ‌ها و جهت
+        // چیدمان از صفحه‌ی صدازننده گرفته می‌شوند تا دیالوگ با صفحه یکدست باشد.
+        KyanTheme(
+            detectionStrategy = detectionStrategy,
+            colorSchemeOverride = hostColorScheme,
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides hostLayoutDirection) {
+                Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                    KioskDialogContent(
+                        modifier = cardModifier,
+                        shape = shape,
+                        content = content,
+                    )
+                }
             }
         }
     }
@@ -111,7 +146,7 @@ fun KyanDialog(
     confirmButton: @Composable (() -> Unit)? = null,
     dismissButton: @Composable (() -> Unit)? = null,
     showCloseIcon: Boolean = true,
-    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    properties: DialogProperties = KyanDialogDefaults.properties,
 ) {
     KyanDialog(
         onDismissRequest = onDismissRequest,
@@ -225,6 +260,16 @@ private fun KyanDialogBody(
 // =============================================================================
 
 object KyanDialogDefaults {
+
+    /**
+     * Default window properties: full-width window (the card sizes itself) that is not resized by
+     * the keyboard; the card pads itself by the safe-drawing insets instead (see [KyanDialog]).
+     */
+    val properties: DialogProperties = DialogProperties(
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = false,
+    )
+
     val shape: Shape
         @Composable
         get() = KioskCardDefaults.shape

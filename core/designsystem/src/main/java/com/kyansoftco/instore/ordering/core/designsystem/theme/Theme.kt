@@ -5,6 +5,7 @@ import android.os.Build.VERSION_CODES
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -84,6 +85,11 @@ val DarkDefaultColorScheme = darkColorScheme(
 
 /**
  * Project theme.
+ *
+ * @param colorSchemeOverride اگر null نباشد، به‌جای ساختن اسکیمای رنگ از روی [darkTheme] و
+ * [disableDynamicTheming]، همین اسکیما استفاده می‌شود. کاربرد اصلی: پنجره‌های جداگانه
+ * (مثل Dialog) که باید دقیقاً رنگ‌های صفحه‌ی صدازننده را بگیرند و تم را با پارامترهای
+ * پیش‌فرض از نو نسازند.
  */
 @Composable
 fun KyanTheme(
@@ -91,9 +97,10 @@ fun KyanTheme(
     androidTheme: Boolean = false,
     disableDynamicTheming: Boolean = true,
     detectionStrategy: DetectionStrategy = DetectionStrategy.STANDARD_DP,
+    colorSchemeOverride: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
+    val colorScheme = colorSchemeOverride ?: when {
         !disableDynamicTheming && supportsDynamicTheming() -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
