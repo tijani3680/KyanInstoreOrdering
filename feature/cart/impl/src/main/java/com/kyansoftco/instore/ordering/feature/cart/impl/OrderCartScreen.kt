@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.annotation.RawRes
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -166,8 +165,10 @@ fun OrderCartContent(
     RtlContent {
         Scaffold(
             topBar = {
+
                 KyanToolbar(
                     title = stringResource(R.string.feature_cart_api_toolbar_title),
+                    customerName = state.customerInfo?.fullName,
                     onBackClick = onBackClick,
                 )
             },

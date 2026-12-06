@@ -1,13 +1,18 @@
 package com.kyansoftco.instore.ordering.core.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,17 +24,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -37,8 +44,8 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,7 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeMode
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.component.ThemePreviews
 import com.kyansoftco.instore.ordering.core.designsystem.component.kyanPrimaryGradientBrush
@@ -57,14 +64,28 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimension
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
 import com.kyansoftco.instore.ordering.core.ui.R.string
 
-// =============================================================================
-// SHAPE
-// =============================================================================
+// -----------------------------------------------------------------------------
+// CONSTANTS
+// Sizes come from the dimens of the active size tier. These are only ratios and alphas
+// the design system has no token for.
+// -----------------------------------------------------------------------------
 
-/**
- * لبه‌ی پایینی قوسی: وسط لبه به اندازه‌ی [curveDepth] بالاتر از کناره‌هاست.
- * (همان قوس هدر پروفایل؛ می‌توانید ProfileHeader هم از همین شکل استفاده کند.)
- */
+/** Soft light in the top-start / bottom-end corners, as multiples of the toolbar height. */
+private const val TOP_GLOW_RADIUS_FACTOR = 1.1f
+private const val BOTTOM_GLOW_RADIUS_FACTOR = 0.7f
+private const val BOTTOM_GLOW_ALPHA_FACTOR = 0.7f
+
+/** "Glass": fill and border are brightest at the top and fade towards the bottom. */
+private const val GLASS_FILL_BOTTOM_ALPHA_FACTOR = 0.55f
+private const val GLASS_BORDER_BOTTOM_ALPHA_FACTOR = 0.4f
+
+private const val AVATAR_ALPHA = 0.2f
+private const val PRESSED_SCALE = 0.92f
+
+/** The customer badge takes at most this share of the toolbar width, so the title keeps room. */
+private const val CUSTOMER_BADGE_MAX_WIDTH_FRACTION = 0.4f
+private const val CUSTOMER_MARQUEE_INITIAL_DELAY_MS = 1_500
+
 class ArchBottomShape(private val curveDepth: Dp) : Shape {
     override fun createOutline(
         size: Size,
@@ -76,17 +97,12 @@ class ArchBottomShape(private val curveDepth: Dp) : Shape {
             moveTo(0f, 0f)
             lineTo(size.width, 0f)
             lineTo(size.width, size.height)
-            // نقطه‌ی کنترل دو برابر عمق است تا رأس منحنی دقیقاً به اندازه‌ی depth بالا بیاید
             quadraticTo(size.width / 2f, size.height - depth * 2f, 0f, size.height)
             close()
         }
         return Outline.Generic(path)
     }
 }
-
-// =============================================================================
-// COLORS
-// =============================================================================
 
 @Immutable
 data class KyanToolbarColors(
@@ -120,92 +136,88 @@ object KyanToolbarDefaults {
     )
 }
 
-// =============================================================================
-// COMPONENT
-// =============================================================================
-
 /**
- * Compact, fully responsive top bar: [back button][title] ........ [actions].
+ * Top bar with an arched bottom edge on the primary gradient: a soft glow in two corners, glass
+ * buttons, and the optional customer name in a glass pill. A name that doesn't fit its pill scrolls
+ * (marquee) so it can be read completely.
  *
- * Style: brand gradient that extends behind the status bar, an arched bottom edge with a thin
- * light rim, a soft top sheen and frosted-glass rounded-square buttons. No circles.
- *
- * Responsive behavior:
- * - the background always spans the full width, while the content is centered and capped at
- *   [LocalAppDimensions.maxContentWidth] (tablets / foldables / landscape);
- * - horizontal padding tightens on very narrow screens;
- * - long titles scroll (marquee) instead of being cut;
- * - the status bar inset is handled inside the gradient.
- *
- * Layout direction is respected automatically (in RTL the back button sits on the right).
- * All sizes come from [LocalAppDimensions] and all text styles from [LocalAppTypography].
- *
- * @param title screen title.
- * @param onBackClick back button callback.
- * @param colors color set; defaults to the brand gradient with on-primary content.
- * @param titleStyle override to change the title text style per screen.
- * @param windowInsets pass WindowInsets(0, 0, 0, 0) if the parent already consumes status bar insets.
- * @param actions optional trailing content; use [OrderingToolbarIconButton] to match the style.
+ * The back arrow follows the layout direction: it points right in RTL and left in LTR.
  */
 @Composable
 fun KyanToolbar(
     title: String,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    customerName: String? = null,
     colors: KyanToolbarColors = KyanToolbarDefaults.colors(),
     titleStyle: TextStyle = LocalAppTypography.current.titleLarge,
     windowInsets: WindowInsets = WindowInsets.statusBars,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val dimens = LocalAppDimensions.current
-
-    // عمق قوس پایین؛ محتوا به همین اندازه از پایین فاصله می‌گیرد تا زیر قوس نرود
     val curveDepth = dimens.radiusMedium
     val shape = remember(curveDepth) { ArchBottomShape(curveDepth) }
     val rimWidth = dimens.borderWidth * 2
 
-    // روی صفحه‌های خیلی باریک، فاصله‌ی افقی کمتر می‌شود
-    val horizontalPadding = dimens.paddingSmall
-
-    // ساختار دقیقاً مثل ProfileHeader: پس‌زمینه همیشه تمام عرض والد را می‌گیرد
-    // و فقط محتوای داخلی وسط‌چین و محدود به maxContentWidth است.
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(colors.background)
-            // درخشش ملایم از بالا برای حس عمق
             .background(Brush.verticalGradient(listOf(colors.sheen, Color.Transparent)))
-            // خط نور باریک روی لبه‌ی قوس
-            .drawBehind {
+            // Built once per size (not on every frame): corner glows and the lit rim of the arch.
+            .drawWithCache {
                 val depth = curveDepth.toPx()
                 val rim = Path().apply {
                     moveTo(0f, size.height)
                     quadraticTo(size.width / 2f, size.height - depth * 2f, size.width, size.height)
                 }
-                drawPath(rim, color = colors.edge, style = Stroke(width = rimWidth.toPx()))
+                val rimStroke = Stroke(width = rimWidth.toPx())
+
+                val startX = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
+                val endX = size.width - startX
+
+                val topGlow = Brush.radialGradient(
+                    colors = listOf(colors.sheen, Color.Transparent),
+                    center = Offset(startX, 0f),
+                    radius = size.height * TOP_GLOW_RADIUS_FACTOR,
+                )
+                val bottomGlow = Brush.radialGradient(
+                    colors = listOf(
+                        colors.sheen.copy(alpha = colors.sheen.alpha * BOTTOM_GLOW_ALPHA_FACTOR),
+                        Color.Transparent,
+                    ),
+                    center = Offset(endX, size.height),
+                    radius = size.height * BOTTOM_GLOW_RADIUS_FACTOR,
+                )
+
+                onDrawBehind {
+                    drawRect(brush = topGlow)
+                    drawRect(brush = bottomGlow)
+                    drawPath(path = rim, color = colors.edge, style = rimStroke)
+                }
             },
     ) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .widthIn(max = dimens.maxContentWidth)
                 .fillMaxWidth()
                 .windowInsetsPadding(windowInsets)
                 .padding(bottom = curveDepth),
         ) {
+            val badgeMaxWidth = maxWidth * CUSTOMER_BADGE_MAX_WIDTH_FRACTION
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
+                horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = dimens.topBarHeight)
-                    .padding(horizontal = horizontalPadding, vertical = dimens.paddingSmall),
+                    .padding(horizontal = dimens.paddingSmall, vertical = dimens.paddingSmall),
             ) {
                 OrderingToolbarIconButton(
-                    imageVector = AppIcons.KeyboardArrowLeft,
-                    // AppIcons.KeyboardArrowLeft must be the AutoMirrored variant so it points
-                    // in the "back" direction in both LTR and RTL.
+                    imageVector =  AppIcons.KeyboardArrowLeft,
                     contentDescription = stringResource(string.core_ui_action_back),
                     onClick = onBackClick,
                     colors = colors,
@@ -219,13 +231,72 @@ fun KyanToolbar(
                     modifier = Modifier.weight(1f),
                 )
 
+                if (!customerName.isNullOrBlank()) {
+                    ToolbarCustomerBadge(
+                        customerName = customerName,
+                        colors = colors,
+                        maxWidth = badgeMaxWidth,
+                    )
+                }
+
                 actions()
             }
         }
     }
 }
 
-/** دکمه‌ی آیکونی مربع‌گرد با ظاهر شیشه‌ای؛ برای بازگشت و actionهای تولبار. */
+/** Glass pill: a round avatar with the person icon, then the name (scrolls if it is too long). */
+@Composable
+private fun ToolbarCustomerBadge(
+    customerName: String,
+    colors: KyanToolbarColors,
+    maxWidth: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val dimens = LocalAppDimensions.current
+    val typography = LocalAppTypography.current
+    val avatarSize = dimens.iconSizeSmall + dimens.paddingExtraSmall * 2
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        modifier = modifier
+            .widthIn(max = maxWidth)
+            .heightIn(min = dimens.minTouchTargetSize)
+            .glass(colors = colors, shape = CircleShape, borderWidth = dimens.borderWidth)
+            .padding(
+                start = dimens.paddingExtraSmall,
+                end = dimens.paddingSmall + dimens.paddingExtraSmall,
+            ),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(avatarSize)
+                .background(colors.buttonContent.copy(alpha = AVATAR_ALPHA), CircleShape),
+        ) {
+            Icon(
+                imageVector = AppIcons.Person,
+                contentDescription = null,
+                tint = colors.buttonContent,
+                modifier = Modifier.size(dimens.iconSizeExtraSmall),
+            )
+        }
+
+        // fill = false: a short name keeps the pill small; a long one fills it and scrolls.
+        KyanMarqueeText(
+            text = customerName,
+            style = typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.buttonContent,
+            mode = KyanMarqueeMode.ScrollToEnd,
+            initialDelayMillis = CUSTOMER_MARQUEE_INITIAL_DELAY_MS,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+    }
+}
+
+/** Round glass icon button with a small press-down animation. */
 @Composable
 fun OrderingToolbarIconButton(
     imageVector: ImageVector,
@@ -235,16 +306,30 @@ fun OrderingToolbarIconButton(
     colors: KyanToolbarColors = KyanToolbarDefaults.colors(),
 ) {
     val dimens = LocalAppDimensions.current
-    val shape = RoundedCornerShape(dimens.radiusMedium)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) PRESSED_SCALE else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "ToolbarButtonPress",
+    )
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(dimens.minTouchTargetSize)
-            .clip(shape)
-            .background(colors.buttonContainer)
-            .border(BorderStroke(dimens.borderWidth, colors.buttonBorder), shape)
-            .clickable(role = Role.Button, onClick = onClick),
+            // Read at draw time, so the animation doesn't recompose the button.
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
+            .glass(colors = colors, shape = CircleShape, borderWidth = dimens.borderWidth)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            ),
     ) {
         Icon(
             imageVector = imageVector,
@@ -255,13 +340,39 @@ fun OrderingToolbarIconButton(
     }
 }
 
-private val NARROW_WIDTH = 360.dp
+/**
+ * Frosted-glass look on top of the toolbar gradient: the fill and the border are lit at the top
+ * and fade towards the bottom. Built from the two existing button colors, so [KyanToolbarColors]
+ * didn't have to change.
+ */
+private fun Modifier.glass(
+    colors: KyanToolbarColors,
+    shape: Shape,
+    borderWidth: Dp,
+): Modifier {
+    val fill = colors.buttonContainer
+    val border = colors.buttonBorder
+
+    return this
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(fill, fill.copy(alpha = fill.alpha * GLASS_FILL_BOTTOM_ALPHA_FACTOR)),
+            ),
+        )
+        .border(
+            width = borderWidth,
+            brush = Brush.verticalGradient(
+                listOf(border, border.copy(alpha = border.alpha * GLASS_BORDER_BOTTOM_ALPHA_FACTOR)),
+            ),
+            shape = shape,
+        )
+}
 
 // =============================================================================
 // PREVIEWS
 // =============================================================================
 
-/** پس‌زمینه‌ی صفحه تا قوس پایین تولبار دیده شود. */
 @Composable
 private fun PreviewSurface(content: @Composable BoxScope.() -> Unit) {
     KyanTheme {
@@ -274,64 +385,49 @@ private fun PreviewSurface(content: @Composable BoxScope.() -> Unit) {
     }
 }
 
-/** حالت ساده: فقط بازگشت و عنوان. */
 @ThemePreviews
 @Composable
 private fun KyanToolbarPreview() {
     PreviewSurface {
         KyanToolbar(
-            title = "انتخاب مشتری",
+            title = "کالا و سبد خرید",
+            customerName = "علی رضایی",
             onBackClick = {},
         )
     }
 }
 
-/** با دکمه‌ی عملیات در انتهای تولبار. */
 @ThemePreviews
 @Composable
-private fun KyanToolbarWithActionPreview() {
+private fun KyanToolbarLongCustomerNamePreview() {
+    PreviewSurface {
+        KyanToolbar(
+            title = "کالا و سبد خرید",
+            customerName = "محمدحسین عبدالرحمان‌زاده شیرازی نیک‌نام",
+            onBackClick = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun KyanToolbarWithoutCustomerPreview() {
     PreviewSurface {
         KyanToolbar(
             title = "انتخاب مشتری",
             onBackClick = {},
-            actions = {
-                OrderingToolbarIconButton(
-                    imageVector = AppIcons.Check,
-                    contentDescription = null,
-                    onClick = {},
-                )
-            },
         )
     }
 }
 
-/** عنوان خیلی بلند: marquee می‌شود و فضای دکمه‌ها حفظ می‌ماند. */
-@ThemePreviews
-@Composable
-private fun KyanToolbarLongTitlePreview() {
-    PreviewSurface {
-        KyanToolbar(
-            title = "انتخاب مشتری برای ثبت سفارش جدید در فروشگاه مرکزی",
-            onBackClick = {},
-            actions = {
-                OrderingToolbarIconButton(
-                    imageVector = AppIcons.Check,
-                    contentDescription = null,
-                    onClick = {},
-                )
-            },
-        )
-    }
-}
-
-/** چیدمان چپ‌به‌راست: دکمه‌ی بازگشت در سمت چپ. */
 @ThemePreviews
 @Composable
 private fun KyanToolbarLtrPreview() {
     PreviewSurface {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             KyanToolbar(
-                title = "Select customer",
+                title = "Order & Cart",
+                customerName = "Ali Rezaei",
                 onBackClick = {},
             )
         }
