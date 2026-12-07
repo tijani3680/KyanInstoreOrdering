@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Person
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Receipt
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -64,6 +66,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 object AppIcons {
 
     val Add = Rounded.Add
+    val Remove = Rounded.Remove
+    val DeleteOutline = Icons.Outlined.DeleteOutline
     val KeyboardArrowDown = Rounded.KeyboardArrowDown
     val KeyboardArrowUp = Rounded.KeyboardArrowUp
     val KeyboardArrowLeft = AutoMirrored.Rounded.KeyboardArrowLeft

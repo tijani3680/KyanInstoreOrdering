@@ -7,7 +7,7 @@ import com.kyansoftco.instore.ordering.core.data.provider.LogCallbackProvider
 import com.kyansoftco.instore.ordering.core.data.provider.NetworkConnectivityObserver
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultAuthRepository
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultInspectorRepository
-import com.kyansoftco.instore.ordering.core.data.repository.DefaultOrderRepository
+import com.kyansoftco.instore.ordering.core.data.repository.DefaultOrderCartRepository
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultProductRepository
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultUserDataRepository
 import com.kyansoftco.instore.ordering.core.data.repository.OfflineFirstDeviceConfigRepository
@@ -19,7 +19,7 @@ import com.kyansoftco.instore.ordering.core.domain.api.BarcodeScannerProvider
 import com.kyansoftco.instore.ordering.core.domain.api.DeviceConfigRepository
 import com.kyansoftco.instore.ordering.core.domain.api.InspectorRepository
 import com.kyansoftco.instore.ordering.core.domain.api.OnlineStatusProvider
-import com.kyansoftco.instore.ordering.core.domain.api.OrderRepository
+import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.ProductRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.network.NetworkCredentialsProvider
@@ -63,7 +63,7 @@ internal abstract class DataModule {
     abstract fun bindProductRepository(impl: DefaultProductRepository): ProductRepository
 
     @Binds
-    abstract fun bindOrderRepository(impl: DefaultOrderRepository): OrderRepository
+    abstract fun bindOrderRepository(impl: DefaultOrderCartRepository): OrderCartRepository
 
     @Binds
     abstract fun bindUserDataRepository(impl: DefaultUserDataRepository): UserDataRepository

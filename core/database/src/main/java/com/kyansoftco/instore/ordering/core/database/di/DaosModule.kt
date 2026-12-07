@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.core.database.di
 
 import com.kyansoftco.instore.ordering.core.database.AppDatabase
+import com.kyansoftco.instore.ordering.core.database.dao.CartDao
 import com.kyansoftco.instore.ordering.core.database.dao.CrashLogDao
 import com.kyansoftco.instore.ordering.core.database.dao.DeviceDao
 import com.kyansoftco.instore.ordering.core.database.dao.NetworkLogDao
@@ -24,4 +25,7 @@ internal object DaosModule {
 
     @Provides
     fun providesDeviceDao(database: AppDatabase): DeviceDao = database.deviceDao()
+
+    @Provides
+    fun providesCartDao(database: AppDatabase): CartDao = database.cartDao()
 }

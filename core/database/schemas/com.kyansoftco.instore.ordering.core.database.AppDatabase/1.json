@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "81483ed8bdadc19739a0530176e6d359",
+    "identityHash": "07a4056c36506fde4d05f4bfb923e0b5",
     "entities": [
       {
         "tableName": "network_logs",
@@ -345,11 +345,138 @@
             ]
           }
         ]
+      },
+      {
+        "tableName": "cart_items",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `sellerName` TEXT NOT NULL, PRIMARY KEY(`customerNationalId`, `itemId`, `lineKey`))",
+        "fields": [
+          {
+            "fieldPath": "customerNationalId",
+            "columnName": "customerNationalId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemId",
+            "columnName": "itemId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lineKey",
+            "columnName": "lineKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "customerFirstName",
+            "columnName": "customerFirstName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "customerLastName",
+            "columnName": "customerLastName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "customerPhoneNumber",
+            "columnName": "customerPhoneNumber",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orderItemId",
+            "columnName": "orderItemId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "barcode",
+            "columnName": "barcode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemName",
+            "columnName": "itemName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imageUrl",
+            "columnName": "imageUrl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "consumerPrice",
+            "columnName": "consumerPrice",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "permanentPrice",
+            "columnName": "permanentPrice",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "onSalePrice",
+            "columnName": "onSalePrice",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "onSalePriceEndDate",
+            "columnName": "onSalePriceEndDate",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "initialServerQuantity",
+            "columnName": "initialServerQuantity",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "quantity",
+            "columnName": "quantity",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "serverUpdatedAt",
+            "columnName": "serverUpdatedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "localUpdatedAt",
+            "columnName": "localUpdatedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sellerName",
+            "columnName": "sellerName",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "customerNationalId",
+            "itemId",
+            "lineKey"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '81483ed8bdadc19739a0530176e6d359')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '07a4056c36506fde4d05f4bfb923e0b5')"
     ]
   }
 }

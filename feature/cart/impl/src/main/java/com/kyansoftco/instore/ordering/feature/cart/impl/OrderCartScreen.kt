@@ -17,14 +17,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -43,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
@@ -62,14 +62,18 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitB
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.BarcodeScanHubCard
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.CartCheckoutBottomBar
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.CartHeaderSection
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.EditableCartItemCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScanPlaceholder
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.OtherVendorsSection
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.ScannedProductCard
 import kotlinx.coroutines.launch
 
 private const val ORDER_CART_STEP_INDEX = 1
 private const val STAGE_TOP_ALPHA = 0.24f
 private const val STAGE_BORDER_ALPHA = 0.35f
-private val MinEmptyStageHeight = 148.dp
+private const val MIN_EMPTY_STAGE_RATIO = 0.22f
 
 @Composable
 fun OrderCartScreen(
@@ -124,6 +128,18 @@ fun OrderCartScreen(
             { emit(OrderCartAction.DismissScannedProduct) }
         }
 
+        val onIncrementItem = remember(emit) {
+            { itemId: Long -> emit(OrderCartAction.IncrementItemQuantity(itemId)) }
+        }
+
+        val onDecrementItem = remember(emit) {
+            { itemId: Long -> emit(OrderCartAction.DecrementItemQuantity(itemId)) }
+        }
+
+        val onResetLocalChanges = remember(emit) {
+            { emit(OrderCartAction.ResetLocalChanges) }
+        }
+
         val onBindCameraPreview: (PreviewView, () -> Unit) -> Unit =
             remember(viewModel, lifecycleOwner) {
                 { previewView, onScanned ->
@@ -143,9 +159,6 @@ fun OrderCartScreen(
 
         OrderCartContent(
             state = uiState,
-            emit = emit,
-            onAddScannedProductToCart = onAddScannedProductToCart,
-            onCloseScannedProduct = onCloseScannedProduct,
             barcodeQuery = barcodeQuery,
             onBarcodeQueryChange = onBarcodeQueryChange,
             onSearchClick = onSearchClick,
@@ -154,6 +167,12 @@ fun OrderCartScreen(
             onBindCameraPreview = onBindCameraPreview,
             onUnbindCameraPreview = onUnbindCameraPreview,
             onCameraPermissionDenied = onCameraPermissionDenied,
+            onAddScannedProductToCart = onAddScannedProductToCart,
+            onCloseScannedProduct = onCloseScannedProduct,
+            onIncrementItem = onIncrementItem,
+            onDecrementItem = onDecrementItem,
+            onResetLocalChanges = onResetLocalChanges,
+            onCheckoutClick = { /* TODO: navigate to review/checkout step */ },
             modifier = modifier,
         )
     }
@@ -172,7 +191,6 @@ fun OrderCartScreen(
 @Composable
 fun OrderCartContent(
     state: OrderCartState.ShowOrderCart,
-    emit: (OrderCartAction) -> Unit,
     barcodeQuery: String,
     onBarcodeQueryChange: (String) -> Unit,
     onSearchClick: () -> Unit,
@@ -183,15 +201,25 @@ fun OrderCartContent(
     onCameraPermissionDenied: () -> Unit,
     onAddScannedProductToCart: (ProductModel) -> Unit,
     onCloseScannedProduct: () -> Unit,
+    onIncrementItem: (Long) -> Unit,
+    onDecrementItem: (Long) -> Unit,
+    onResetLocalChanges: () -> Unit,
+    onCheckoutClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isCartEmpty: Boolean = true,
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
 
     val scannedProduct = state.productModel
     val shownProduct = rememberLastNonNull(scannedProduct)
-    val shouldShowPlaceholder = !state.isLoading && scannedProduct == null && isCartEmpty
+
+    val visibleEditableItems = remember(state.shoppingCart.editableItems) {
+        state.shoppingCart.editableItems.filter { it.quantity.signum() > 0 }
+    }
+    val otherVendorItems = state.shoppingCart.readOnlyOtherVendorItems
+    val isBusy = state.isLoading || state.isCartSyncing
+    val hasVisibleItems = visibleEditableItems.isNotEmpty() || otherVendorItems.isNotEmpty()
+    val shouldShowPlaceholder = !isBusy && scannedProduct == null && !hasVisibleItems
 
     RtlContent {
         Scaffold(
@@ -202,6 +230,15 @@ fun OrderCartContent(
                     onBackClick = onBackClick,
                 )
             },
+            bottomBar = {
+                if (hasVisibleItems) {
+                    CartCheckoutBottomBar(
+                        finalPrice = state.shoppingCart.finalPrice,
+                        enabled = !isBusy,
+                        onCheckoutClick = onCheckoutClick,
+                    )
+                }
+            },
             containerColor = colorScheme.background,
             modifier = modifier.fillMaxSize(),
         ) { paddingValues ->
@@ -211,8 +248,7 @@ fun OrderCartContent(
                     .padding(paddingValues),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                val isCompactHeight = maxHeight < dimens.maxContentWidth
-                val scrollState = rememberScrollState()
+                val minStageHeight = maxHeight * MIN_EMPTY_STAGE_RATIO
 
                 Box(
                     modifier = Modifier
@@ -222,13 +258,6 @@ fun OrderCartContent(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .then(
-                                if (isCompactHeight) {
-                                    Modifier.verticalScroll(scrollState)
-                                } else {
-                                    Modifier
-                                },
-                            )
                             .padding(
                                 horizontal = dimens.paddingMedium,
                                 vertical = dimens.paddingSmall,
@@ -251,22 +280,60 @@ fun OrderCartContent(
                             onCameraPermissionDenied = onCameraPermissionDenied,
                         )
 
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(
-                                    if (isCompactHeight) {
-                                        Modifier.heightIn(min = MinEmptyStageHeight)
-                                    } else {
-                                        Modifier.weight(1f)
-                                    },
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (state.isLoading) {
-                                CartLoadingStage()
-                            } else if (shouldShowPlaceholder) {
+                        if (isBusy && !hasVisibleItems) {
+                            CartLoadingStage(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .heightIn(min = minStageHeight),
+                            )
+                        } else if (shouldShowPlaceholder) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .heightIn(min = minStageHeight),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 EmptyCartScanPlaceholder()
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                                contentPadding = PaddingValues(bottom = dimens.paddingMedium),
+                                verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                            ) {
+                                if (visibleEditableItems.isNotEmpty()) {
+                                    item(key = "cart_header") {
+                                        CartHeaderSection(
+                                            itemCount = state.shoppingCart.totalItemCount,
+                                            canReset = state.shoppingCart.hasLocalChanges,
+                                            onResetClick = onResetLocalChanges,
+                                        )
+                                    }
+
+                                    items(
+                                        items = visibleEditableItems,
+                                        key = { it.itemId },
+                                    ) { item ->
+                                        EditableCartItemCard(
+                                            item = item,
+                                            onIncrement = onIncrementItem,
+                                            onDecrement = onDecrementItem,
+                                        )
+                                    }
+                                }
+
+                                if (otherVendorItems.isNotEmpty()) {
+                                    item(key = "other_vendors_section") {
+                                        OtherVendorsSection(
+                                            items = otherVendorItems,
+                                            modifier = Modifier.padding(top = dimens.paddingExtraSmall),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

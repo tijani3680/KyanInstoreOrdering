@@ -2,6 +2,8 @@ package com.kyansoftco.instore.ordering.core.data.mapper
 
 import com.kyansoftco.instore.ordering.core.model.GeneralTraitModel
 import com.kyansoftco.instore.ordering.core.model.ProductModel
+import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
+import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.network.model.GeneralTraitDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import java.math.BigDecimal
@@ -25,4 +27,31 @@ internal fun ProductResponseDto.asExternalModel(): ProductModel = ProductModel(
 internal fun GeneralTraitDto.asExternalModel(): GeneralTraitModel = GeneralTraitModel(
     name = traitName,
     value = traitValue,
+)
+
+internal fun ProductModel.asCartLineItem(
+    quantity: BigDecimal = BigDecimal.ONE,
+    isEditable: Boolean = true,
+    source: CartItemSource = CartItemSource.LOCAL,
+    orderItemId: Long? = null,
+    sellerName: String,
+    serverUpdatedAt: Long? = null,
+    localUpdatedAt: Long? = null,
+): CartLineItem = CartLineItem(
+    itemId = itemId,
+    barcode = barcode,
+    itemName = itemName,
+    imageUrl = images.firstOrNull(),
+    consumerPrice = consumerPrice,
+    permanentPrice = permanentPrice,
+    onSalePrice = onSalePrice,
+    onSalePriceEndDate = onSalePriceEndDate,
+    shouldShowPrice = shouldShowPrice,
+    quantity = quantity,
+    isEditable = isEditable,
+    source = source,
+    orderItemId = orderItemId,
+    sellerName = sellerName,
+    serverUpdatedAt = serverUpdatedAt,
+    localUpdatedAt = localUpdatedAt,
 )

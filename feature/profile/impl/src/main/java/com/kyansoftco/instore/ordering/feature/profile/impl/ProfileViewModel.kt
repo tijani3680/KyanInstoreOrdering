@@ -1,6 +1,6 @@
 package com.kyansoftco.instore.ordering.feature.profile.impl
 
-import com.kyansoftco.instore.ordering.core.domain.api.OrderRepository
+import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.domain.interactor.LogoutInteractor
 import com.kyansoftco.instore.ordering.core.domain.interactor.PreOrderCheckResult
@@ -41,7 +41,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userDataRepository: UserDataRepository,
-    private val orderRepository: OrderRepository,
+    private val orderCartRepository: OrderCartRepository,
     private val logoutInteractor: LogoutInteractor,
     private val validateDeviceAndOperatorSessionInteractor: ValidateDeviceAndOperatorSessionInteractor,
 ) : BaseViewModel<ProfileState, ProfileAction, ProfileEffect, ProfileMutation>() {
@@ -82,7 +82,7 @@ class ProfileViewModel @Inject constructor(
 
     private suspend fun loadOrderHistory() {
         changeState(SetLoading(isLoading = true))
-        orderRepository.getProfileOrderHistory().fold(
+        orderCartRepository.getProfileOrderHistory().fold(
             onSuccess = { orders -> changeState(SetProfileOrderHistory(orders)) },
             onFailure = ::handleOrderHistoryFailure,
         )

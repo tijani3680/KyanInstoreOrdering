@@ -27,4 +27,29 @@
     <string name="feature_cart_api_scanned_product_close">بستن</string>
     <string name="feature_cart_api_loading_product">در حال دریافت اطلاعات کالا…</string>
 
+
+
+        <string name="feature_cart_api_cart_section_title">سبد خرید</string>
+        <string name="feature_cart_api_reset_cart">حذف کل رسید</string>
+        <plurals name="feature_cart_api_items_count">
+            <item quantity="one">%d قلم</item>
+            <item quantity="other">%d قلم</item>
+        </plurals>
+
+        <string name="feature_cart_api_badge_new_now">جدید • همین الان</string>
+        <string name="feature_cart_api_badge_server_edited">ثبت قبلی • ویرایش‌شده</string>
+        <string name="feature_cart_api_badge_server">ثبت قبلی</string>
+        <string name="feature_cart_api_discount_badge">%s%% تخفیف</string>
+        <string name="feature_cart_api_price_unavailable">ناموجود</string>
+        <string name="feature_cart_api_increase_quantity">افزایش تعداد</string>
+        <string name="feature_cart_api_decrease_quantity">کاهش تعداد</string>
+
+        <string name="feature_cart_api_other_vendors_title">ثبت‌شده توسط فروشنده‌های دیگر</string>
+        <string name="feature_cart_api_read_only_badge">فقط نمایش</string>
+        <string name="feature_cart_api_item_with_quantity">%1$s × %2$s</string>
+        <string name="feature_cart_api_registered_by_vendor">ثبت‌شده توسط %1$s</string>
+
+        <string name="feature_cart_api_checkout_with_total">مرور و نهایی کردن • %1$s</string>
+        <string name="feature_cart_api_currency_rial">ریال</string>
+
 </resources>

@@ -6,6 +6,7 @@ import com.kyansoftco.instore.ordering.core.database.model.HardwareLocationType
 import com.kyansoftco.instore.ordering.core.database.model.HardwareType
 import com.kyansoftco.instore.ordering.core.database.model.PosCommunicationProtocol
 import com.kyansoftco.instore.ordering.core.database.model.PosDeviceType
+import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import java.math.BigDecimal
 
 class RoomConverters {
@@ -61,4 +62,13 @@ class RoomConverters {
         runCatching { PosCommunicationProtocol.valueOf(value) }.getOrDefault(
             PosCommunicationProtocol.UNKNOWN,
         )
+
+    //  CartItemSource
+
+    @TypeConverter
+    fun fromCartItemSource(cartItemSource: CartItemSource): String = cartItemSource.name
+
+    @TypeConverter
+    fun toCartItemSource(value: String): CartItemSource =
+        runCatching { CartItemSource.valueOf(value) }.getOrDefault(CartItemSource.LOCAL)
 }

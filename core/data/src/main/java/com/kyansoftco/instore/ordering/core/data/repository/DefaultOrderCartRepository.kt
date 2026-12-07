@@ -1,0 +1,342 @@
+package com.kyansoftco.instore.ordering.core.data.repository
+
+import com.kyansoftco.instore.ordering.core.common.network.IoDispatcher
+import com.kyansoftco.instore.ordering.core.data.exception.mapToAppException
+import com.kyansoftco.instore.ordering.core.data.mapper.asCartLineItem
+import com.kyansoftco.instore.ordering.core.data.mapper.asEntity
+import com.kyansoftco.instore.ordering.core.data.mapper.asShoppingCart
+import com.kyansoftco.instore.ordering.core.data.util.CartSyncMerger
+import com.kyansoftco.instore.ordering.core.database.dao.CartDao
+import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
+import com.kyansoftco.instore.ordering.core.database.util.DatabaseTransactionRunner
+import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
+import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
+import com.kyansoftco.instore.ordering.core.model.OrderStatus
+import com.kyansoftco.instore.ordering.core.model.ProductModel
+import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
+import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
+import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
+import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import java.math.BigDecimal
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+
+internal class DefaultOrderCartRepository @Inject constructor(
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val transactionRunner: DatabaseTransactionRunner,
+    private val cartDao: CartDao,
+    private val coreNetworkDataSource: CoreNetworkDataSource,
+) : OrderCartRepository {
+
+    override suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>> =
+        withContext(ioDispatcher) {
+            delay(2.seconds)
+            Result.success(fakeOrders())
+        }
+
+    private fun fakeOrders(): List<OrderHistoryModel> = listOf(
+        OrderHistoryModel(
+            orderId = "fake-1",
+            customerInfo = CustomerInfo(
+                firstName = "علی",
+                lastName = "رضایی",
+                nationalId = "6440015915",
+                phoneNumber = "",
+            ),
+            totalPrice = BigDecimal(395000000),
+            totalQuantities = BigDecimal(4),
+            orderData = "2026-12-01T13:20:12.5611699+03:30",
+            orderStatus = OrderStatus.PENDING_PAYMENT,
+        ),
+        OrderHistoryModel(
+            orderId = "fake-2",
+            customerInfo = CustomerInfo(
+                firstName = "مریم",
+                lastName = "احمدی",
+                nationalId = "6440015916",
+                phoneNumber = "",
+            ),
+            totalPrice = BigDecimal(8500000),
+            totalQuantities = BigDecimal(1),
+            orderData = "2026-12-01T18:20:12.5611699+03:30",
+            orderStatus = OrderStatus.PAYING,
+        ),
+        OrderHistoryModel(
+            orderId = "fake-3",
+            customerInfo = CustomerInfo(
+                firstName = "مینا",
+                lastName = "عبدی",
+                nationalId = "6440015917",
+                phoneNumber = "",
+            ),
+            totalPrice = BigDecimal(95000000000),
+            totalQuantities = BigDecimal(8),
+            orderData = "2026-12-01T13:20:12.5611699+03:30",
+            orderStatus = OrderStatus.PAID,
+        ),
+        // نام و مبلغ بلند برای تست کوتاه شدن متن
+        OrderHistoryModel(
+            orderId = "fake-4",
+            customerInfo = CustomerInfo(
+                firstName = "پژمان",
+                lastName = "بازغی",
+                nationalId = "6440015918",
+                phoneNumber = "",
+            ),
+            totalPrice = BigDecimal(788500000),
+            totalQuantities = BigDecimal(2),
+            orderData = "2026-12-01T13:20:12.5611699+03:30",
+            orderStatus = OrderStatus.PENDING_PAYMENT,
+        ),
+        OrderHistoryModel(
+            orderId = "fake-5",
+            customerInfo = CustomerInfo(
+                firstName = "زیبا",
+                lastName = "افشار",
+                nationalId = "6440015919",
+                phoneNumber = "",
+            ),
+            totalPrice = BigDecimal(900800000),
+            totalQuantities = BigDecimal(6),
+            orderData = "2026-12-01T13:20:12.5611699+03:30",
+            orderStatus = OrderStatus.PAID,
+        ),
+        OrderHistoryModel(
+            orderId = "fake-6",
+            customerInfo = CustomerInfo(
+                firstName = "نیما",
+                lastName = "افشار",
+                nationalId = "6440015923",
+                phoneNumber = "",
+            ),
+            totalPrice = BigDecimal(100000),
+            totalQuantities = BigDecimal(1),
+            orderData = "2026-12-01T13:20:12.5611699+03:30",
+            orderStatus = OrderStatus.PAYING,
+        ),
+    )
+
+    override fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart> =
+        cartDao.observeItems(customer.nationalId)
+            .map { entities ->
+                entities.asShoppingCart()?.copy(customer = customer)
+                    ?: ShoppingCart(customer = customer, lineItems = emptyList())
+            }
+            .flowOn(ioDispatcher)
+
+    override suspend fun getLatestActiveCart(): ShoppingCart? =
+        withContext(ioDispatcher) {
+            cartDao.getLatestActiveCartItems().asShoppingCart()
+        }
+
+    override suspend fun refreshServerOrders(
+        customer: CustomerInfo,
+        currentOperatorName: String,
+    ): Result<Unit> = withContext(ioDispatcher) {
+        runCatching {
+            delay(1.seconds)
+
+            // TODO: جایگزین کردن با فراخوانی واقعی سرور بر اساس customer.nationalId
+            val remoteOrders = fakeServerOrderLines(
+                nationalId = customer.nationalId,
+                currentOperatorName = currentOperatorName,
+            )
+
+            val serverEntities: List<CartItemEntity> = remoteOrders.map { remoteLine ->
+                val editable = remoteLine.sellerName == currentOperatorName
+                val lineItem = CartLineItem(
+                    itemId = remoteLine.itemId,
+                    barcode = remoteLine.barcode,
+                    itemName = remoteLine.itemName,
+                    imageUrl = remoteLine.imageUrl,
+                    consumerPrice = remoteLine.consumerPrice,
+                    permanentPrice = remoteLine.permanentPrice,
+                    onSalePrice = remoteLine.onSalePrice,
+                    onSalePriceEndDate = remoteLine.onSalePriceEndDate,
+                    shouldShowPrice = remoteLine.quantity > BigDecimal.ZERO,
+                    quantity = remoteLine.quantity,
+                    isEditable = editable,
+                    source = CartItemSource.SERVER,
+                    orderItemId = remoteLine.orderItemId,
+                    sellerName = remoteLine.sellerName,
+                    serverUpdatedAt = remoteLine.updatedAtMillis,
+                    localUpdatedAt = null,
+                )
+                lineItem.asEntity(
+                    customer = customer,
+                    initialServerQuantity = remoteLine.quantity,
+                )
+            }
+
+            transactionRunner {
+                val plan = CartSyncMerger.merge(
+                    existing = cartDao.getItems(customer.nationalId),
+                    incoming = serverEntities,
+                )
+                plan.deletions.forEach { stale ->
+                    cartDao.deleteItem(stale.customerNationalId, stale.itemId, stale.lineKey)
+                }
+                if (plan.upserts.isNotEmpty()) {
+                    cartDao.upsertAll(plan.upserts)
+                }
+            }
+        }.mapToAppException()
+    }
+
+    private fun fakeServerOrderLines(
+        nationalId: String,
+        currentOperatorName: String,
+    ): List<FakeServerOrderLine> {
+        val otherSellerName = if (currentOperatorName == "باجه ۱") "باجه ۲" else "باجه ۱"
+        val baseTime = 1_764_580_000_000L
+
+        return when (nationalId) {
+            "6440015915" -> listOf(
+                FakeServerOrderLine(
+                    orderItemId = 1001L,
+                    itemId = 101L,
+                    barcode = "6260123400101",
+                    itemName = "کفش ورزشی پیاده‌روی مدل آرتا",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(145000000),
+                    permanentPrice = BigDecimal(135000000),
+                    onSalePrice = BigDecimal(115000000),
+                    onSalePriceEndDate = "2026-12-31",
+                    quantity = BigDecimal(2),
+                    sellerName = currentOperatorName,
+                    updatedAtMillis = baseTime + 1_000L,
+                ),
+                FakeServerOrderLine(
+                    orderItemId = 1002L,
+                    itemId = 102L,
+                    barcode = "6260123400102",
+                    itemName = "کوله پشتی روزمره ضدآب",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(85000000),
+                    permanentPrice = BigDecimal(82500000),
+                    onSalePrice = null,
+                    onSalePriceEndDate = null,
+                    quantity = BigDecimal(1),
+                    sellerName = otherSellerName,
+                    updatedAtMillis = baseTime + 2_000L,
+                ),
+            )
+
+            "6440015916" -> listOf(
+                FakeServerOrderLine(
+                    orderItemId = 1003L,
+                    itemId = 103L,
+                    barcode = "6260123400103",
+                    itemName = "هودی بافت ضخیم تک‌رنگ",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(9500000),
+                    permanentPrice = BigDecimal(8500000),
+                    onSalePrice = BigDecimal(7500000),
+                    onSalePriceEndDate = "2026-12-20",
+                    quantity = BigDecimal(1),
+                    sellerName = currentOperatorName,
+                    updatedAtMillis = baseTime + 3_000L,
+                ),
+            )
+
+            "6440015917" -> listOf(
+                FakeServerOrderLine(
+                    orderItemId = 1004L,
+                    itemId = 104L,
+                    barcode = "6260123400104",
+                    itemName = "کاپشن زمستانی کلاه‌دار",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(250000000),
+                    permanentPrice = BigDecimal(240000000),
+                    onSalePrice = null,
+                    onSalePriceEndDate = null,
+                    quantity = BigDecimal(2),
+                    sellerName = otherSellerName,
+                    updatedAtMillis = baseTime + 4_000L,
+                ),
+            )
+
+            else -> emptyList()
+        }
+    }
+
+    override suspend fun addScannedProduct(
+        customer: CustomerInfo,
+        product: ProductModel,
+        operatorName: String,
+    ): Result<Unit> = withContext(ioDispatcher) {
+        runCatching {
+            val now = System.currentTimeMillis()
+            val line = product.asCartLineItem(
+                quantity = BigDecimal.ONE,
+                isEditable = true,
+                source = CartItemSource.LOCAL,
+                sellerName = operatorName,
+                localUpdatedAt = now,
+            )
+            transactionRunner {
+                cartDao.addOrIncrementEditableItem(
+                    newItem = line.asEntity(customer = customer, initialServerQuantity = null),
+                    now = now,
+                )
+            }
+        }.mapToAppException()
+    }
+
+    override suspend fun setItemQuantity(
+        customer: CustomerInfo,
+        itemId: Long,
+        quantity: BigDecimal,
+    ): Result<Unit> = withContext(ioDispatcher) {
+        runCatching {
+            val now = System.currentTimeMillis()
+            transactionRunner {
+                cartDao.setEditableQuantity(
+                    customerNationalId = customer.nationalId,
+                    itemId = itemId,
+                    quantity = quantity,
+                    now = now,
+                )
+            }
+        }.mapToAppException()
+    }
+
+    override suspend fun resetLocalChanges(nationalId: String): Result<Unit> =
+        withContext(ioDispatcher) {
+            runCatching {
+                transactionRunner {
+                    cartDao.resetLocalChanges(customerNationalId = nationalId)
+                }
+            }.mapToAppException()
+        }
+
+    override suspend fun clearCart(nationalId: String): Result<Unit> = withContext(ioDispatcher) {
+        runCatching {
+            transactionRunner {
+                cartDao.clearCustomerCart(customerNationalId = nationalId)
+            }
+        }.mapToAppException()
+    }
+}
+
+private data class FakeServerOrderLine(
+    val orderItemId: Long?,
+    val itemId: Long,
+    val barcode: String,
+    val itemName: String,
+    val imageUrl: String?,
+    val consumerPrice: BigDecimal,
+    val permanentPrice: BigDecimal,
+    val onSalePrice: BigDecimal?,
+    val onSalePriceEndDate: String?,
+    val quantity: BigDecimal,
+    val sellerName: String,
+    val updatedAtMillis: Long?,
+)

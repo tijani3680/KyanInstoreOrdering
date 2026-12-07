@@ -3,10 +3,12 @@ package com.kyansoftco.instore.ordering.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.kyansoftco.instore.ordering.core.database.dao.CartDao
 import com.kyansoftco.instore.ordering.core.database.dao.CrashLogDao
 import com.kyansoftco.instore.ordering.core.database.dao.DeviceDao
 import com.kyansoftco.instore.ordering.core.database.dao.NetworkLogDao
 import com.kyansoftco.instore.ordering.core.database.dao.UserDao
+import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.database.entity.CrashLogEntity
 import com.kyansoftco.instore.ordering.core.database.entity.DeviceConnectionEntity
 import com.kyansoftco.instore.ordering.core.database.entity.DeviceEntity
@@ -21,6 +23,7 @@ import com.kyansoftco.instore.ordering.core.database.util.RoomConverters
         UserProfileEntity::class,
         DeviceEntity::class,
         DeviceConnectionEntity::class,
+        CartItemEntity::class,
     ],
     version = 1,
 
@@ -37,4 +40,6 @@ internal abstract class AppDatabase : RoomDatabase() {
     abstract fun crashLogDao(): CrashLogDao
     abstract fun userDao(): UserDao
     abstract fun deviceDao(): DeviceDao
+
+    abstract fun cartDao(): CartDao
 }
