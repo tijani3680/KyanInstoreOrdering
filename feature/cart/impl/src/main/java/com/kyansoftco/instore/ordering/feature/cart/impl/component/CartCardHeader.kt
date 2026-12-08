@@ -1,6 +1,5 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
-
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -60,7 +59,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCardSegment
-import com.kyansoftco.instore.ordering.core.designsystem.component.kyanCardSegment
+import com.kyansoftco.instore.ordering.core.designsystem.component.cardSegment
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
@@ -421,7 +420,7 @@ private fun PreviewHeaderCard(
     itemCount: BigDecimal,
     canReset: Boolean,
 ) {
-    Column(modifier = Modifier.kyanCardSegment(KyanCardSegment.Single)) {
+    Column(modifier = Modifier.cardSegment(KyanCardSegment.Single)) {
         CartCardHeader(itemCount = itemCount, canReset = canReset, onResetClick = {})
     }
 }

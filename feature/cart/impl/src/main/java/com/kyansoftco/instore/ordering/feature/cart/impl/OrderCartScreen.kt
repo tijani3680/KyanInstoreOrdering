@@ -63,9 +63,8 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowErr
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.BarcodeScanHubCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.CartCheckoutBottomBar
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScanPlaceholder
-import com.kyansoftco.instore.ordering.feature.cart.impl.component.OtherVendorsSection
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.ScannedProductCard
-import com.kyansoftco.instore.ordering.feature.cart.impl.component.editableCartSection
+import com.kyansoftco.instore.ordering.feature.cart.impl.component.cartCardSection
 import kotlinx.coroutines.launch
 
 private const val ORDER_CART_STEP_INDEX = 1
@@ -219,14 +218,6 @@ fun OrderCartContent(
     val hasVisibleItems = visibleEditableItems.isNotEmpty() || otherVendorItems.isNotEmpty()
     val shouldShowPlaceholder = !isBusy && scannedProduct == null && !hasVisibleItems
 
-    // The list has no spacing between items (the cart card is made of touching segments), so the
-    // gap before the "other vendors" section is explicit.
-    val otherVendorsTopPadding = if (visibleEditableItems.isNotEmpty()) {
-        dimens.paddingSmall + dimens.paddingExtraSmall
-    } else {
-        dimens.paddingExtraSmall
-    }
-
     RtlContent {
         Scaffold(
             topBar = {
@@ -304,8 +295,9 @@ fun OrderCartContent(
                                 EmptyCartScanPlaceholder()
                             }
                         } else {
-                            // No verticalArrangement: the header and rows of the cart card are
-                            // segments of ONE card and must touch (see editableCartSection).
+                            // No verticalArrangement: the header, the editable rows, the
+                            // "other vendors" sub-header and its rows are segments of ONE card
+                            // and must touch (see cartCardSection).
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -313,23 +305,15 @@ fun OrderCartContent(
                                     .weight(1f),
                                 contentPadding = PaddingValues(bottom = dimens.paddingMedium),
                             ) {
-                                editableCartSection(
-                                    items = visibleEditableItems,
+                                cartCardSection(
+                                    editableItems = visibleEditableItems,
+                                    otherVendorItems = otherVendorItems,
                                     itemCount = state.shoppingCart.totalItemCount,
                                     canReset = state.shoppingCart.hasLocalChanges,
                                     onResetClick = onResetLocalChanges,
                                     onIncrement = onIncrementItem,
                                     onDecrement = onDecrementItem,
                                 )
-
-                                if (otherVendorItems.isNotEmpty()) {
-                                    item(key = "other_vendors_section") {
-                                        OtherVendorsSection(
-                                            items = otherVendorItems,
-                                            modifier = Modifier.padding(top = otherVendorsTopPadding),
-                                        )
-                                    }
-                                }
                             }
                         }
                     }

@@ -1,6 +1,5 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCard
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCardSegment
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanQuantitySelector
-import com.kyansoftco.instore.ordering.core.designsystem.component.kyanCardSegment
+import com.kyansoftco.instore.ordering.core.designsystem.component.cardSegment
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
@@ -287,7 +286,7 @@ private fun RowPreviewContainer(item: CartLineItem) {
                     .background(MaterialTheme.colorScheme.background)
                     .padding(KyanTheme.dimens.paddingMedium),
             ) {
-                Column(modifier = Modifier.kyanCardSegment(KyanCardSegment.Single)) {
+                Column(modifier = Modifier.cardSegment(KyanCardSegment.Single)) {
                     EditableCartItemRow(item = item, onIncrement = {}, onDecrement = {})
                 }
             }

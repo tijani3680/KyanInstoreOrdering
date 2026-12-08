@@ -1,6 +1,5 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +18,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCardSegment
-import com.kyansoftco.instore.ordering.core.designsystem.component.kyanCardSegment
+import com.kyansoftco.instore.ordering.core.designsystem.component.cardSegment
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
@@ -30,27 +29,32 @@ import java.math.BigDecimal
 private const val CART_HEADER_KEY = "cart_header"
 private const val CART_HEADER_CONTENT_TYPE = "cart_header"
 private const val CART_ITEM_CONTENT_TYPE = "cart_item"
+private const val VENDORS_HEADER_KEY = "other_vendors_header"
+private const val VENDORS_HEADER_CONTENT_TYPE = "other_vendors_header"
+private const val VENDOR_ITEM_CONTENT_TYPE = "other_vendor_item"
 private const val DIVIDER_ALPHA = 0.6f
 
 /** Divider drawn at the bottom of a segment. */
 private enum class SegmentDivider { None, Inset, Full }
 
 /**
- * The editable cart as ONE card made of lazy-list items: the header (top segment) followed by one
- * row per line (middle segments, the last one is the bottom segment).
+ * The whole cart as ONE card made of lazy-list items:
+ * header (top segment) -> editable rows -> "other vendors" sub-header -> read-only vendor rows
+ * (the last row of the card is the bottom segment).
  *
  * The items must touch each other, so the host LazyColumn must have NO spacing between items
- * (no `verticalArrangement = spacedBy(...)`); add spacing between *sections* explicitly.
+ * (no `verticalArrangement = spacedBy(...)`).
  *
- * Nothing is added when [items] is empty (no header either). Rows are keyed by `itemId`, which is
- * unique among the operator's own lines.
+ * Nothing is added when both [editableItems] and [otherVendorItems] are empty (no header either).
+ * Editable rows are keyed by `itemId`, which is unique among the operator's own lines.
  *
  * @param itemCount value for the header badge (see [CartCardHeader]).
  * @param canReset whether the header shows the reset button.
  * @param createdDateFor / [updatedDateFor] optional per-row labels shown at the bottom of a row.
  */
-fun LazyListScope.editableCartSection(
-    items: List<CartLineItem>,
+fun LazyListScope.cartCardSection(
+    editableItems: List<CartLineItem>,
+    otherVendorItems: List<CartLineItem>,
     itemCount: BigDecimal,
     canReset: Boolean,
     onResetClick: () -> Unit,
@@ -59,7 +63,8 @@ fun LazyListScope.editableCartSection(
     createdDateFor: (CartLineItem) -> String? = { null },
     updatedDateFor: (CartLineItem) -> String? = { null },
 ) {
-    if (items.isEmpty()) return
+    if (editableItems.isEmpty() && otherVendorItems.isEmpty()) return
+    val hasVendors = otherVendorItems.isNotEmpty()
 
     item(key = CART_HEADER_KEY, contentType = CART_HEADER_CONTENT_TYPE) {
         CartCardSegment(
@@ -75,20 +80,58 @@ fun LazyListScope.editableCartSection(
     }
 
     itemsIndexed(
-        items = items,
+        items = editableItems,
         key = { _, line -> line.itemId },
         contentType = { _, _ -> CART_ITEM_CONTENT_TYPE },
     ) { index, line ->
-        val isLast = index == items.lastIndex
+        val isLastEditable = index == editableItems.lastIndex
+        val isCardEnd = isLastEditable && !hasVendors
 
         CartCardSegment(
-            segment = if (isLast) KyanCardSegment.Bottom else KyanCardSegment.Middle,
-            divider = if (isLast) SegmentDivider.None else SegmentDivider.Inset,
+            segment = if (isCardEnd) KyanCardSegment.Bottom else KyanCardSegment.Middle,
+            divider = when {
+                isCardEnd -> SegmentDivider.None
+
+                isLastEditable -> SegmentDivider.Full
+
+                // جداکننده‌ی دو بخش
+                else -> SegmentDivider.Inset
+            },
         ) {
             EditableCartItemRow(
                 item = line,
                 onIncrement = onIncrement,
                 onDecrement = onDecrement,
+                createdDateLabel = createdDateFor(line),
+                updatedDateLabel = updatedDateFor(line),
+            )
+        }
+    }
+
+    if (!hasVendors) return
+
+    item(key = VENDORS_HEADER_KEY, contentType = VENDORS_HEADER_CONTENT_TYPE) {
+        CartCardSegment(
+            segment = KyanCardSegment.Middle,
+            divider = SegmentDivider.Full,
+        ) {
+            OtherVendorsHeader(itemCount = otherVendorItems.size)
+        }
+    }
+
+    itemsIndexed(
+        items = otherVendorItems,
+        key = { _, line -> "vendor_${line.itemId}_${line.sellerName}" },
+        contentType = { _, _ -> VENDOR_ITEM_CONTENT_TYPE },
+    ) { index, line ->
+        val isLast = index == otherVendorItems.lastIndex
+
+        CartCardSegment(
+            segment = if (isLast) KyanCardSegment.Bottom else KyanCardSegment.Middle,
+            divider = if (isLast) SegmentDivider.None else SegmentDivider.Inset,
+        ) {
+            OtherVendorItemRow(
+                item = line,
                 createdDateLabel = createdDateFor(line),
                 updatedDateLabel = updatedDateFor(line),
             )
@@ -108,7 +151,7 @@ private fun CartCardSegment(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .kyanCardSegment(segment),
+            .cardSegment(segment),
     ) {
         content()
 
@@ -163,8 +206,18 @@ private val PreviewLines = listOf(
     previewLine(3, "یخچال فریزر ساید ۳۲ فوت", 1, CartItemSource.SERVER, "640000000", localUpdatedAt = 1_764_590_000_000L),
 )
 
+private val PreviewVendorLines = listOf(
+    previewLine(11, "ماشین ظرفشویی ۱۴ نفره", 1, CartItemSource.SERVER, "280000000")
+        .copy(sellerName = "مهدی تقوی", isEditable = false),
+    previewLine(12, "جاروبرقی صنعتی", 2, CartItemSource.SERVER, "45000000", "42000000")
+        .copy(sellerName = "باجه ۳", isEditable = false),
+)
+
 @Composable
-private fun SectionPreviewContainer(lines: List<CartLineItem>) {
+private fun SectionPreviewContainer(
+    lines: List<CartLineItem>,
+    vendorLines: List<CartLineItem> = emptyList(),
+) {
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             LazyColumn(
@@ -173,9 +226,10 @@ private fun SectionPreviewContainer(lines: List<CartLineItem>) {
                     .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(KyanTheme.dimens.paddingMedium),
             ) {
-                editableCartSection(
-                    items = lines,
-                    itemCount = lines.fold(BigDecimal.ZERO) { acc, line -> acc.add(line.quantity) },
+                cartCardSection(
+                    editableItems = lines,
+                    otherVendorItems = vendorLines,
+                    itemCount = (lines + vendorLines).fold(BigDecimal.ZERO) { acc, line -> acc.add(line.quantity) },
                     canReset = true,
                     onResetClick = {},
                     onIncrement = {},
@@ -186,12 +240,17 @@ private fun SectionPreviewContainer(lines: List<CartLineItem>) {
     }
 }
 
-/** سه کالا: بالا (هدر)، وسط‌ها و پایین، همه یک کارت. */
+/** سه کالای قابل ویرایش + بخش سایر فروشنده‌ها، همه یک کارت. */
 @DevicePreviews
 @Composable
-private fun EditableCartSectionPreview() = SectionPreviewContainer(lines = PreviewLines)
+private fun CartCardSectionPreview() = SectionPreviewContainer(PreviewLines, PreviewVendorLines)
 
 /** فقط یک کالا: هدر + یک ردیف. */
 @DevicePreviews
 @Composable
-private fun EditableCartSectionSingleItemPreview() = SectionPreviewContainer(lines = PreviewLines.take(1))
+private fun CartCardSectionSingleItemPreview() = SectionPreviewContainer(PreviewLines.take(1))
+
+/** فقط کالاهای فروشنده‌های دیگر: هدر + ساب‌هدر + ردیف‌ها. */
+@DevicePreviews
+@Composable
+private fun CartCardSectionOnlyVendorsPreview() = SectionPreviewContainer(emptyList(), PreviewVendorLines)

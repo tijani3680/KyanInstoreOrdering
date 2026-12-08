@@ -1,14 +1,8 @@
 package com.kyansoftco.instore.ordering.core.designsystem.component
 
-
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -40,7 +34,9 @@ enum class KyanCardSegment {
     Middle,
 
     /** Last block: rounded bottom corners, open at the top. */
-    Bottom;
+    Bottom,
+
+    ;
 
     internal val roundsTop: Boolean get() = this == Single || this == Top
     internal val roundsBottom: Boolean get() = this == Single || this == Bottom
@@ -55,7 +51,7 @@ enum class KyanCardSegment {
  * Corners are symmetric, so the result is identical in LTR and RTL.
  */
 @Composable
-fun Modifier.kyanCardSegment(
+fun Modifier.cardSegment(
     segment: KyanCardSegment,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = DEFAULT_BORDER_ALPHA),
@@ -138,39 +134,4 @@ private fun segmentBorderPath(
     }
 }
 
-// =============================================================================
-// PREVIEWS
-// =============================================================================
 
-@Composable
-private fun PreviewBlock(text: String, segment: KyanCardSegment) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .fillMaxWidth()
-            .kyanCardSegment(segment)
-            .padding(KyanTheme.dimens.paddingMedium),
-    )
-}
-
-/** یک کارت از چهار بخش (بالا، دو وسط، پایین) و یک کارت تکی. */
-@ThemePreviews
-@Composable
-private fun KyanCardSegmentPreview() {
-    KyanTheme {
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .padding(KyanTheme.dimens.paddingMedium),
-            verticalArrangement = Arrangement.spacedBy(KyanTheme.dimens.paddingLarge),
-        ) {
-            Column {
-                PreviewBlock(text = "Top", segment = KyanCardSegment.Top)
-                PreviewBlock(text = "Middle", segment = KyanCardSegment.Middle)
-                PreviewBlock(text = "Middle", segment = KyanCardSegment.Middle)
-                PreviewBlock(text = "Bottom", segment = KyanCardSegment.Bottom)
-            }
-            PreviewBlock(text = "Single", segment = KyanCardSegment.Single)
-        }
-    }
-}
