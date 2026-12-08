@@ -1,5 +1,6 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,7 +59,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanElevatedCard
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCardSegment
+import com.kyansoftco.instore.ordering.core.designsystem.component.kyanCardSegment
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
@@ -72,8 +73,7 @@ import java.text.NumberFormat
 private const val MAX_BADGE_COUNT = 99
 private const val BADGE_MAX_FRACTION_DIGITS = 3
 
-// Card
-private const val CARD_BORDER_ALPHA = 0.5f
+// Decoration
 private const val DECOR_ALPHA = 0.05f
 
 // Icon tile glow
@@ -89,9 +89,11 @@ private const val COMPACT_HEADER_RATIO = 0.65f
 private val MaxBadgeCount = BigDecimal(MAX_BADGE_COUNT)
 
 /**
- * Header of the cart list: an elevated card with soft decorative rings, a glowing cart icon tile
- * with a bold count badge, the section title, and (when [canReset]) a soft red "clear cart"
- * button at the end.
+ * Content of the cart card's header: a glowing cart icon tile with a bold count badge, the section
+ * title, and (when [canReset]) a soft red "clear cart" button at the end.
+ *
+ * It has no card chrome of its own: it is meant to sit inside the top segment of the cart card
+ * (see [editableCartSection]), which provides the container, border and rounded corners.
  *
  * Layout direction is respected automatically. The title ellipsizes before the reset button is
  * ever squeezed. On narrow widths the reset button collapses to a round icon (the label becomes
@@ -104,61 +106,45 @@ private val MaxBadgeCount = BigDecimal(MAX_BADGE_COUNT)
  * @param onResetClick the reset button was tapped. No confirmation is shown here.
  */
 @Composable
-fun CartHeaderSection(
+internal fun CartCardHeader(
     itemCount: BigDecimal,
     canReset: Boolean,
     onResetClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
-    val colorScheme = MaterialTheme.colorScheme
     val badgeText = rememberBadgeText(itemCount)
-
-    val cardShape = remember(dimens.radiusLarge) { RoundedCornerShape(dimens.radiusLarge) }
-    val cardBorder = remember(colorScheme.outlineVariant, dimens.borderWidth) {
-        BorderStroke(dimens.borderWidth, colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA))
-    }
-    val decorColor = colorScheme.primary.copy(alpha = DECOR_ALPHA)
+    val decorColor = MaterialTheme.colorScheme.primary.copy(alpha = DECOR_ALPHA)
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val isCompact = maxWidth < dimens.maxContentWidth * COMPACT_HEADER_RATIO
 
-        KyanElevatedCard(
-            shape = cardShape,
-            border = cardBorder,
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = colorScheme.surface,
-                contentColor = colorScheme.onSurface,
-            ),
-            modifier = Modifier.fillMaxWidth(),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind { drawCornerDecoration(decorColor) }
+                .padding(
+                    horizontal = dimens.paddingMedium,
+                    vertical = dimens.paddingSmall * 1.5f,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .drawBehind { drawCornerDecoration(decorColor) }
-                    .padding(
-                        horizontal = dimens.paddingMedium,
-                        vertical = dimens.paddingSmall * 1.5f,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
-            ) {
-                CartTitleGroup(
-                    badgeText = badgeText,
-                    showBadge = itemCount.signum() > 0,
-                    modifier = Modifier.weight(1f),
-                )
+            CartTitleGroup(
+                badgeText = badgeText,
+                showBadge = itemCount.signum() > 0,
+                modifier = Modifier.weight(1f),
+            )
 
-                AnimatedVisibility(
-                    visible = canReset,
-                    enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
-                    exit = fadeOut() + scaleOut(),
-                ) {
-                    ResetCartButton(
-                        isCompact = isCompact,
-                        onClick = onResetClick,
-                    )
-                }
+            AnimatedVisibility(
+                visible = canReset,
+                enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                ResetCartButton(
+                    isCompact = isCompact,
+                    onClick = onResetClick,
+                )
             }
         }
     }
@@ -168,7 +154,7 @@ fun CartHeaderSection(
 // PRIVATE PARTS
 // =============================================================================
 
-/** Two overlapping faint circles in the card's end corner (concentric-ring look). */
+/** Two overlapping faint circles in the header's end corner (concentric-ring look). */
 private fun DrawScope.drawCornerDecoration(color: Color) {
     val endX = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width
     val center = Offset(endX, size.height * 0.1f)
@@ -430,40 +416,41 @@ private fun CartHeaderPreviewContainer(
     }
 }
 
+@Composable
+private fun PreviewHeaderCard(
+    itemCount: BigDecimal,
+    canReset: Boolean,
+) {
+    Column(modifier = Modifier.kyanCardSegment(KyanCardSegment.Single)) {
+        CartCardHeader(itemCount = itemCount, canReset = canReset, onResetClick = {})
+    }
+}
+
 /** حالت‌های مختلف تعداد: صحیح، اعشاری و بیش از ۹۹. */
 @DevicePreviews
 @Composable
-private fun CartHeaderSectionPreview() {
+private fun CartCardHeaderPreview() {
     CartHeaderPreviewContainer {
-        CartHeaderSection(itemCount = BigDecimal(3), canReset = true, onResetClick = {})
-        CartHeaderSection(itemCount = BigDecimal("2.5"), canReset = true, onResetClick = {})
-        CartHeaderSection(itemCount = BigDecimal(125), canReset = true, onResetClick = {})
+        PreviewHeaderCard(itemCount = BigDecimal(3), canReset = true)
+        PreviewHeaderCard(itemCount = BigDecimal("2.5"), canReset = true)
+        PreviewHeaderCard(itemCount = BigDecimal(125), canReset = true)
     }
 }
 
-/** سبد خالی: بدون نشان تعداد و بدون دکمه‌ی ریست. */
+/** بدون نشان تعداد و بدون دکمه‌ی ریست. */
 @DevicePreviews
 @Composable
-private fun CartHeaderSectionEmptyPreview() {
+private fun CartCardHeaderEmptyPreview() {
     CartHeaderPreviewContainer {
-        CartHeaderSection(itemCount = BigDecimal.ZERO, canReset = false, onResetClick = {})
-    }
-}
-
-/** مقدار کمتر از یک (مثلاً ۰٫۵ کیلو): نشان باید دیده شود. */
-@DevicePreviews
-@Composable
-private fun CartHeaderSectionFractionalPreview() {
-    CartHeaderPreviewContainer {
-        CartHeaderSection(itemCount = BigDecimal("0.5"), canReset = true, onResetClick = {})
+        PreviewHeaderCard(itemCount = BigDecimal.ZERO, canReset = false)
     }
 }
 
 /** عرض کم: دکمه‌ی ریست به دایره‌ی آیکون تبدیل می‌شود و عنوان کوتاه می‌شود. */
 @DevicePreviews
 @Composable
-private fun CartHeaderSectionNarrowPreview() {
+private fun CartCardHeaderNarrowPreview() {
     CartHeaderPreviewContainer(modifier = Modifier.width(240.dp)) {
-        CartHeaderSection(itemCount = BigDecimal(12), canReset = true, onResetClick = {})
+        PreviewHeaderCard(itemCount = BigDecimal(12), canReset = true)
     }
 }
