@@ -65,8 +65,11 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.Gender
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.customer.api.R.string
+import com.kyansoftco.instore.ordering.feature.customer.impl.util.GenderError
+import com.kyansoftco.instore.ordering.feature.customer.impl.util.GenderValidator
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.NameError
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.NationalIdError
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.NationalIdValidator
@@ -94,10 +97,11 @@ private const val DIVIDER_ALPHA = 0.6f
 // =============================================================================
 
 /**
- * Dialog for creating a new customer (first name, last name, mobile number, national ID).
+ * Dialog for creating a new customer (first name, last name, gender, mobile number, national ID).
  *
  * Owns the form state and validation, so the caller only reacts to a *valid* submit:
  *  - Names: required, trimmed, capped at [PersonNameValidator.MAX_LENGTH].
+ *  - Gender: required; nothing is preselected (see [GenderSelector]).
  *  - Mobile: Iranian mobile format (09 + 11 digits); validated live once all digits are typed.
  *  - National ID: Iranian national ID checksum; validated live once 10 digits are typed and
  *    a success hint is shown when it is valid.
@@ -119,7 +123,7 @@ private const val DIVIDER_ALPHA = 0.6f
  * Outside taps don't dismiss it, so typed data isn't lost by accident.
  *
  * @param onDismissRequest close button, cancel button and back press. Ignored while [isSubmitting].
- * @param onConfirm called with a valid [CustomerInfo] (trimmed names, Latin digits).
+ * @param onConfirm called with a valid [CustomerInfo] (trimmed names, chosen gender, Latin digits).
  * @param isSubmitting shows a spinner on the confirm button and locks the form.
  * @param initialNationalId optional prefill, e.g. the ID the user just searched for (sanitized).
  */
@@ -130,18 +134,22 @@ fun CreateCustomerDialog(
     modifier: Modifier = Modifier,
     isSubmitting: Boolean = false,
     initialNationalId: String = "",
+    initialPhoneNumber: String = "",
 ) {
     val focusManager = LocalFocusManager.current
 
     var firstName by rememberSaveable { mutableStateOf("") }
     var lastName by rememberSaveable { mutableStateOf("") }
-    var phoneNumber by rememberSaveable { mutableStateOf("") }
+    var gender by rememberSaveable { mutableStateOf<Gender?>(null) }
+    var phoneNumber by rememberSaveable {
+        mutableStateOf(PhoneNumberValidator.sanitize(initialPhoneNumber))
+    }
     var nationalId by rememberSaveable {
         mutableStateOf(NationalIdValidator.sanitize(initialNationalId))
     }
-
     var firstNameError by rememberSaveable { mutableStateOf<NameError?>(null) }
     var lastNameError by rememberSaveable { mutableStateOf<NameError?>(null) }
+    var genderError by rememberSaveable { mutableStateOf<GenderError?>(null) }
     var phoneNumberError by rememberSaveable { mutableStateOf<PhoneNumberError?>(null) }
     var nationalIdError by rememberSaveable { mutableStateOf<NationalIdError?>(null) }
 
@@ -161,12 +169,14 @@ fun CreateCustomerDialog(
             values = CreateCustomerFormValues(
                 firstName = firstName,
                 lastName = lastName,
+                gender = gender,
                 phoneNumber = phoneNumber,
                 nationalId = nationalId,
             ),
             errors = CreateCustomerFormErrors(
                 firstName = firstNameError,
                 lastName = lastNameError,
+                gender = genderError,
                 phoneNumber = phoneNumberError,
                 nationalId = nationalIdError,
             ),
@@ -178,6 +188,10 @@ fun CreateCustomerDialog(
             onLastNameChange = {
                 lastName = PersonNameValidator.sanitize(it)
                 lastNameError = null
+            },
+            onGenderChange = {
+                gender = it
+                genderError = null
             },
             onPhoneNumberChange = { input ->
                 val sanitized = PhoneNumberValidator.sanitize(input)
@@ -201,16 +215,19 @@ fun CreateCustomerDialog(
                 if (!isSubmitting) {
                     val newFirstNameError = PersonNameValidator.validate(firstName)
                     val newLastNameError = PersonNameValidator.validate(lastName)
+                    val newGenderError = GenderValidator.validate(gender)
                     val newPhoneNumberError = PhoneNumberValidator.validate(phoneNumber)
                     val newNationalIdError = NationalIdValidator.validate(nationalId)
 
                     firstNameError = newFirstNameError
                     lastNameError = newLastNameError
+                    genderError = newGenderError
                     phoneNumberError = newPhoneNumberError
                     nationalIdError = newNationalIdError
 
                     val isFormValid = newFirstNameError == null &&
                         newLastNameError == null &&
+                        newGenderError == null &&
                         newPhoneNumberError == null &&
                         newNationalIdError == null
 
@@ -222,6 +239,7 @@ fun CreateCustomerDialog(
                                 lastName = lastName.trim(),
                                 phoneNumber = phoneNumber,
                                 nationalId = nationalId,
+                                gender = gender,
                             ),
                         )
                     }
@@ -239,6 +257,7 @@ fun CreateCustomerDialog(
 private data class CreateCustomerFormValues(
     val firstName: String = "",
     val lastName: String = "",
+    val gender: Gender? = null,
     val phoneNumber: String = "",
     val nationalId: String = "",
 )
@@ -246,6 +265,7 @@ private data class CreateCustomerFormValues(
 private data class CreateCustomerFormErrors(
     val firstName: NameError? = null,
     val lastName: NameError? = null,
+    val gender: GenderError? = null,
     val phoneNumber: PhoneNumberError? = null,
     val nationalId: NationalIdError? = null,
 )
@@ -263,6 +283,7 @@ private fun CreateCustomerDialogContent(
     isSubmitting: Boolean,
     onFirstNameChange: (String) -> Unit,
     onLastNameChange: (String) -> Unit,
+    onGenderChange: (Gender) -> Unit,
     onPhoneNumberChange: (String) -> Unit,
     onNationalIdChange: (String) -> Unit,
     onSubmit: () -> Unit,
@@ -285,6 +306,9 @@ private fun CreateCustomerDialogContent(
     }
     val lastNameFeedback = errors.lastName?.let {
         FieldFeedback.Error(stringResource(string.feature_customer_api_create_customer_last_name_error))
+    }
+    val genderErrorMessage = errors.gender?.let {
+        stringResource(string.feature_customer_api_gender_error_required)
     }
     val phoneNumberFeedback = errors.phoneNumber?.let {
         FieldFeedback.Error(it.message())
@@ -380,6 +404,13 @@ private fun CreateCustomerDialogContent(
                             lastNameField(Modifier.weight(1f))
                         }
                     }
+
+                    GenderSelector(
+                        selected = values.gender,
+                        onSelect = onGenderChange,
+                        enabled = !isSubmitting,
+                        errorMessage = genderErrorMessage,
+                    )
 
                     FormTextField(
                         label = stringResource(string.feature_customer_api_create_customer_phone_label),
@@ -517,7 +548,10 @@ private fun DialogCloseButton(
         modifier = modifier
             .size(dimens.minTouchTargetSize)
             .clip(shape)
-            .border(BorderStroke(dimens.borderWidth, MaterialTheme.colorScheme.outlineVariant), shape)
+            .border(
+                BorderStroke(dimens.borderWidth, MaterialTheme.colorScheme.outlineVariant),
+                shape,
+            )
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) {
         Icon(
@@ -668,7 +702,10 @@ private fun FormTextField(
             visualTransformation = visualTransformation,
         )
 
-        Crossfade(targetState = feedback, label = "CreateCustomerFieldFeedback") { currentFeedback ->
+        Crossfade(
+            targetState = feedback,
+            label = "CreateCustomerFieldFeedback",
+        ) { currentFeedback ->
             if (currentFeedback != null) {
                 FieldFeedbackRow(feedback = currentFeedback)
             }
@@ -753,6 +790,7 @@ private fun CreateCustomerDialogPreviewContainer(
                         isSubmitting = isSubmitting,
                         onFirstNameChange = {},
                         onLastNameChange = {},
+                        onGenderChange = {},
                         onPhoneNumberChange = {},
                         onNationalIdChange = {},
                         onSubmit = {},
@@ -781,13 +819,14 @@ private fun CreateCustomerDialogFilledPreview() {
         values = CreateCustomerFormValues(
             firstName = "علی",
             lastName = "رضایی",
+            gender = Gender.MALE,
             phoneNumber = "09121234567",
             nationalId = "0012345679",
         ),
     )
 }
 
-/** بعد از زدن «ثبت و ادامه» روی فرم خالی: خطای همه‌ی فیلدها. */
+/** بعد از زدن «ثبت و ادامه» روی فرم خالی: خطای همه‌ی فیلدها، از جمله جنسیت. */
 @DevicePreviews
 @Composable
 private fun CreateCustomerDialogEmptySubmitPreview() {
@@ -795,9 +834,25 @@ private fun CreateCustomerDialogEmptySubmitPreview() {
         errors = CreateCustomerFormErrors(
             firstName = NameError.Empty,
             lastName = NameError.Empty,
+            gender = GenderError.NotSelected,
             phoneNumber = PhoneNumberError.Empty,
             nationalId = NationalIdError.Empty,
         ),
+    )
+}
+
+/** همه‌چیز درست پر شده ولی جنسیت انتخاب نشده. */
+@DevicePreviews
+@Composable
+private fun CreateCustomerDialogGenderMissingPreview() {
+    CreateCustomerDialogPreviewContainer(
+        values = CreateCustomerFormValues(
+            firstName = "علی",
+            lastName = "رضایی",
+            phoneNumber = "09121234567",
+            nationalId = "0012345679",
+        ),
+        errors = CreateCustomerFormErrors(gender = GenderError.NotSelected),
     )
 }
 
@@ -809,6 +864,7 @@ private fun CreateCustomerDialogInvalidPreview() {
         values = CreateCustomerFormValues(
             firstName = "علی",
             lastName = "رضایی",
+            gender = Gender.FEMALE,
             phoneNumber = "08121234567",
             nationalId = "0012345678",
         ),
@@ -827,6 +883,7 @@ private fun CreateCustomerDialogSubmittingPreview() {
         values = CreateCustomerFormValues(
             firstName = "علی",
             lastName = "رضایی",
+            gender = Gender.MALE,
             phoneNumber = "09121234567",
             nationalId = "0012345679",
         ),
@@ -843,6 +900,7 @@ private fun CreateCustomerDialogNarrowPreview() {
         values = CreateCustomerFormValues(
             firstName = "علی",
             lastName = "رضایی",
+            gender = Gender.FEMALE,
         ),
     )
 }
@@ -856,6 +914,7 @@ private fun CreateCustomerDialogWidePreview() {
         values = CreateCustomerFormValues(
             firstName = "علی",
             lastName = "رضایی",
+            gender = Gender.MALE,
             phoneNumber = "09121234567",
             nationalId = "0012345679",
         ),

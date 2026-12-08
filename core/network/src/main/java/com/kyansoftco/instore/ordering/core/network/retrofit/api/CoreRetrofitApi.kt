@@ -1,8 +1,15 @@
 package com.kyansoftco.instore.ordering.core.network.retrofit.api
 
+import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.LoginRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -27,6 +34,16 @@ internal interface CoreRetrofitApi {
 
     @GET("/api/oms/v1/kyan/get-item-info-by-barcode")
     suspend fun getItemByBarcode(@Query("barcode") barcode: String): ProductResponseDto
+
+    // endregion
+
+    // region Customer
+
+    @POST("/api/crm/customer/create")
+    suspend fun createCustomer(@Body request: CreateCustomerRequestDto): CreateCustomerResponseDto
+
+    @POST("/api/crm/customer/get-paginated-active-by-custom-filter")
+    suspend fun searchCustomer(@Body request: SearchCustomerRequestDto): List<SearchCustomerResponseDto>
 
     // endregion
 }

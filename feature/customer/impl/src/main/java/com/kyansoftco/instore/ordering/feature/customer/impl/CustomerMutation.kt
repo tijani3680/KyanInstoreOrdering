@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.feature.customer.impl
 
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.SearchCustomerModel.SearchType
 import com.kyansoftco.instore.ordering.core.ui.base.Mutation
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerState.Init
 
@@ -8,10 +9,16 @@ sealed interface CustomerMutation : Mutation<CustomerState> {
     data class SetOperatorProfileName(val operatorUserName: String) : CustomerMutation
     data class SetSearching(val isSearching: Boolean) : CustomerMutation
     data class SetCreatingCustomer(val isCreatingCustomer: Boolean) : CustomerMutation
-    data class SetSearchResult(val customerInfo: CustomerInfo) : CustomerMutation
-    data class SetCustomerNotFound(val nationalId: String) : CustomerMutation
-    data object ToggleCustomerSelection : CustomerMutation
-    data class ShowCreateCustomerDialog(val initialNationalId: String = "") : CustomerMutation
+    data class SetSearchResult(val customerInfos: List<CustomerInfo>) : CustomerMutation
+    data class SelectCustomer(val customer: CustomerInfo) : CustomerMutation
+    data class SetCustomerNotFound(
+        val query: String,
+        val searchType: SearchType,
+    ) : CustomerMutation
+    data class ShowCreateCustomerDialog(
+        val initialNationalId: String = "",
+        val initialPhoneNumber: String = "",
+    ) : CustomerMutation
     data object HideCreateCustomerDialog : CustomerMutation
     data object DismissNotFoundDialog : CustomerMutation
 
@@ -25,26 +32,30 @@ sealed interface CustomerMutation : Mutation<CustomerState> {
 
             is SetSearchResult -> state.copy(
                 isSearching = false,
-                customerInfo = customerInfo,
-                isCustomerSelected = true,
-                notFoundNationalId = null,
+                customerInfos = customerInfos,
+                selectedCustomer = customerInfos.singleOrNull(),
+                notFoundQuery = null,
+                notFoundSearchType = null,
+            )
+
+            is SelectCustomer -> state.copy(
+                selectedCustomer = if (state.selectedCustomer == customer) null else customer,
             )
 
             is SetCustomerNotFound -> state.copy(
                 isSearching = false,
-                customerInfo = null,
-                isCustomerSelected = false,
-                notFoundNationalId = nationalId,
-            )
-
-            is ToggleCustomerSelection -> state.copy(
-                isCustomerSelected = !state.isCustomerSelected,
+                customerInfos = emptyList(),
+                selectedCustomer = null,
+                notFoundQuery = query,
+                notFoundSearchType = searchType,
             )
 
             is ShowCreateCustomerDialog -> state.copy(
                 showCreateCustomerDialog = true,
-                notFoundNationalId = null,
+                notFoundQuery = null,
+                notFoundSearchType = null,
                 createCustomerInitialNationalId = initialNationalId,
+                createCustomerInitialPhoneNumber = initialPhoneNumber,
             )
 
             is HideCreateCustomerDialog -> state.copy(
@@ -53,7 +64,8 @@ sealed interface CustomerMutation : Mutation<CustomerState> {
             )
 
             is DismissNotFoundDialog -> state.copy(
-                notFoundNationalId = null,
+                notFoundQuery = null,
+                notFoundSearchType = null,
             )
         }
     }

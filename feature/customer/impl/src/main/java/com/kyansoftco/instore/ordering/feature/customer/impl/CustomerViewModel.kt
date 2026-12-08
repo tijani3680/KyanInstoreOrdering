@@ -1,8 +1,8 @@
 package com.kyansoftco.instore.ordering.feature.customer.impl
 
+import com.kyansoftco.instore.ordering.core.domain.api.CustomerRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
-import com.kyansoftco.instore.ordering.core.mappers.asNavArgs
-import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.SearchCustomerModel.SearchType
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
@@ -14,8 +14,8 @@ import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.Crea
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.DismissCreateCustomerDialog
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.DismissNotFoundDialog
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.Init
-import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.SearchCustomerByNationalId
-import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.ToggleCustomerSelection
+import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.SearchCustomer
+import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.SelectCustomer
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerEffect.NavigateToOrderCart
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerEffect.NavigateToProfile
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerEffect.ShowError
@@ -27,20 +27,16 @@ import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.Se
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.SetSearching
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.ShowCreateCustomerDialog
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerState.Init as InitState
-
-private const val MOCK_DELAY_MS = 600L
-private const val MOCK_FOUND_NATIONAL_ID = "6440015915"
 
 @HiltViewModel
 class CustomerViewModel @Inject constructor(
     private val userDataRepository: UserDataRepository,
+    private val customerRepository: CustomerRepository,
 ) : BaseViewModel<CustomerState, CustomerAction, CustomerEffect, CustomerMutation>() {
 
     override fun initialState(): CustomerState = InitState()
@@ -56,46 +52,65 @@ class CustomerViewModel @Inject constructor(
 
             BackClicked -> emitEffect(NavigateToProfile)
 
-            is SearchCustomerByNationalId -> {
-                emit(SetSearching(true))
-                delay(MOCK_DELAY_MS.milliseconds)
-                if (action.nationalId == MOCK_FOUND_NATIONAL_ID) {
-                    emit(
-                        SetSearchResult(
-                            CustomerInfo(
-                                firstName = "علی",
-                                lastName = "رضایی",
-                                phoneNumber = "09121234567",
-                                nationalId = MOCK_FOUND_NATIONAL_ID,
-                            ),
-                        ),
-                    )
-                } else {
-                    emit(SetCustomerNotFound(action.nationalId))
-                }
+            is SearchCustomer -> {
+                changeState(SetSearching(true))
+                customerRepository.searchCustomer(action.searchCustomerModel).fold(
+                    onSuccess = { customers ->
+                        if (customers.isNotEmpty()) {
+                            changeState(SetSearchResult(customers))
+                        } else {
+                            changeState(
+                                SetCustomerNotFound(
+                                    query = action.searchCustomerModel.searchText,
+                                    searchType = action.searchCustomerModel.searchType,
+                                ),
+                            )
+                        }
+                    },
+                    onFailure = { error ->
+                        changeState(SetSearching(false))
+                        emitError(error)
+                    },
+                )
             }
 
-            ToggleCustomerSelection -> emit(CustomerMutation.ToggleCustomerSelection)
+            is SelectCustomer -> changeState(CustomerMutation.SelectCustomer(action.customer))
 
             CreateCustomerClicked -> {
-                emit(ShowCreateCustomerDialog(initialNationalId = state.notFoundNationalId.orEmpty()))
+                val query = state.notFoundQuery.orEmpty()
+                val isPhone = state.notFoundSearchType == SearchType.PHONE_NUMBER
+                changeState(
+                    ShowCreateCustomerDialog(
+                        initialNationalId = if (isPhone) "" else query,
+                        initialPhoneNumber = if (isPhone) query else "",
+                    ),
+                )
             }
 
-            DismissCreateCustomerDialog -> emit(HideCreateCustomerDialog)
+            DismissCreateCustomerDialog -> changeState(HideCreateCustomerDialog)
 
-            DismissNotFoundDialog -> emit(CustomerMutation.DismissNotFoundDialog)
+            DismissNotFoundDialog -> changeState(CustomerMutation.DismissNotFoundDialog)
 
             is CreateCustomer -> {
-                emit(SetCreatingCustomer(true))
-                delay(MOCK_DELAY_MS.milliseconds)
-                emit(SetSearchResult(action.customerInfo))
-                emit(HideCreateCustomerDialog)
-                emitEffect(NavigateToOrderCart(action.customerInfo))
+                changeState(SetCreatingCustomer(true))
+                customerRepository.createCustomer(action.customerInfo).fold(
+                    onSuccess = { customerId ->
+                        val customer = action.customerInfo.copy(customerId = customerId)
+                        changeState(SetSearchResult(listOf(customer)))
+                        changeState(CustomerMutation.SelectCustomer(customer))
+                        changeState(HideCreateCustomerDialog)
+                        emitEffect(NavigateToOrderCart(customer))
+                    },
+                    onFailure = { error ->
+                        changeState(SetCreatingCustomer(false))
+                        emitError(error)
+                    },
+                )
             }
 
             Continue -> {
-                if (state.customerInfo != null && state.isCustomerSelected) {
-                    emitEffect(NavigateToOrderCart(state.customerInfo))
+                state.selectedCustomer?.let { selected ->
+                    emitEffect(NavigateToOrderCart(selected))
                 }
             }
         }

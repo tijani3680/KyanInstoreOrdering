@@ -1,8 +1,13 @@
 package com.kyansoftco.instore.ordering.core.network
 
+import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
+import retrofit2.http.Body
 
 /**
  * Main data source contract for core kiosk network operations.
@@ -24,6 +29,14 @@ interface CoreNetworkDataSource {
     // region General item (کالای عمومی)
 
     suspend fun getItemByBarcode(itemByBarcodeRequestDto: ItemByBarcodeRequestDto): Result<ProductResponseDto>
+
+    // endregion
+
+    // region Create Customer
+
+    suspend fun createCustomer(createCustomerRequestDto: CreateCustomerRequestDto): Result<CreateCustomerResponseDto>
+
+    suspend fun searchCustomer(searchCustomerRequestDto: SearchCustomerRequestDto): Result<List<SearchCustomerResponseDto>>
 
     // endregion
 }

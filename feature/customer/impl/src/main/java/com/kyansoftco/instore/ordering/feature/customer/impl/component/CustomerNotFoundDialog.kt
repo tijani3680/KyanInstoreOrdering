@@ -44,46 +44,26 @@ import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
+import com.kyansoftco.instore.ordering.core.model.SearchCustomerModel.SearchType
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.customer.api.R.string
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.rememberLocalizedDigitsTransformation
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.rememberLocalizedNumberFormat
 
-/** Below this inner width the action buttons are stacked and stretch to full width. */
 private val COMPACT_DIALOG_WIDTH = 420.dp
 
-// The create button is wider than the close button when they sit side by side.
 private const val CREATE_BUTTON_WEIGHT = 1.6f
 private const val CLOSE_BUTTON_WEIGHT = 1f
 
-// Icon badge: a soft outer ring around a stronger inner circle (sizes are multiples of iconTileSize).
 private const val ICON_INNER_SIZE_MULTIPLIER = 1.4f
 private const val ICON_OUTER_SIZE_MULTIPLIER = 2f
 private const val ICON_INNER_ALPHA = 0.16f
 private const val ICON_OUTER_ALPHA = 0.08f
 
-// =============================================================================
-// COMPONENT
-// =============================================================================
-
-/**
- * دیالوگ «مشتری یافت نشد» پس از جستجوی ناموفق با کد ملی.
- *
- * کد ملی داخل متن پیام با ارقام بومی (مثلاً فارسی) و به‌صورت برجسته نمایش داده می‌شود.
- *
- * رنگ‌ها، جهت چیدمان و فاصله‌ی کیبورد/system bars همگی توسط [KyanDialog] مدیریت می‌شوند:
- * دیالوگ رنگ و جهت صفحه‌ی صدازننده را می‌گیرد. دیالوگ را باید داخل همان محتوای RTL صفحه
- * صدا زد، نه بیرون از آن.
- *
- * ریسپانسیو: روی عرض کم دکمه‌ها زیر هم و تمام‌عرض می‌شوند، روی عرض زیاد کنار هم.
- *
- * @param nationalId کد ملی جستجو‌شده (با ارقام لاتین).
- * @param onCreateCustomerClick باز کردن فرم ایجاد مشتری جدید.
- * @param onDismissRequest بستن دیالوگ (دکمه‌ی بستن، لمس بیرون و back).
- */
 @Composable
 fun CustomerNotFoundDialog(
-    nationalId: String,
+    searchQuery: String,
+    searchType: SearchType,
     onCreateCustomerClick: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -98,20 +78,18 @@ fun CustomerNotFoundDialog(
         ),
     ) {
         CustomerNotFoundDialogContent(
-            nationalId = nationalId,
+            searchQuery = searchQuery,
+            searchType = searchType,
             onCreateCustomerClick = onCreateCustomerClick,
             onCloseClick = onDismissRequest,
         )
     }
 }
 
-// =============================================================================
-// CONTENT (stateless)
-// =============================================================================
-
 @Composable
 private fun CustomerNotFoundDialogContent(
-    nationalId: String,
+    searchQuery: String,
+    searchType: SearchType,
     onCreateCustomerClick: () -> Unit,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -122,31 +100,32 @@ private fun CustomerNotFoundDialogContent(
 
     val numberFormat = rememberLocalizedNumberFormat()
     val digitsTransformation = rememberLocalizedDigitsTransformation(numberFormat)
-    val localizedNationalId = remember(nationalId, digitsTransformation) {
-        digitsTransformation.filter(AnnotatedString(nationalId)).text.text
+    val localizedQuery = remember(searchQuery, digitsTransformation) {
+        digitsTransformation.filter(AnnotatedString(searchQuery)).text.text
     }
 
-    val message = stringResource(
-        string.feature_customer_api_customer_not_found_message,
-        localizedNationalId,
-    )
+    val messageRes = when (searchType) {
+        SearchType.PHONE_NUMBER -> string.feature_customer_api_customer_not_found_phone_message
+        else -> string.feature_customer_api_customer_not_found_message
+    }
+    val message = stringResource(messageRes, localizedQuery)
+
     val highlightColor = colorScheme.primary
-    val annotatedMessage = remember(message, localizedNationalId, highlightColor) {
+    val annotatedMessage = remember(message, localizedQuery, highlightColor) {
         buildAnnotatedString {
             append(message)
-            val start = message.indexOf(localizedNationalId)
-            if (localizedNationalId.isNotEmpty() && start >= 0) {
+            val start = message.indexOf(localizedQuery)
+            if (localizedQuery.isNotEmpty() && start >= 0) {
                 addStyle(
                     style = SpanStyle(fontWeight = FontWeight.Bold, color = highlightColor),
                     start = start,
-                    end = start + localizedNationalId.length,
+                    end = start + localizedQuery.length,
                 )
             }
         }
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Thin brand accent along the top edge of the dialog (clipped by the card's shape).
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -160,7 +139,6 @@ private fun CustomerNotFoundDialogContent(
                 .verticalScroll(rememberScrollState())
                 .padding(dimens.paddingLarge),
         ) {
-            // Layout adapts to the width the dialog actually gets (not the screen width).
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val isCompact = maxWidth < COMPACT_DIALOG_WIDTH
 
@@ -206,11 +184,6 @@ private fun CustomerNotFoundDialogContent(
     }
 }
 
-// =============================================================================
-// PRIVATE PARTS
-// =============================================================================
-
-/** Search-off icon on a tonal circle surrounded by a softer outer ring. */
 @Composable
 private fun NotFoundIconBadge(modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
@@ -240,10 +213,6 @@ private fun NotFoundIconBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Create + close buttons. Side by side on wide dialogs (create wider, first);
- * stacked and full width on compact ones.
- */
 @Composable
 private fun NotFoundActions(
     isCompact: Boolean,
@@ -331,15 +300,11 @@ private fun CloseDialogButton(
     )
 }
 
-// =============================================================================
-// PREVIEWS
-// =============================================================================
-
-/** All previews run in RTL (Persian) so the layout matches the real app. */
 @Composable
 private fun CustomerNotFoundDialogPreviewContainer(
     modifier: Modifier = Modifier,
-    nationalId: String = "0098765432",
+    searchQuery: String = "0098765432",
+    searchType: SearchType = SearchType.NATIONAL_SECURITY_CODE,
 ) {
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -350,7 +315,8 @@ private fun CustomerNotFoundDialogPreviewContainer(
             ) {
                 KioskDialogContent(modifier = modifier) {
                     CustomerNotFoundDialogContent(
-                        nationalId = nationalId,
+                        searchQuery = searchQuery,
+                        searchType = searchType,
                         onCreateCustomerClick = {},
                         onCloseClick = {},
                     )
@@ -360,21 +326,30 @@ private fun CustomerNotFoundDialogPreviewContainer(
     }
 }
 
-/** حالت پیش‌فرض. */
 @DevicePreviews
 @Composable
-private fun CustomerNotFoundDialogPreview() {
-    CustomerNotFoundDialogPreviewContainer()
+private fun CustomerNotFoundDialogNationalIdPreview() {
+    CustomerNotFoundDialogPreviewContainer(
+        searchQuery = "0098765432",
+        searchType = SearchType.NATIONAL_SECURITY_CODE,
+    )
 }
 
-/** عرض کم: دکمه‌ها زیر هم و تمام‌عرض. */
+@DevicePreviews
+@Composable
+private fun CustomerNotFoundDialogPhonePreview() {
+    CustomerNotFoundDialogPreviewContainer(
+        searchQuery = "09123456789",
+        searchType = SearchType.PHONE_NUMBER,
+    )
+}
+
 @DevicePreviews
 @Composable
 private fun CustomerNotFoundDialogNarrowPreview() {
     CustomerNotFoundDialogPreviewContainer(modifier = Modifier.width(300.dp))
 }
 
-/** عرض زیاد (تبلت/کیوسک): دکمه‌ها کنار هم و دکمه‌ی ایجاد عریض‌تر. */
 @DevicePreviews
 @Composable
 private fun CustomerNotFoundDialogWidePreview() {

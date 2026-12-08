@@ -43,7 +43,6 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
-import com.kyansoftco.instore.ordering.core.model.CustomerInfoArgs
 import com.kyansoftco.instore.ordering.core.ui.KyanStepIndicator
 import com.kyansoftco.instore.ordering.core.ui.KyanToolbar
 import com.kyansoftco.instore.ordering.core.ui.RtlContent
@@ -58,8 +57,8 @@ import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.Crea
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.DismissCreateCustomerDialog
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.DismissNotFoundDialog
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.Init
-import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.SearchCustomerByNationalId
-import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.ToggleCustomerSelection
+import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.SearchCustomer
+import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerAction.SelectCustomer
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerEffect.NavigateToOrderCart
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerEffect.NavigateToProfile
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerEffect.ShowError
@@ -68,10 +67,6 @@ import com.kyansoftco.instore.ordering.feature.customer.impl.component.CustomerN
 import com.kyansoftco.instore.ordering.feature.customer.impl.component.CustomerSearchCard
 import com.kyansoftco.instore.ordering.feature.customer.impl.component.CustomerSearchResultCard
 import kotlinx.coroutines.launch
-
-// =============================================================================
-// SCREEN (stateful)
-// =============================================================================
 
 @Composable
 fun CustomerScreen(
@@ -104,19 +99,12 @@ fun CustomerScreen(
     }
 }
 
-// =============================================================================
-// CONTENT (stateless)
-// =============================================================================
-
 @Composable
 private fun CustomerContent(
     uiState: CustomerState.Init,
     onAction: (CustomerAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Non-null only when a found customer is also selected; drives the bottom button.
-    val selectedCustomer = uiState.customerInfo?.takeIf { uiState.isCustomerSelected }
-
     RtlContent {
         Column(
             modifier = modifier
@@ -136,13 +124,11 @@ private fun CustomerContent(
             )
 
             CustomerBottomBar(
-                selectedCustomer = selectedCustomer,
+                selectedCustomer = uiState.selectedCustomer,
                 onContinueClick = { onAction(Continue) },
             )
         }
 
-        // Dialogs live INSIDE RtlContent: they read the layout direction of the place they are
-        // called from, so calling them outside would make them LTR while the screen is RTL.
         CustomerDialogs(
             uiState = uiState,
             onAction = onAction,
@@ -150,16 +136,10 @@ private fun CustomerContent(
     }
 }
 
-// =============================================================================
-// PRIVATE PARTS
-// =============================================================================
-
-/** Content column capped to the app's max content width (centered by the parent). */
 @Composable
 private fun Modifier.contentWidth(): Modifier =
     widthIn(max = LocalAppDimensions.current.maxContentWidth).fillMaxWidth()
 
-/** Scrollable middle section: stepper, search card, search result and the create-customer entry. */
 @Composable
 private fun CustomerBody(
     uiState: CustomerState.Init,
@@ -177,22 +157,19 @@ private fun CustomerBody(
     ) {
         KyanStepIndicator(currentStepIndex = 0)
 
-        // Extra breathing room between the stepper and the search card.
         Spacer(modifier = Modifier.height(dimens.paddingMedium))
 
         CustomerSearchCard(
-            onSearch = { nationalId -> onAction(SearchCustomerByNationalId(nationalId)) },
+            onSearch = { searchCustomerModel -> onAction(SearchCustomer(searchCustomerModel)) },
             isSearching = uiState.isSearching,
         )
 
-        AnimatedVisibility(visible = uiState.customerInfo != null) {
-            uiState.customerInfo?.let { customer ->
-                SearchResultSection(
-                    customer = customer,
-                    isSelected = uiState.isCustomerSelected,
-                    onToggleSelect = { onAction(ToggleCustomerSelection) },
-                )
-            }
+        AnimatedVisibility(visible = uiState.customerInfos.isNotEmpty()) {
+            SearchResultSection(
+                customers = uiState.customerInfos,
+                selectedCustomer = uiState.selectedCustomer,
+                onSelectCustomer = { customer -> onAction(SelectCustomer(customer)) },
+            )
         }
 
         NotInSystemDivider()
@@ -203,12 +180,11 @@ private fun CustomerBody(
     }
 }
 
-/** Section header + the found customer's card. */
 @Composable
 private fun SearchResultSection(
-    customer: CustomerInfo,
-    isSelected: Boolean,
-    onToggleSelect: () -> Unit,
+    customers: List<CustomerInfo>,
+    selectedCustomer: CustomerInfo?,
+    onSelectCustomer: (CustomerInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
@@ -224,15 +200,17 @@ private fun SearchResultSection(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        CustomerSearchResultCard(
-            customer = customer,
-            isSelected = isSelected,
-            onToggleSelect = onToggleSelect,
-        )
+
+        customers.forEach { customer ->
+            CustomerSearchResultCard(
+                customer = customer,
+                isSelected = selectedCustomer == customer,
+                onToggleSelect = { onSelectCustomer(customer) },
+            )
+        }
     }
 }
 
-/** "Customer not in the system?" hint between two dividers. */
 @Composable
 private fun NotInSystemDivider(modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
@@ -253,11 +231,6 @@ private fun NotInSystemDivider(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Entry point to the create-customer flow, drawn as a tappable card:
- * orange gradient icon tile (same as the create-customer dialog header), title + subtitle at
- * the start, and a "forward" chevron at the end. The whole card is the touch target.
- */
 @Composable
 private fun CreateCustomerButton(
     onClick: () -> Unit,
@@ -327,13 +300,6 @@ private fun CreateCustomerButton(
     }
 }
 
-/**
- * Bottom "continue" bar. The button is enabled only when [selectedCustomer] is non-null and
- * names the customer; otherwise it shows the disabled hint text.
- *
- * Text first, then a "forward" chevron: in RTL the text starts on the right and the chevron
- * sits at the end (left), pointing left; in LTR it sits on the right, pointing right.
- */
 @Composable
 private fun CustomerBottomBar(
     selectedCustomer: CustomerInfo?,
@@ -384,15 +350,17 @@ private fun CustomerBottomBar(
     }
 }
 
-/** "Customer not found" and "create customer" dialogs, driven by the screen state. */
 @Composable
 private fun CustomerDialogs(
     uiState: CustomerState.Init,
     onAction: (CustomerAction) -> Unit,
 ) {
-    uiState.notFoundNationalId?.let { notFoundId ->
+    val notFoundQuery = uiState.notFoundQuery
+    val notFoundType = uiState.notFoundSearchType
+    if (notFoundQuery != null && notFoundType != null) {
         CustomerNotFoundDialog(
-            nationalId = notFoundId,
+            searchQuery = notFoundQuery,
+            searchType = notFoundType,
             onCreateCustomerClick = { onAction(CreateCustomerClicked) },
             onDismissRequest = { onAction(DismissNotFoundDialog) },
         )
@@ -404,15 +372,11 @@ private fun CustomerDialogs(
             onConfirm = { customerInfo -> onAction(CreateCustomer(customerInfo)) },
             isSubmitting = uiState.isCreatingCustomer,
             initialNationalId = uiState.createCustomerInitialNationalId,
+            initialPhoneNumber = uiState.createCustomerInitialPhoneNumber,
         )
     }
 }
 
-// =============================================================================
-// PREVIEWS
-// =============================================================================
-
-/** مشتری پیدا شده و انتخاب شده: دکمه‌ی ادامه فعال و نام مشتری روی آن. */
 @DevicePreviews
 @Composable
 private fun CustomerContentSelectedPreview() {
@@ -420,15 +384,14 @@ private fun CustomerContentSelectedPreview() {
         CustomerContent(
             uiState = CustomerState.Init(
                 operatorUserName = "رضا نوری",
-                customerInfo = PreviewCustomerInfo,
-                isCustomerSelected = true,
+                customerInfos = listOf(PreviewCustomerInfo),
+                selectedCustomer = PreviewCustomerInfo,
             ),
             onAction = {},
         )
     }
 }
 
-/** مشتری پیدا شده ولی هنوز انتخاب نشده: دکمه‌ی ادامه غیرفعال. */
 @DevicePreviews
 @Composable
 private fun CustomerContentFoundNotSelectedPreview() {
@@ -436,15 +399,14 @@ private fun CustomerContentFoundNotSelectedPreview() {
         CustomerContent(
             uiState = CustomerState.Init(
                 operatorUserName = "رضا نوری",
-                customerInfo = PreviewCustomerInfo,
-                isCustomerSelected = false,
+                customerInfos = listOf(PreviewCustomerInfo),
+                selectedCustomer = null,
             ),
             onAction = {},
         )
     }
 }
 
-/** در حال جستجو. */
 @DevicePreviews
 @Composable
 private fun CustomerContentSearchingPreview() {
@@ -459,7 +421,6 @@ private fun CustomerContentSearchingPreview() {
     }
 }
 
-/** حالت اولیه: بدون مشتری. */
 @DevicePreviews
 @Composable
 private fun CustomerContentEmptyPreview() {
@@ -473,7 +434,6 @@ private fun CustomerContentEmptyPreview() {
     }
 }
 
-/** کارت «ایجاد مشتری» به‌تنهایی (RTL). */
 @DevicePreviews
 @Composable
 private fun CreateCustomerButtonPreview() {

@@ -21,12 +21,14 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Female
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Male
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
@@ -55,6 +57,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Receipt
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Tune
@@ -67,6 +70,7 @@ object AppIcons {
 
     val Add = Rounded.Add
     val Remove = Rounded.Remove
+    val Phone = Rounded.Phone
     val DeleteOutline = Icons.Outlined.DeleteOutline
     val KeyboardArrowDown = Rounded.KeyboardArrowDown
     val KeyboardArrowUp = Rounded.KeyboardArrowUp
@@ -79,6 +83,9 @@ object AppIcons {
     val ErrorOutline = Outlined.ErrorOutline
     val ViewActionIcon = Icons.Default.Info
     val EditActionIcon = Icons.Default.Edit
+
+    val Male = Icons.Filled.Male
+    val Female = Icons.Filled.Female
 
     val Tune = Rounded.Tune
     val LocalOffer = Filled.LocalOffer

@@ -4,6 +4,8 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.CustomerInfoArgs
 
 fun CustomerInfo.asNavArgs(): CustomerInfoArgs = CustomerInfoArgs(
+    customerId = customerId,
+    gender = gender,
     firstName = firstName,
     lastName = lastName,
     phoneNumber = phoneNumber,
@@ -11,6 +13,8 @@ fun CustomerInfo.asNavArgs(): CustomerInfoArgs = CustomerInfoArgs(
 )
 
 fun CustomerInfoArgs.asExternalModel(): CustomerInfo = CustomerInfo(
+    customerId = customerId,
+    gender = gender,
     firstName = firstName,
     lastName = lastName,
     phoneNumber = phoneNumber,

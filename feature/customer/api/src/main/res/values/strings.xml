@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="feature_customer_api_customer_search_by">جستجو بر اساس</string>
+    <string name="feature_customer_api_customer_search_change_type">تغییر نوع جستجو</string>
+    <string name="feature_customer_api_customer_search_type_national_id">کد ملی</string>
+    <string name="feature_customer_api_customer_search_type_phone">شماره همراه</string>
+    <string name="feature_customer_api_customer_search_subtitle_national_id">کد ملی ۱۰ رقمی مشتری را وارد کنید</string>
+    <string name="feature_customer_api_customer_search_subtitle_phone">شماره همراه ۱۱ رقمی مشتری را وارد کنید</string>
+    <string name="feature_customer_api_customer_search_phone_placeholder">شماره همراه مشتری</string>
+
     <string name="feature_customer_api_customer_search_title">جستجوی مشتری با کد ملی</string>
     <string name="feature_customer_api_customer_search_national_id_placeholder">کد ملی را وارد کنید</string>
     <string name="feature_customer_api_customer_search_action">جستجو</string>
@@ -26,6 +34,11 @@
     <string name="feature_customer_api_create_customer_phone_error_invalid">شماره همراه باید ۱۱ رقم باشد و با ۰۹ شروع شود</string>
     <string name="feature_customer_api_create_customer_national_id_valid">کد ملی معتبر است</string>
 
+    <string name="feature_customer_api_gender_label">جنسیت</string>
+    <string name="feature_customer_api_gender_male">مرد</string>
+    <string name="feature_customer_api_gender_female">زن</string>
+    <string name="feature_customer_api_gender_error_required">جنسیت را انتخاب کنید</string>
+
     <string name="feature_customer_api_create_customer_confirm">ثبت و ادامه</string>
     <string name="feature_customer_api_create_customer_cancel">انصراف</string>
     <string name="feature_customer_api_customer_result_unselected">انتخاب</string>
@@ -35,6 +48,7 @@
     <!-- Customer Not Found Dialog -->
     <string name="feature_customer_api_customer_not_found_title">مشتری یافت نشد</string>
     <string name="feature_customer_api_customer_not_found_message">کد ملی %1$s در سیستم یافت نشد.\nجهت ادامه، مشتری را ایجاد نمایید.</string>
+    <string name="feature_customer_api_customer_not_found_phone_message">شماره تلفن %1$s در سیستم یافت نشد.\nجهت ادامه، مشتری را ایجاد نمایید.</string>
     <string name="feature_customer_api_customer_not_found_create">ایجاد مشتری</string>
     <string name="feature_customer_api_create_customer_button_subtitle">اگر مشتری در سیستم ثبت نشده، همین‌جا او را اضافه کنید</string>
 

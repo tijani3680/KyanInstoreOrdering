@@ -1,5 +1,6 @@
 package com.kyansoftco.instore.ordering.core.data.di
 
+import com.kyansoftco.instore.ordering.core.data.DefaultCustomerRepository
 import com.kyansoftco.instore.ordering.core.data.provider.DataStoreCredentialsProvider
 import com.kyansoftco.instore.ordering.core.data.provider.DefaultAppCrashProvider
 import com.kyansoftco.instore.ordering.core.data.provider.HardwareScannerProvider
@@ -16,6 +17,7 @@ import com.kyansoftco.instore.ordering.core.domain.api.AppCrashProvider
 import com.kyansoftco.instore.ordering.core.domain.api.AppLogger
 import com.kyansoftco.instore.ordering.core.domain.api.AuthRepository
 import com.kyansoftco.instore.ordering.core.domain.api.BarcodeScannerProvider
+import com.kyansoftco.instore.ordering.core.domain.api.CustomerRepository
 import com.kyansoftco.instore.ordering.core.domain.api.DeviceConfigRepository
 import com.kyansoftco.instore.ordering.core.domain.api.InspectorRepository
 import com.kyansoftco.instore.ordering.core.domain.api.OnlineStatusProvider
@@ -64,6 +66,9 @@ internal abstract class DataModule {
 
     @Binds
     abstract fun bindOrderRepository(impl: DefaultOrderCartRepository): OrderCartRepository
+
+    @Binds
+    abstract fun bindCustomerRepository(impl: DefaultCustomerRepository): CustomerRepository
 
     @Binds
     abstract fun bindUserDataRepository(impl: DefaultUserDataRepository): UserDataRepository

@@ -2,8 +2,11 @@ package com.kyansoftco.instore.ordering.feature.customer.impl.component
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,13 +15,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,22 +35,30 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
@@ -55,89 +71,108 @@ import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
+import com.kyansoftco.instore.ordering.core.model.SearchCustomerModel
+import com.kyansoftco.instore.ordering.core.model.SearchCustomerModel.SearchType
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.customer.api.R.string
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.NationalIdError
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.NationalIdValidator
+import com.kyansoftco.instore.ordering.feature.customer.impl.util.PhoneNumberError
+import com.kyansoftco.instore.ordering.feature.customer.impl.util.PhoneNumberValidator
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.message
 import com.kyansoftco.instore.ordering.feature.customer.impl.util.rememberLocalizedNumberFormat
 import java.text.NumberFormat
 
-private const val ICON_TILE_START_ALPHA = 0.16f
+private const val COMBO_BOX_START_ALPHA = 0.08f
+private const val COMBO_BOX_END_ALPHA = 0.02f
+private const val COMBO_BOX_BORDER_ALPHA = 0.24f
+private const val ICON_TILE_START_ALPHA = 0.18f
 private const val ICON_TILE_END_ALPHA = 0.06f
-private const val ICON_TILE_BORDER_ALPHA = 0.18f
+private const val ICON_TILE_BORDER_ALPHA = 0.22f
+private const val ARROW_ROTATION_OPEN = 180f
+private const val ARROW_ROTATION_CLOSED = 0f
 
-/** Below this card width the search button moves under the field instead of beside it. */
 private val COMPACT_CARD_WIDTH = 420.dp
 
-// =============================================================================
-// COMPONENT (stateful)
-// =============================================================================
+private val SupportedSearchTypes = listOf(
+    SearchType.NATIONAL_SECURITY_CODE,
+    SearchType.PHONE_NUMBER,
+)
 
-/**
- * Card for looking up a customer by Iranian national ID.
- *
- * Owns the text and validation state, so the caller only reacts to a *valid* search:
- *  - Input is normalized (Persian/Arabic digits -> Latin, non-digits dropped, max 10 chars).
- *  - Once 10 digits are typed, the ID is validated immediately.
- *  - Tapping search (or the keyboard's search action) validates; [onSearch] is called
- *    only when the ID is valid. Codes of 8 or 9 digits are padded with leading zeros to the
- *    canonical 10 digits first, and [onSearch] always receives the 10-digit form.
- *  - A clear button appears while there is text. A segmented progress bar and a digit
- *    counter show how far along the user is.
- *
- * The field always shows Latin digits (no locale numeral transformation) and is laid out
- * left-to-right, so the caret follows the typed digits. The digit counter still uses the
- * current locale's numerals. Layout direction of the card is respected: in RTL the field
- * sits at the start (right) and the search button at the end (left).
- *
- * Responsive: the card is capped at the app's max content width; on narrow cards the search
- * button drops below the field and stretches to full width.
- *
- * @param onSearch called with a valid, Latin-digit national ID.
- * @param isSearching shows a spinner on the button and makes the field read-only.
- * @param initialNationalId optional prefill (sanitized).
- */
 @Composable
 fun CustomerSearchCard(
-    onSearch: (nationalId: String) -> Unit,
+    onSearch: (SearchCustomerModel) -> Unit,
     modifier: Modifier = Modifier,
     isSearching: Boolean = false,
-    initialNationalId: String = "",
+    initialSearchText: String = "",
+    initialSearchType: SearchType = SearchType.NATIONAL_SECURITY_CODE,
 ) {
-    var nationalId by rememberSaveable {
-        mutableStateOf(NationalIdValidator.sanitize(initialNationalId))
-    }
-    var error by rememberSaveable { mutableStateOf<NationalIdError?>(null) }
+    val startType = initialSearchType.takeIf { it in SupportedSearchTypes }
+        ?: SearchType.NATIONAL_SECURITY_CODE
+
+    var searchType by rememberSaveable { mutableStateOf(startType) }
+    var searchText by rememberSaveable { mutableStateOf(startType.sanitize(initialSearchText)) }
+    var nationalIdError by rememberSaveable { mutableStateOf<NationalIdError?>(null) }
+    var phoneNumberError by rememberSaveable { mutableStateOf<PhoneNumberError?>(null) }
     val focusManager = LocalFocusManager.current
 
+    val error: SearchError? = when (searchType) {
+        SearchType.PHONE_NUMBER -> phoneNumberError?.let { SearchError.Phone(it) }
+        else -> nationalIdError?.let { SearchError.NationalId(it) }
+    }
+
     CustomerSearchCardContent(
-        nationalId = nationalId,
+        searchType = searchType,
+        searchText = searchText,
         error = error,
         isSearching = isSearching,
-        onNationalIdChange = { input ->
-            val sanitized = NationalIdValidator.sanitize(input)
-            nationalId = sanitized
-            error = if (sanitized.length == NationalIdValidator.LENGTH) {
-                NationalIdValidator.validate(sanitized)
-            } else {
-                null
+        onSearchTypeChange = { newType ->
+            if (newType != searchType) {
+                searchType = newType
+                searchText = ""
+                nationalIdError = null
+                phoneNumberError = null
+            }
+        },
+        onSearchTextChange = { input ->
+            val sanitized = searchType.sanitize(input)
+            searchText = sanitized
+            val isComplete = sanitized.length == searchType.maxLength()
+            when (searchType) {
+                SearchType.PHONE_NUMBER ->
+                    phoneNumberError = if (isComplete) PhoneNumberValidator.validate(sanitized) else null
+
+                else ->
+                    nationalIdError = if (isComplete) NationalIdValidator.validate(sanitized) else null
             }
         },
         onClearClick = {
-            nationalId = ""
-            error = null
+            searchText = ""
+            nationalIdError = null
+            phoneNumberError = null
         },
         onSearchClick = {
             if (!isSearching) {
-                val validationError = NationalIdValidator.validate(nationalId)
-                error = validationError
-                if (validationError == null) {
-                    // 8-9 digit codes are padded to the canonical 10 digits; show and send that.
-                    val normalized = NationalIdValidator.normalize(nationalId)
-                    nationalId = normalized
-                    focusManager.clearFocus()
-                    onSearch(normalized)
+                when (searchType) {
+                    SearchType.PHONE_NUMBER -> {
+                        val validationError = PhoneNumberValidator.validate(searchText)
+                        phoneNumberError = validationError
+                        if (validationError == null) {
+                            focusManager.clearFocus()
+                            onSearch(SearchCustomerModel(searchText, SearchType.PHONE_NUMBER))
+                        }
+                    }
+
+                    else -> {
+                        val validationError = NationalIdValidator.validate(searchText)
+                        nationalIdError = validationError
+                        if (validationError == null) {
+                            val normalized = NationalIdValidator.normalize(searchText)
+                            searchText = normalized
+                            focusManager.clearFocus()
+                            onSearch(SearchCustomerModel(normalized, SearchType.NATIONAL_SECURITY_CODE))
+                        }
+                    }
                 }
             }
         },
@@ -145,34 +180,32 @@ fun CustomerSearchCard(
     )
 }
 
-// =============================================================================
-// CONTENT (stateless)
-// =============================================================================
+private sealed interface SearchError {
+    data class NationalId(val error: NationalIdError) : SearchError
+    data class Phone(val error: PhoneNumberError) : SearchError
+}
 
 @Composable
 private fun CustomerSearchCardContent(
-    nationalId: String,
-    error: NationalIdError?,
+    searchType: SearchType,
+    searchText: String,
+    error: SearchError?,
     isSearching: Boolean,
-    onNationalIdChange: (String) -> Unit,
+    onSearchTypeChange: (SearchType) -> Unit,
+    onSearchTextChange: (String) -> Unit,
     onClearClick: () -> Unit,
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
-
-    // Field and button share one fixed height; the larger of the two minimums wins so the
-    // button never drops below the kiosk touch target.
     val fieldHeight = maxOf(TextFieldDefaults.MinHeight, dimens.defaultButtonHeight)
 
     KyanElevatedCard(
-        // Capped on desktop / tablets; the caller decides where the capped card sits.
         modifier = modifier
             .widthIn(max = dimens.maxContentWidth)
             .fillMaxWidth(),
     ) {
         Column {
-            // Thin brand accent along the top edge of the card.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -184,19 +217,22 @@ private fun CustomerSearchCardContent(
                 modifier = Modifier.padding(dimens.paddingMedium),
                 verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
             ) {
-                SearchHeader()
+                SearchComboHeaderBox(
+                    selected = searchType,
+                    onSelect = onSearchTypeChange,
+                    enabled = !isSearching,
+                )
 
-                // Layout adapts to the width the card actually gets (not the screen width),
-                // so it also works inside split panes and dialogs.
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     if (maxWidth < COMPACT_CARD_WIDTH) {
                         Column(verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall)) {
-                            NationalIdFieldBlock(
-                                nationalId = nationalId,
+                            SearchFieldBlock(
+                                searchType = searchType,
+                                searchText = searchText,
                                 error = error,
                                 isSearching = isSearching,
                                 fieldHeight = fieldHeight,
-                                onNationalIdChange = onNationalIdChange,
+                                onSearchTextChange = onSearchTextChange,
                                 onClearClick = onClearClick,
                                 onSearchClick = onSearchClick,
                                 modifier = Modifier.fillMaxWidth(),
@@ -213,15 +249,15 @@ private fun CustomerSearchCardContent(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
-                            // Top-aligned: the footer under the field never moves the button.
                             verticalAlignment = Alignment.Top,
                         ) {
-                            NationalIdFieldBlock(
-                                nationalId = nationalId,
+                            SearchFieldBlock(
+                                searchType = searchType,
+                                searchText = searchText,
                                 error = error,
                                 isSearching = isSearching,
                                 fieldHeight = fieldHeight,
-                                onNationalIdChange = onNationalIdChange,
+                                onSearchTextChange = onSearchTextChange,
                                 onClearClick = onClearClick,
                                 onSearchClick = onSearchClick,
                                 modifier = Modifier.weight(1f),
@@ -239,82 +275,210 @@ private fun CustomerSearchCardContent(
     }
 }
 
-// =============================================================================
-// PRIVATE PARTS
-// =============================================================================
-
-/** Tonal gradient icon tile + title + subtitle. */
+/**
+ * یک کامبوباکس یکپارچه که هم عنوان و توضیح هماهنگ با نوع جستجو را نشان می‌دهد
+ * و هم با کلیک، منوی انتخاب نوع جستجو را باز می‌کند.
+ */
 @Composable
-private fun SearchHeader(modifier: Modifier = Modifier) {
+private fun SearchComboHeaderBox(
+    selected: SearchType,
+    onSelect: (SearchType) -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
-    val tileShape = RoundedCornerShape(dimens.radiusMedium)
+    val density = LocalDensity.current
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
+    var expanded by remember { mutableStateOf(false) }
+    var anchorWidthPx by remember { mutableIntStateOf(0) }
+
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (expanded) ARROW_ROTATION_OPEN else ARROW_ROTATION_CLOSED,
+        label = "SearchComboArrow",
+    )
+
+    val boxShape = remember(dimens.radiusLarge) { RoundedCornerShape(dimens.radiusLarge) }
+    val tileShape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
+
+    val boxBrush = remember(colorScheme.primary) {
+        Brush.horizontalGradient(
+            listOf(
+                colorScheme.primary.copy(alpha = COMBO_BOX_START_ALPHA),
+                colorScheme.primary.copy(alpha = COMBO_BOX_END_ALPHA),
+            ),
+        )
+    }
+    val tileBrush = remember(colorScheme.primary) {
+        Brush.linearGradient(
+            listOf(
+                colorScheme.primary.copy(alpha = ICON_TILE_START_ALPHA),
+                colorScheme.primary.copy(alpha = ICON_TILE_END_ALPHA),
+            ),
+        )
+    }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier
-                .size(dimens.iconTileSize)
-                .clip(tileShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            colorScheme.primary.copy(alpha = ICON_TILE_START_ALPHA),
-                            colorScheme.primary.copy(alpha = ICON_TILE_END_ALPHA),
-                        ),
-                    ),
-                )
+                .fillMaxWidth()
+                .heightIn(min = dimens.minTouchTargetSize)
+                .onSizeChanged { anchorWidthPx = it.width }
+                .clip(boxShape)
+                .background(boxBrush)
                 .border(
                     width = dimens.borderWidth,
-                    color = colorScheme.primary.copy(alpha = ICON_TILE_BORDER_ALPHA),
-                    shape = tileShape,
-                ),
+                    color = colorScheme.primary.copy(alpha = COMBO_BOX_BORDER_ALPHA),
+                    shape = boxShape,
+                )
+                .clickable(
+                    enabled = enabled,
+                    role = Role.DropdownList,
+                    onClick = { expanded = true },
+                )
+                .padding(horizontal = dimens.paddingMedium, vertical = dimens.paddingSmall),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
         ) {
-            Icon(
-                imageVector = AppIcons.Badge,
-                contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(dimens.iconSizeSmall),
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(dimens.iconTileSize)
+                    .clip(tileShape)
+                    .background(tileBrush)
+                    .border(
+                        width = dimens.borderWidth,
+                        color = colorScheme.primary.copy(alpha = ICON_TILE_BORDER_ALPHA),
+                        shape = tileShape,
+                    ),
+            ) {
+                Crossfade(targetState = selected, label = "SearchComboIcon") { type ->
+                    Icon(
+                        imageVector = type.icon(),
+                        contentDescription = null,
+                        tint = colorScheme.primary,
+                        modifier = Modifier.size(dimens.iconSizeSmall),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall / 2),
+            ) {
+                Crossfade(targetState = selected, label = "SearchComboTitle") { type ->
+                    Text(
+                        text = type.title(),
+                        style = typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface,
+                        textAlign = TextAlign.Start,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                Crossfade(targetState = selected, label = "SearchComboSubtitle") { type ->
+                    Text(
+                        text = type.subtitle(),
+                        style = typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Start,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(dimens.iconSizeMedium)
+                    .clip(CircleShape)
+                    .background(colorScheme.surface.copy(alpha = COMBO_BOX_BORDER_ALPHA)),
+            ) {
+                Icon(
+                    imageVector = AppIcons.KeyboardArrowDown,
+                    contentDescription = stringResource(string.feature_customer_api_customer_search_change_type),
+                    tint = colorScheme.primary,
+                    modifier = Modifier
+                        .size(dimens.iconSizeSmall)
+                        .rotate(arrowRotation),
+                )
+            }
         }
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(string.feature_customer_api_customer_search_title),
-                style = typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
-                textAlign = TextAlign.Start,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(string.feature_customer_api_customer_search_subtitle),
-                style = typography.bodySmall,
-                color = colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Start,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-            )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier
+                .background(colorScheme.surface)
+                .then(
+                    if (anchorWidthPx > 0) {
+                        Modifier.width(with(density) { anchorWidthPx.toDp() })
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
+            SupportedSearchTypes.forEachIndexed { index, type ->
+                val isSelected = type == selected
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = type.label(),
+                            style = typography.bodyMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) colorScheme.primary else colorScheme.onSurface,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = type.icon(),
+                            contentDescription = null,
+                            tint = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(dimens.iconSizeExtraSmall),
+                        )
+                    },
+                    trailingIcon = if (isSelected) {
+                        {
+                            Icon(
+                                imageVector = AppIcons.Check,
+                                contentDescription = null,
+                                tint = colorScheme.primary,
+                                modifier = Modifier.size(dimens.iconSizeExtraSmall),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(type)
+                    },
+                )
+                if (index < SupportedSearchTypes.lastIndex) {
+                    HorizontalDivider(
+                        thickness = dimens.borderWidth,
+                        color = colorScheme.outlineVariant.copy(alpha = COMBO_BOX_BORDER_ALPHA),
+                    )
+                }
+            }
         }
     }
 }
 
-/** The text field with its progress bar and footer (error message + digit counter). */
 @Composable
-private fun NationalIdFieldBlock(
-    nationalId: String,
-    error: NationalIdError?,
+private fun SearchFieldBlock(
+    searchType: SearchType,
+    searchText: String,
+    error: SearchError?,
     isSearching: Boolean,
-    fieldHeight: androidx.compose.ui.unit.Dp,
-    onNationalIdChange: (String) -> Unit,
+    fieldHeight: Dp,
+    onSearchTextChange: (String) -> Unit,
     onClearClick: () -> Unit,
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -322,18 +486,17 @@ private fun NationalIdFieldBlock(
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val numberFormat = rememberLocalizedNumberFormat()
+    val totalLength = searchType.maxLength()
 
     Column(modifier = modifier) {
         KyanOutlinedTextField(
-            value = nationalId,
-            onValueChange = onNationalIdChange,
+            value = searchText,
+            onValueChange = onSearchTextChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(fieldHeight),
             readOnly = isSearching,
             isError = error != null,
-            // The ID is always Latin digits, so the text is forced to LTR (even in an RTL screen):
-            // digits flow left-to-right and the caret stays right after the last typed digit.
             textStyle = typography.bodyLarge.copy(
                 textAlign = TextAlign.Center,
                 textDirection = TextDirection.Ltr,
@@ -345,7 +508,7 @@ private fun NationalIdFieldBlock(
             keyboardActions = KeyboardActions(onSearch = { onSearchClick() }),
             placeholder = {
                 Text(
-                    text = stringResource(string.feature_customer_api_customer_search_national_id_placeholder),
+                    text = searchType.placeholder(),
                     style = typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
@@ -354,7 +517,7 @@ private fun NationalIdFieldBlock(
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
-            trailingIcon = if (nationalId.isNotEmpty() && !isSearching) {
+            trailingIcon = if (searchText.isNotEmpty() && !isSearching) {
                 { ClearButton(onClick = onClearClick) }
             } else {
                 null
@@ -364,7 +527,8 @@ private fun NationalIdFieldBlock(
         Spacer(modifier = Modifier.height(dimens.paddingSmall))
 
         DigitProgressBar(
-            length = nationalId.length,
+            length = searchText.length,
+            total = totalLength,
             hasError = error != null,
             modifier = Modifier.padding(horizontal = dimens.paddingSmall),
         )
@@ -372,7 +536,8 @@ private fun NationalIdFieldBlock(
         Spacer(modifier = Modifier.height(dimens.paddingExtraSmall))
 
         FieldFooter(
-            length = nationalId.length,
+            length = searchText.length,
+            total = totalLength,
             error = error,
             numberFormat = numberFormat,
         )
@@ -419,14 +584,10 @@ private fun ClearButton(onClick: () -> Unit) {
     }
 }
 
-/**
- * Segmented progress under the field: one rounded segment per digit.
- * Segments fill with the primary color as digits are typed and turn to the error color on error.
- * Purely decorative (the counter text below carries the same info), so it has no semantics.
- */
 @Composable
 private fun DigitProgressBar(
     length: Int,
+    total: Int,
     hasError: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -438,7 +599,7 @@ private fun DigitProgressBar(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
     ) {
-        repeat(NationalIdValidator.LENGTH) { index ->
+        repeat(total) { index ->
             val filled = index < length
             val color by animateColorAsState(
                 targetValue = when {
@@ -446,7 +607,7 @@ private fun DigitProgressBar(
                     hasError -> colorScheme.error
                     else -> colorScheme.primary
                 },
-                label = "NationalIdSegmentColor",
+                label = "SearchSegmentColor",
             )
             Box(
                 modifier = Modifier
@@ -459,14 +620,11 @@ private fun DigitProgressBar(
     }
 }
 
-/**
- * Row under the progress bar: validation message at the start, digit counter at the end.
- * The counter keeps the row's height constant, so showing/hiding the error never shifts the layout.
- */
 @Composable
 private fun FieldFooter(
     length: Int,
-    error: NationalIdError?,
+    total: Int,
+    error: SearchError?,
     numberFormat: NumberFormat,
     modifier: Modifier = Modifier,
 ) {
@@ -477,16 +635,16 @@ private fun FieldFooter(
     val counterText = stringResource(
         string.feature_customer_api_customer_search_digits_counter,
         numberFormat.format(length),
-        numberFormat.format(NationalIdValidator.LENGTH),
+        numberFormat.format(total),
     )
-    val isComplete = length == NationalIdValidator.LENGTH && error == null
+    val isComplete = length == total && error == null
     val counterColor by animateColorAsState(
         targetValue = when {
             error != null -> colorScheme.error
             isComplete -> colorScheme.primary
             else -> colorScheme.onSurfaceVariant
         },
-        label = "NationalIdCounterColor",
+        label = "SearchCounterColor",
     )
 
     Row(
@@ -497,10 +655,10 @@ private fun FieldFooter(
         verticalAlignment = Alignment.Top,
     ) {
         Box(modifier = Modifier.weight(1f)) {
-            Crossfade(targetState = error, label = "NationalIdErrorMessage") { currentError ->
+            Crossfade(targetState = error, label = "SearchErrorMessage") { currentError ->
                 if (currentError != null) {
                     Text(
-                        text = currentError.message(),
+                        text = currentError.text(),
                         style = typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = colorScheme.error,
@@ -519,11 +677,65 @@ private fun FieldFooter(
     }
 }
 
-// =============================================================================
-// PREVIEWS
-// =============================================================================
+private fun SearchType.maxLength(): Int = when (this) {
+    SearchType.PHONE_NUMBER -> PhoneNumberValidator.LENGTH
+    else -> NationalIdValidator.LENGTH
+}
 
-/** All previews run in RTL (Persian) so the layout matches the real app: field on the right, button on the left. */
+private fun SearchType.sanitize(input: String): String = when (this) {
+    SearchType.PHONE_NUMBER -> PhoneNumberValidator.sanitize(input)
+    else -> NationalIdValidator.sanitize(input)
+}
+
+private fun SearchType.icon(): ImageVector = when (this) {
+    SearchType.PHONE_NUMBER -> AppIcons.Phone
+    else -> AppIcons.Badge
+}
+
+@Composable
+private fun SearchType.title(): String = stringResource(
+    when (this) {
+        SearchType.PHONE_NUMBER -> string.feature_customer_api_customer_search_type_phone
+        else -> string.feature_customer_api_customer_search_type_national_id
+    },
+)
+
+@Composable
+private fun SearchType.label(): String = stringResource(
+    when (this) {
+        SearchType.PHONE_NUMBER -> string.feature_customer_api_customer_search_type_phone
+        else -> string.feature_customer_api_customer_search_type_national_id
+    },
+)
+
+@Composable
+private fun SearchType.subtitle(): String = stringResource(
+    when (this) {
+        SearchType.PHONE_NUMBER -> string.feature_customer_api_customer_search_subtitle_phone
+        else -> string.feature_customer_api_customer_search_subtitle_national_id
+    },
+)
+
+@Composable
+private fun SearchType.placeholder(): String = stringResource(
+    when (this) {
+        SearchType.PHONE_NUMBER -> string.feature_customer_api_customer_search_phone_placeholder
+        else -> string.feature_customer_api_customer_search_national_id_placeholder
+    },
+)
+
+@Composable
+private fun SearchError.text(): String = when (this) {
+    is SearchError.NationalId -> error.message()
+    is SearchError.Phone -> error.phoneMessage()
+}
+
+@Composable
+private fun PhoneNumberError.phoneMessage(): String = when (this) {
+    PhoneNumberError.Empty -> stringResource(string.feature_customer_api_create_customer_phone_error_empty)
+    PhoneNumberError.Invalid -> stringResource(string.feature_customer_api_create_customer_phone_error_invalid)
+}
+
 @Composable
 private fun CustomerSearchCardPreviewContainer(content: @Composable () -> Unit) {
     KyanTheme {
@@ -539,120 +751,115 @@ private fun CustomerSearchCardPreviewContainer(content: @Composable () -> Unit) 
     }
 }
 
-/** حالت اولیه: فیلد خالی، placeholder و شمارنده‌ی ۰/۱۰. */
+@Composable
+private fun PreviewCard(
+    searchType: SearchType,
+    searchText: String,
+    modifier: Modifier = Modifier,
+    error: SearchError? = null,
+    isSearching: Boolean = false,
+) {
+    CustomerSearchCardContent(
+        modifier = modifier,
+        searchType = searchType,
+        searchText = searchText,
+        error = error,
+        isSearching = isSearching,
+        onSearchTypeChange = {},
+        onSearchTextChange = {},
+        onClearClick = {},
+        onSearchClick = {},
+    )
+}
+
 @DevicePreviews
 @Composable
 private fun CustomerSearchCardEmptyPreview() {
     CustomerSearchCardPreviewContainer {
-        CustomerSearchCardContent(
-            nationalId = "",
-            error = null,
-            isSearching = false,
-            onNationalIdChange = {},
-            onClearClick = {},
-            onSearchClick = {},
-        )
+        PreviewCard(searchType = SearchType.NATIONAL_SECURITY_CODE, searchText = "")
     }
 }
 
-/** کد ملی معتبر: نوار پیشرفت کامل، شمارنده‌ی رنگی و دکمه‌ی پاک کردن. */
 @DevicePreviews
 @Composable
-private fun CustomerSearchCardFilledPreview() {
+private fun CustomerSearchCardNationalIdFilledPreview() {
     CustomerSearchCardPreviewContainer {
-        CustomerSearchCardContent(
-            nationalId = "0012345679",
-            error = null,
-            isSearching = false,
-            onNationalIdChange = {},
-            onClearClick = {},
-            onSearchClick = {},
-        )
+        PreviewCard(searchType = SearchType.NATIONAL_SECURITY_CODE, searchText = "0012345679")
     }
 }
 
-/** کد ملی ۱۰ رقمی ولی نامعتبر (رقم کنترلی اشتباه): نوار قرمز. */
 @DevicePreviews
 @Composable
-private fun CustomerSearchCardInvalidPreview() {
+private fun CustomerSearchCardNationalIdInvalidPreview() {
     CustomerSearchCardPreviewContainer {
-        CustomerSearchCardContent(
-            nationalId = "0012345678",
-            error = NationalIdError.Invalid,
-            isSearching = false,
-            onNationalIdChange = {},
-            onClearClick = {},
-            onSearchClick = {},
+        PreviewCard(
+            searchType = SearchType.NATIONAL_SECURITY_CODE,
+            searchText = "0012345678",
+            error = SearchError.NationalId(NationalIdError.Invalid),
         )
     }
 }
 
-/** کد ملی ناقص: خطای تعداد ارقام. */
 @DevicePreviews
 @Composable
-private fun CustomerSearchCardIncompletePreview() {
+private fun CustomerSearchCardPhoneEmptyPreview() {
     CustomerSearchCardPreviewContainer {
-        CustomerSearchCardContent(
-            nationalId = "00123",
-            error = NationalIdError.InvalidLength,
-            isSearching = false,
-            onNationalIdChange = {},
-            onClearClick = {},
-            onSearchClick = {},
+        PreviewCard(searchType = SearchType.PHONE_NUMBER, searchText = "")
+    }
+}
+
+@DevicePreviews
+@Composable
+private fun CustomerSearchCardPhonePartialPreview() {
+    CustomerSearchCardPreviewContainer {
+        PreviewCard(searchType = SearchType.PHONE_NUMBER, searchText = "09121")
+    }
+}
+
+@DevicePreviews
+@Composable
+private fun CustomerSearchCardPhoneInvalidPreview() {
+    CustomerSearchCardPreviewContainer {
+        PreviewCard(
+            searchType = SearchType.PHONE_NUMBER,
+            searchText = "08121234567",
+            error = SearchError.Phone(PhoneNumberError.Invalid),
         )
     }
 }
 
-/** در حال جستجو: دکمه spinner دارد، فیلد read-only است و دکمه‌ی پاک کردن مخفی است. */
 @DevicePreviews
 @Composable
 private fun CustomerSearchCardSearchingPreview() {
     CustomerSearchCardPreviewContainer {
-        CustomerSearchCardContent(
-            nationalId = "0012345679",
-            error = null,
+        PreviewCard(
+            searchType = SearchType.PHONE_NUMBER,
+            searchText = "09121234567",
             isSearching = true,
-            onNationalIdChange = {},
-            onClearClick = {},
-            onSearchClick = {},
         )
     }
 }
 
-/** عرض کم: دکمه زیر فیلد می‌رود و تمام عرض را می‌گیرد. */
 @DevicePreviews
 @Composable
 private fun CustomerSearchCardNarrowPreview() {
     CustomerSearchCardPreviewContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CustomerSearchCardContent(
-                modifier = Modifier.width(280.dp),
-                nationalId = "0012345678",
-                error = NationalIdError.Invalid,
-                isSearching = false,
-                onNationalIdChange = {},
-                onClearClick = {},
-                onSearchClick = {},
-            )
-        }
+        PreviewCard(
+            modifier = Modifier.width(280.dp),
+            searchType = SearchType.PHONE_NUMBER,
+            searchText = "0912123",
+        )
     }
 }
 
-/** عرض زیاد (دسکتاپ/تبلت): کارت به حداکثر عرض محتوا محدود می‌شود و دکمه کنار فیلد می‌ماند. */
 @DevicePreviews
 @Composable
 private fun CustomerSearchCardWidePreview() {
     CustomerSearchCardPreviewContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CustomerSearchCardContent(
-                modifier = Modifier.width(900.dp),
-                nationalId = "00123",
-                error = null,
-                isSearching = false,
-                onNationalIdChange = {},
-                onClearClick = {},
-                onSearchClick = {},
-            )
-        }
+        PreviewCard(
+            modifier = Modifier.width(900.dp),
+            searchType = SearchType.NATIONAL_SECURITY_CODE,
+            searchText = "00123",
+        )
     }
 }
