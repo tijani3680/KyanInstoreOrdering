@@ -10,6 +10,7 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartScreen
 fun EntryProviderScope<NavKey>.orderCartEntry(navigator: Navigator) {
     entry<OrderCartNavKey> { key ->
         val customerInfo = key.customerInfoArgs.asExternalModel()
+        val orderId = key.orderId
         OrderCartScreen(customerInfo, onBackClick = navigator::goBack)
     }
 }

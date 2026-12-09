@@ -12,12 +12,11 @@ import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 
 /**
- * ترتیب نمایش: اول ردیف‌های دست‌نخورده (به ترتیب زمان سرور)، بعد ردیف‌هایی که لوکال لمس شده‌اند
- * (به ترتیب زمان لوکال). این‌طور ساعتِ دستگاه و ساعتِ سرور هیچ‌وقت با هم مقایسه نمی‌شوند و تازه‌ترین
- * اسکن همیشه آخر لیست است. itemId/lineKey فقط برای ترتیب قطعی در زمان‌های برابر است.
+ * ترتیب نمایش: اول ردیف‌های سروری (به ترتیب زمان ثبت)، بعد ردیف‌های لوکال (به ترتیب اولین اسکن/ثبت).
+ * تغییر تعداد (+ و -) روی displayOrderTime اثر نمی‌گذارد تا جای آیتم‌ها در لیست جابه‌جا نشود.
  */
-private const val ORDER_BY_RECENCY =
-    "(localUpdatedAt IS NOT NULL) ASC, COALESCE(localUpdatedAt, serverUpdatedAt, 0) ASC, itemId ASC, lineKey ASC"
+private const val ORDER_BY_STABLE_INSERTION =
+    "(source = 'LOCAL') ASC, displayOrderTime ASC, itemId ASC, lineKey ASC"
 
 /** ردیفی که اپراتور خودش اضافه یا ویرایش کرده است. */
 private const val HAS_LOCAL_ACTIVITY = "(source = 'LOCAL' OR localUpdatedAt IS NOT NULL)"
@@ -33,7 +32,7 @@ interface CartDao {
         """
         SELECT * FROM cart_items
         WHERE customerNationalId = :customerNationalId
-        ORDER BY $ORDER_BY_RECENCY
+        ORDER BY $ORDER_BY_STABLE_INSERTION
         """,
     )
     fun observeItems(customerNationalId: String): Flow<List<CartItemEntity>>
@@ -59,7 +58,7 @@ interface CartDao {
             ORDER BY MAX(COALESCE(localUpdatedAt, 0)) DESC
             LIMIT 1
         )
-        ORDER BY $ORDER_BY_RECENCY
+        ORDER BY $ORDER_BY_STABLE_INSERTION
         """,
     )
     suspend fun getLatestActiveCartItems(): List<CartItemEntity>
@@ -83,7 +82,7 @@ interface CartDao {
         itemId: Long,
     ): CartItemEntity?
 
-    /** آیا چیزی برای ریست/آندو وجود دارد؟ */
+    /** آیا چیزی برای ریست/آندو یا ثبت نهایی وجود دارد؟ */
     @Query(
         """
         SELECT EXISTS(
@@ -145,15 +144,8 @@ interface CartDao {
 
     /**
      * اسکن کالا: اگر اپراتور برای این کالا ردیف خودی دارد (سروری یا لوکال) تعدادش به‌اندازه‌ی
-     * `newItem.quantity` زیاد می‌شود و زمان لوکال ست می‌شود (اولویت با زمان لوکال)؛ وگرنه [newItem]
-     * به‌عنوان ردیف لوکالِ جدید اضافه می‌شود. ردیف‌های باجه‌های دیگر هیچ‌وقت لمس نمی‌شوند.
-     *
-     * خواندن و نوشتن داخل یک تراکنش است، پس دو اسکنِ پشت‌سرهم افزایش‌ها را گم نمی‌کنند.
-     * قیمت‌ها و نامِ ردیف موجود عوض نمی‌شود.
-     *
-     * @param newItem ردیف خودی (`isEditable`) با `quantity` مثبت = مقداری که باید اضافه شود.
-     * @param now زمان لوکال به epoch میلی‌ثانیه (از Clock تزریق‌شده بیاور تا قابل تست باشد).
-     * @return ردیف نهایی ذخیره‌شده.
+     * `newItem.quantity` زیاد می‌شود و زمان لوکال ست می‌شود؛ وگرنه [newItem] به‌عنوان ردیف لوکالِ
+     * جدید اضافه می‌شود. ردیف‌های باجه‌های دیگر هیچ‌وقت لمس نمی‌شوند.
      */
     @Transaction
     suspend fun addOrIncrementEditableItem(
@@ -173,6 +165,7 @@ interface CartDao {
                 initialServerQuantity = null,
                 serverUpdatedAt = null,
                 localUpdatedAt = now,
+                displayOrderTime = now,
             )
         upsert(result)
         return result
@@ -180,12 +173,12 @@ interface CartDao {
 
     /**
      * تعیین تعداد ردیف خودی (دکمه‌های + و − یا ورود دستی).
-     *  - تعداد منفی به صفر می‌رسد.
-     *  - ردیف LOCAL که به صفر برسد حذف می‌شود.
-     *  - ردیف سروری که به صفر برسد می‌ماند (با تعداد صفر)، تا ریست بتواند برش گرداند و ثبت نهایی
-     *    بداند باید آن را از سفارش سرور کم کند.
-     *  - ردیف سروری که دوباره به تعداد اولیه‌ی سرور برسد، دیگر «تغییر لوکال» حساب نمی‌شود و
-     *    زمان لوکالش پاک می‌شود.
+     * - تعداد منفی به صفر می‌رسد.
+     * - ردیف LOCAL که به صفر برسد حذف می‌شود.
+     * - ردیف سروری که به صفر برسد می‌ماند (با تعداد صفر)، تا ریست بتواند برش گرداند و ثبت نهایی
+     *   بداند باید آن را از سفارش سرور کم کند.
+     * - ردیف سروری که دوباره به تعداد اولیه‌ی سرور برسد، دیگر «تغییر لوکال» حساب نمی‌شود و
+     *   زمان لوکالش پاک می‌شود.
      */
     @Transaction
     suspend fun setEditableQuantity(
@@ -206,6 +199,25 @@ interface CartDao {
 
             else -> upsert(existing.copy(quantity = target, localUpdatedAt = now))
         }
+    }
+
+    /**
+     * حذف یک ردیف خودی:
+     * - اگر LOCAL باشد از دیتابیس حذف می‌شود.
+     * - اگر SERVER باشد با quantity = 0 حذف منطقی می‌شود تا در UI نمایش داده شود و در ثبت نهایی به سرور ارسال شود.
+     */
+    @Transaction
+    suspend fun deleteEditableItem(
+        customerNationalId: String,
+        itemId: Long,
+        now: Long,
+    ) {
+        setEditableQuantity(
+            customerNationalId = customerNationalId,
+            itemId = itemId,
+            quantity = BigDecimal.ZERO,
+            now = now,
+        )
     }
 
     /**

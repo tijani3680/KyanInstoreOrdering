@@ -43,13 +43,11 @@ internal fun CartItemEntity.asCustomerInfo(): CustomerInfo = CustomerInfo(
 
 /**
  * فقط برای ردیفِ «جدید» استفاده شود: ردیف سروریِ تازه از API، یا ردیف لوکالِ تازه از اسکن.
- * برای ردیفی که الان در دیتابیس هست و ویرایش شده، از متدهای DAO استفاده کن؛ پیش‌فرض
- * [initialServerQuantity] برای ردیف سروری همان [CartLineItem.quantity] است و روی ردیفِ
- * ویرایش‌شده تعداد اولیه‌ی سرور را خراب می‌کند.
  */
 internal fun CartLineItem.asEntity(
     customer: CustomerInfo,
     initialServerQuantity: BigDecimal? = if (source == CartItemSource.SERVER) quantity else null,
+    displayOrderTime: Long = localUpdatedAt ?: serverUpdatedAt ?: 0L,
 ): CartItemEntity {
     require(isEditable || source == CartItemSource.SERVER) {
         "A read-only line must come from the server"
@@ -74,6 +72,7 @@ internal fun CartLineItem.asEntity(
         source = source,
         serverUpdatedAt = serverUpdatedAt,
         localUpdatedAt = localUpdatedAt,
+        displayOrderTime = displayOrderTime,
         sellerName = sellerName,
     )
 }

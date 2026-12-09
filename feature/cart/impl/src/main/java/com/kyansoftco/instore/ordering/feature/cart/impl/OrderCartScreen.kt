@@ -10,9 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,8 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,8 +62,6 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.component.cartCardSecti
 import kotlinx.coroutines.launch
 
 private const val ORDER_CART_STEP_INDEX = 1
-private const val STAGE_TOP_ALPHA = 0.24f
-private const val STAGE_BORDER_ALPHA = 0.35f
 private const val MIN_EMPTY_STAGE_RATIO = 0.22f
 
 @Composable
@@ -133,8 +125,16 @@ fun OrderCartScreen(
             { itemId: Long -> emit(OrderCartAction.DecrementItemQuantity(itemId)) }
         }
 
+        val onDeleteItem = remember(emit) {
+            { itemId: Long -> emit(OrderCartAction.DeleteItem(itemId)) }
+        }
+
         val onResetLocalChanges = remember(emit) {
             { emit(OrderCartAction.ResetLocalChanges) }
+        }
+
+        val onCheckoutClick = remember(emit) {
+            { emit(OrderCartAction.SubmitOrder) }
         }
 
         val onBindCameraPreview: (PreviewView, () -> Unit) -> Unit =
@@ -168,8 +168,9 @@ fun OrderCartScreen(
             onCloseScannedProduct = onCloseScannedProduct,
             onIncrementItem = onIncrementItem,
             onDecrementItem = onDecrementItem,
+            onDeleteItem = onDeleteItem,
             onResetLocalChanges = onResetLocalChanges,
-            onCheckoutClick = { /* TODO: navigate to review/checkout step */ },
+            onCheckoutClick = onCheckoutClick,
             modifier = modifier,
         )
     }
@@ -200,6 +201,7 @@ fun OrderCartContent(
     onCloseScannedProduct: () -> Unit,
     onIncrementItem: (Long) -> Unit,
     onDecrementItem: (Long) -> Unit,
+    onDeleteItem: (Long) -> Unit,
     onResetLocalChanges: () -> Unit,
     onCheckoutClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -210,13 +212,11 @@ fun OrderCartContent(
     val scannedProduct = state.productModel
     val shownProduct = rememberLastNonNull(scannedProduct)
 
-    val visibleEditableItems = remember(state.shoppingCart.editableItems) {
-        state.shoppingCart.editableItems.filter { it.quantity.signum() > 0 }
-    }
+    val editableItems = state.shoppingCart.editableItems
     val otherVendorItems = state.shoppingCart.readOnlyOtherVendorItems
-    val isBusy = state.isLoading || state.isCartSyncing
-    val hasVisibleItems = visibleEditableItems.isNotEmpty() || otherVendorItems.isNotEmpty()
-    val shouldShowPlaceholder = !isBusy && scannedProduct == null && !hasVisibleItems
+    val isBusy = state.isLoading || state.isCartSyncing || state.isSubmitting
+    val hasItems = editableItems.isNotEmpty() || otherVendorItems.isNotEmpty()
+    val shouldShowPlaceholder = !isBusy && scannedProduct == null && !hasItems
 
     RtlContent {
         Scaffold(
@@ -228,10 +228,13 @@ fun OrderCartContent(
                 )
             },
             bottomBar = {
-                if (hasVisibleItems) {
+                if (hasItems) {
                     CartCheckoutBottomBar(
+                        totalPrice = state.shoppingCart.totalPriceWithoutDiscount,
+                        discountAmount = state.shoppingCart.totalDiscountPrice,
                         finalPrice = state.shoppingCart.finalPrice,
-                        enabled = !isBusy,
+                        enabled = state.canSubmitOrder,
+                        loading = state.isSubmitting,
                         onCheckoutClick = onCheckoutClick,
                     )
                 }
@@ -277,7 +280,7 @@ fun OrderCartContent(
                             onCameraPermissionDenied = onCameraPermissionDenied,
                         )
 
-                        if (isBusy && !hasVisibleItems) {
+                        if (isBusy && !hasItems) {
                             CartLoadingStage(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -295,9 +298,6 @@ fun OrderCartContent(
                                 EmptyCartScanPlaceholder()
                             }
                         } else {
-                            // No verticalArrangement: the header, the editable rows, the
-                            // "other vendors" sub-header and its rows are segments of ONE card
-                            // and must touch (see cartCardSection).
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -306,13 +306,14 @@ fun OrderCartContent(
                                 contentPadding = PaddingValues(bottom = dimens.paddingMedium),
                             ) {
                                 cartCardSection(
-                                    editableItems = visibleEditableItems,
+                                    editableItems = editableItems,
                                     otherVendorItems = otherVendorItems,
                                     itemCount = state.shoppingCart.totalItemCount,
-                                    canReset = state.shoppingCart.hasLocalChanges,
+                                    canReset = state.hasLocalChanges && !state.isSubmitting,
                                     onResetClick = onResetLocalChanges,
                                     onIncrement = onIncrementItem,
                                     onDecrement = onDecrementItem,
+                                    onDeleteItem = onDeleteItem,
                                 )
                             }
                         }

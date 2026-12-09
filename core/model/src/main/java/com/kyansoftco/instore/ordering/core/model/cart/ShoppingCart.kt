@@ -16,9 +16,6 @@ data class ShoppingCart(
     val readOnlyOtherVendorItems: List<CartLineItem>
         get() = lineItems.filter { !it.isEditable }
 
-    val hasLocalChanges: Boolean
-        get() = lineItems.any { it.source == CartItemSource.LOCAL || it.localUpdatedAt != null }
-
     val totalItemCount: BigDecimal
         get() = lineItems.fold(BigDecimal.ZERO) { acc, item -> acc.add(item.quantity) }
 
@@ -33,4 +30,12 @@ data class ShoppingCart(
 
     val finalPrice: BigDecimal
         get() = totalPriceAfterDiscount
+
+    /** آیا تغییر لوکالی وجود دارد که باید ریست یا ثبت نهایی شود؟ */
+    val hasLocalChanges: Boolean
+        get() = lineItems.any { it.source == CartItemSource.LOCAL || it.localUpdatedAt != null }
+
+    /** آیا مشتری سفارش قبلی ثبت‌شده روی سرور دارد؟ */
+    val hasExistingServerOrder: Boolean
+        get() = lineItems.any { it.source == CartItemSource.SERVER }
 }

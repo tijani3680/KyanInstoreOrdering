@@ -12,7 +12,9 @@ sealed interface OrderCartAction : Action<OrderCartState> {
     data class IncrementItemQuantity(val itemId: Long) : OrderCartAction
     data class DecrementItemQuantity(val itemId: Long) : OrderCartAction
     data class SetItemQuantity(val itemId: Long, val quantity: BigDecimal) : OrderCartAction
+    data class DeleteItem(val itemId: Long) : OrderCartAction
     data object ResetLocalChanges : OrderCartAction
+    data object SubmitOrder : OrderCartAction
     data object DismissScannedProduct : OrderCartAction
     data object StopHardwareScannerJob : OrderCartAction
 }

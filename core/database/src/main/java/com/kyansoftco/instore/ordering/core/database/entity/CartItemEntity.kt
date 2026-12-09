@@ -43,6 +43,7 @@ data class CartItemEntity(
     val source: CartItemSource,
     val serverUpdatedAt: Long?,
     val localUpdatedAt: Long?,
+    val displayOrderTime: Long = serverUpdatedAt ?: localUpdatedAt ?: 0L,
     val sellerName: String,
 ) {
     /** از [lineKey] مشتق می‌شود تا دو منبع حقیقت نداشته باشیم. */

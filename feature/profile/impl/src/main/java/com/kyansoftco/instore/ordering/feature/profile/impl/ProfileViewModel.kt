@@ -61,7 +61,7 @@ class ProfileViewModel @Inject constructor(
 
             is ShowOrder -> emitEffect(NavigateToOrderDetail(action.orderId))
 
-            is EditOrder -> emitEffect(NavigateToOrderEdit(action.orderId))
+            is EditOrder -> emitEffect(NavigateToOrderEdit(action.customerInfo, action.orderId))
 
             Logout -> logout(currentState)
 

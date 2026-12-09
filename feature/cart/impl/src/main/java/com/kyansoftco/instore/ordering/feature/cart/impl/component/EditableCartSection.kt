@@ -34,24 +34,8 @@ private const val VENDORS_HEADER_CONTENT_TYPE = "other_vendors_header"
 private const val VENDOR_ITEM_CONTENT_TYPE = "other_vendor_item"
 private const val DIVIDER_ALPHA = 0.6f
 
-/** Divider drawn at the bottom of a segment. */
 private enum class SegmentDivider { None, Inset, Full }
 
-/**
- * The whole cart as ONE card made of lazy-list items:
- * header (top segment) -> editable rows -> "other vendors" sub-header -> read-only vendor rows
- * (the last row of the card is the bottom segment).
- *
- * The items must touch each other, so the host LazyColumn must have NO spacing between items
- * (no `verticalArrangement = spacedBy(...)`).
- *
- * Nothing is added when both [editableItems] and [otherVendorItems] are empty (no header either).
- * Editable rows are keyed by `itemId`, which is unique among the operator's own lines.
- *
- * @param itemCount value for the header badge (see [CartCardHeader]).
- * @param canReset whether the header shows the reset button.
- * @param createdDateFor / [updatedDateFor] optional per-row labels shown at the bottom of a row.
- */
 fun LazyListScope.cartCardSection(
     editableItems: List<CartLineItem>,
     otherVendorItems: List<CartLineItem>,
@@ -60,6 +44,7 @@ fun LazyListScope.cartCardSection(
     onResetClick: () -> Unit,
     onIncrement: (Long) -> Unit,
     onDecrement: (Long) -> Unit,
+    onDeleteItem: (Long) -> Unit,
     createdDateFor: (CartLineItem) -> String? = { null },
     updatedDateFor: (CartLineItem) -> String? = { null },
 ) {
@@ -91,10 +76,7 @@ fun LazyListScope.cartCardSection(
             segment = if (isCardEnd) KyanCardSegment.Bottom else KyanCardSegment.Middle,
             divider = when {
                 isCardEnd -> SegmentDivider.None
-
                 isLastEditable -> SegmentDivider.Full
-
-                // جداکننده‌ی دو بخش
                 else -> SegmentDivider.Inset
             },
         ) {
@@ -102,6 +84,7 @@ fun LazyListScope.cartCardSection(
                 item = line,
                 onIncrement = onIncrement,
                 onDecrement = onDecrement,
+                onDelete = onDeleteItem,
                 createdDateLabel = createdDateFor(line),
                 updatedDateLabel = updatedDateFor(line),
             )
@@ -170,10 +153,6 @@ private fun CartCardSegment(
     }
 }
 
-// =============================================================================
-// PREVIEWS
-// =============================================================================
-
 private fun previewLine(
     itemId: Long,
     name: String,
@@ -234,23 +213,13 @@ private fun SectionPreviewContainer(
                     onResetClick = {},
                     onIncrement = {},
                     onDecrement = {},
+                    onDeleteItem = {},
                 )
             }
         }
     }
 }
 
-/** سه کالای قابل ویرایش + بخش سایر فروشنده‌ها، همه یک کارت. */
 @DevicePreviews
 @Composable
 private fun CartCardSectionPreview() = SectionPreviewContainer(PreviewLines, PreviewVendorLines)
-
-/** فقط یک کالا: هدر + یک ردیف. */
-@DevicePreviews
-@Composable
-private fun CartCardSectionSingleItemPreview() = SectionPreviewContainer(PreviewLines.take(1))
-
-/** فقط کالاهای فروشنده‌های دیگر: هدر + ساب‌هدر + ردیف‌ها. */
-@DevicePreviews
-@Composable
-private fun CartCardSectionOnlyVendorsPreview() = SectionPreviewContainer(emptyList(), PreviewVendorLines)

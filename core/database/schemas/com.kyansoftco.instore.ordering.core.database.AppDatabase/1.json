@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "07a4056c36506fde4d05f4bfb923e0b5",
+    "identityHash": "36dff033b4bb91f9b099673fd2e2e2c4",
     "entities": [
       {
         "tableName": "network_logs",
@@ -348,7 +348,7 @@
       },
       {
         "tableName": "cart_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `sellerName` TEXT NOT NULL, PRIMARY KEY(`customerNationalId`, `itemId`, `lineKey`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `displayOrderTime` INTEGER NOT NULL, `sellerName` TEXT NOT NULL, PRIMARY KEY(`customerNationalId`, `itemId`, `lineKey`))",
         "fields": [
           {
             "fieldPath": "customerNationalId",
@@ -458,6 +458,12 @@
             "affinity": "INTEGER"
           },
           {
+            "fieldPath": "displayOrderTime",
+            "columnName": "displayOrderTime",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
             "fieldPath": "sellerName",
             "columnName": "sellerName",
             "affinity": "TEXT",
@@ -476,7 +482,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '07a4056c36506fde4d05f4bfb923e0b5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '36dff033b4bb91f9b099673fd2e2e2c4')"
     ]
   }
 }

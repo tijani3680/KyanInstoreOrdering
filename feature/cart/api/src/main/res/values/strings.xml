@@ -52,4 +52,11 @@
         <string name="feature_cart_api_checkout_with_total">مرور و نهایی کردن • %1$s</string>
         <string name="feature_cart_api_currency_rial">ریال</string>
 
+        <string name="feature_cart_api_badge_deleted">حذف شده</string>
+        <string name="feature_cart_api_delete_item">حذف کالا</string>
+        <string name="feature_cart_api_item_deleted_pending_sync">در انتظار ثبت حذف در سرور</string>
+        <string name="feature_cart_api_zero_amount">0</string>
+        <string name="feature_cart_api_total_price">مجموع قیمت بدون تخفیف</string>
+        <string name="feature_cart_api_total_discount">مجموع تخفیف</string>
+
 </resources>

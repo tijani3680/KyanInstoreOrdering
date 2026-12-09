@@ -54,6 +54,7 @@ import com.kyansoftco.instore.ordering.core.designsystem.component.KyanLoadingOv
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
+import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.ui.KyanErrorState
 import com.kyansoftco.instore.ordering.core.ui.KyanFullScreenLoading
 import com.kyansoftco.instore.ordering.core.ui.KyanOperatorSessionDialogState
@@ -100,7 +101,7 @@ private const val TAG_ERROR_STATE = "profile_error_state"
 fun ProfileScreen(
     navigateToCustomerScreen: () -> Unit,
     onOrderClick: (String) -> Unit,
-    onOrderEditClick: (String) -> Unit,
+    onOrderEditClick: (CustomerInfo, String) -> Unit,
     onLogoutSuccess: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -119,7 +120,7 @@ fun ProfileScreen(
 
                 is NavigateToOrderDetail -> onOrderClick(effect.orderId)
 
-                is NavigateToOrderEdit -> onOrderEditClick(effect.orderId)
+                is NavigateToOrderEdit -> onOrderEditClick(effect.customerInfo, effect.orderId)
 
                 is NavigateToLogin -> {
                     sessionDialogState = null
@@ -178,9 +179,9 @@ fun ProfileScreen(
                 messageHostState.dismiss()
                 emit(ProfileAction.ShowOrder(orderId))
             },
-            onOrderEditClick = { orderId ->
+            onOrderEditClick = { customerInfo, orderId ->
                 messageHostState.dismiss()
-                emit(ProfileAction.EditOrder(orderId))
+                emit(ProfileAction.EditOrder(customerInfo, orderId))
             },
             onLogoutClick = {
                 messageHostState.dismiss()
@@ -215,7 +216,7 @@ internal fun ProfileContent(
     uiState: ProfileState.ShowProfile,
     onStartOrderClick: () -> Unit,
     onOrderClick: (String) -> Unit,
-    onOrderEditClick: (String) -> Unit,
+    onOrderEditClick: (CustomerInfo, String) -> Unit,
     onLogoutClick: () -> Unit,
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -341,7 +342,9 @@ internal fun ProfileContent(
                                                 if (expandedOrderId == order.orderId) null else order.orderId
                                         },
                                         onClick = { onOrderClick(order.orderId) },
-                                        onEditClick = { onOrderEditClick(order.orderId) },
+                                        onEditClick = { customerInfo ->
+                                            onOrderEditClick(customerInfo, order.orderId)
+                                        },
                                     )
                                 }
                             }
@@ -473,7 +476,7 @@ private fun ProfileContentWithOrdersPreview() {
             ),
             onStartOrderClick = {},
             onOrderClick = {},
-            onOrderEditClick = {},
+            onOrderEditClick = { _, _ -> },
             onLogoutClick = {},
             onRetryClick = {},
         )
@@ -494,7 +497,7 @@ private fun ProfileContentEmptyOrdersPreview() {
             ),
             onStartOrderClick = {},
             onOrderClick = {},
-            onOrderEditClick = {},
+            onOrderEditClick = { _, _ -> },
             onLogoutClick = {},
             onRetryClick = {},
         )
@@ -515,7 +518,7 @@ private fun ProfileContentErrorPreview() {
             ),
             onStartOrderClick = {},
             onOrderClick = {},
-            onOrderEditClick = {},
+            onOrderEditClick = { _, _ -> },
             onLogoutClick = {},
             onRetryClick = {},
         )

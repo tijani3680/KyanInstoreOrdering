@@ -13,9 +13,9 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
 import com.kyansoftco.instore.ordering.core.ui.util.toUiText
-import com.kyansoftco.instore.ordering.feature.cart.api.R
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScannedProductToCart
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DecrementItemQuantity
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteItem
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DismissScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.IncrementItemQuantity
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Init
@@ -23,6 +23,7 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.ResetLo
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SetItemQuantity
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitOrder
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.ClearScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetCartSyncing
@@ -30,17 +31,16 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetCu
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetLoading
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetProductScanned
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetShoppingCart
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetSubmitting
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartState.ShowOrderCart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class OrderCartViewModel @Inject constructor(
@@ -89,7 +89,11 @@ class OrderCartViewModel @Inject constructor(
                 quantity = action.quantity,
             )
 
+            is DeleteItem -> handleDeleteItem(action.itemId)
+
             ResetLocalChanges -> handleResetLocalChanges()
+
+            SubmitOrder -> handleSubmitOrder(currentState)
 
             DismissScannedProduct -> changeState(ClearScannedProduct)
 
@@ -168,10 +172,46 @@ class OrderCartViewModel @Inject constructor(
         }
     }
 
+    private suspend fun handleDeleteItem(itemId: Long) {
+        val customer = activeCustomer ?: return
+        orderCartRepository.setItemQuantity(
+            customer = customer,
+            itemId = itemId,
+            quantity = BigDecimal.ZERO,
+        ).onFailure { error ->
+            emitError(error)
+        }
+    }
+
     private suspend fun handleResetLocalChanges() {
         val customer = activeCustomer ?: return
         orderCartRepository.resetLocalChanges(customer.nationalId).onFailure { error ->
             emitError(error)
+        }
+    }
+
+    private suspend fun handleSubmitOrder(currentState: OrderCartState) {
+        val showState = currentState as? ShowOrderCart ?: return
+        if (!showState.canSubmitOrder) return
+
+        val customer = activeCustomer ?: showState.customerInfo ?: return
+        val cart = showState.shoppingCart
+
+        changeState(SetSubmitting(true))
+        try {
+            val result = if (showState.hasExistingServerOrder) {
+                // TODO: فراخوانی API به‌روزرسانی / ویرایش سفارش موجود برای customer و آیتم‌های تغییر‌یافته/حذف‌شده
+                orderCartRepository.clearCart(customer.nationalId)
+            } else {
+                // TODO: فراخوانی API ثبت سفارش جدید برای customer و آیتم‌های سبد خرید
+                orderCartRepository.clearCart(customer.nationalId)
+            }
+
+            result.onFailure { error ->
+                emitError(error)
+            }
+        } finally {
+            changeState(SetSubmitting(false))
         }
     }
 

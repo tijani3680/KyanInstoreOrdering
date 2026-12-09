@@ -36,6 +36,7 @@ import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeTe
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedButton
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
+import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.OrderStatus
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
@@ -56,7 +57,7 @@ internal fun OrderSummaryCard(
     expanded: Boolean,
     onExpandToggle: () -> Unit,
     onClick: () -> Unit,
-    onEditClick: () -> Unit,
+    onEditClick: (CustomerInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = KyanTheme.dimens
@@ -186,7 +187,9 @@ internal fun OrderSummaryCard(
                     OrderActionsBar(
                         isEditable = isEditable,
                         onViewClick = onClick,
-                        onEditClick = onEditClick,
+                        onEditClick = {
+                            onEditClick(order.customerInfo)
+                        },
                     )
                 }
             }
@@ -219,14 +222,24 @@ private fun OrderActionsBar(
                 modifier = Modifier.weight(1f),
                 container = KyanButtonDefaults.orangeGradient(),
                 text = { ActionLabel(stringResource(R.string.feature_profile_api_action_edit)) },
-                leadingIcon = { Icon(imageVector = AppIcons.EditActionIcon, contentDescription = null) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = AppIcons.EditActionIcon,
+                        contentDescription = null,
+                    )
+                },
             )
 
             KyanOutlinedButton(
                 onClick = onViewClick,
                 modifier = Modifier.weight(1f),
                 text = { ActionLabel(stringResource(R.string.feature_profile_api_action_view)) },
-                leadingIcon = { Icon(imageVector = AppIcons.ViewActionIcon, contentDescription = null) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = AppIcons.ViewActionIcon,
+                        contentDescription = null,
+                    )
+                },
             )
         } else {
             KyanButton(
@@ -234,7 +247,12 @@ private fun OrderActionsBar(
                 modifier = Modifier.fillMaxWidth(),
                 container = KyanButtonDefaults.navyGradient(),
                 text = { ActionLabel(stringResource(R.string.feature_profile_api_action_view)) },
-                leadingIcon = { Icon(imageVector = AppIcons.ViewActionIcon, contentDescription = null) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = AppIcons.ViewActionIcon,
+                        contentDescription = null,
+                    )
+                },
             )
         }
     }

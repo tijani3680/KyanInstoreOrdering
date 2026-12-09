@@ -10,10 +10,12 @@ import com.kyansoftco.instore.ordering.core.database.dao.CartDao
 import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.database.util.DatabaseTransactionRunner
 import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
+import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.OrderStatus
 import com.kyansoftco.instore.ordering.core.model.ProductModel
+import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
@@ -21,6 +23,8 @@ import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -30,6 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 
 internal class DefaultOrderCartRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val userDataRepository: UserDataRepository,
     private val transactionRunner: DatabaseTransactionRunner,
     private val cartDao: CartDao,
     private val coreNetworkDataSource: CoreNetworkDataSource,
@@ -81,7 +86,6 @@ internal class DefaultOrderCartRepository @Inject constructor(
             orderData = "2026-12-01T13:20:12.5611699+03:30",
             orderStatus = OrderStatus.PAID,
         ),
-        // نام و مبلغ بلند برای تست کوتاه شدن متن
         OrderHistoryModel(
             orderId = "fake-4",
             customerInfo = CustomerInfo(
@@ -141,16 +145,20 @@ internal class DefaultOrderCartRepository @Inject constructor(
         currentOperatorName: String,
     ): Result<Unit> = withContext(ioDispatcher) {
         runCatching {
+            val userSession = userDataRepository.getUserProfile().filterNotNull().first()
+            val effectiveOperatorName = currentOperatorName.ifBlank { userSession.username }
+
             delay(1.seconds)
 
             // TODO: جایگزین کردن با فراخوانی واقعی سرور بر اساس customer.nationalId
             val remoteOrders = fakeServerOrderLines(
                 customerId = customer.customerId,
-                currentOperatorName = currentOperatorName,
+                currentOperatorName = effectiveOperatorName,
+                userSession = userSession,
             )
 
             val serverEntities: List<CartItemEntity> = remoteOrders.map { remoteLine ->
-                val editable = remoteLine.sellerName == currentOperatorName
+                val editable = remoteLine.sellerName == effectiveOperatorName
                 val lineItem = CartLineItem(
                     itemId = remoteLine.itemId,
                     barcode = remoteLine.barcode,
@@ -172,6 +180,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
                 lineItem.asEntity(
                     customer = customer,
                     initialServerQuantity = remoteLine.quantity,
+                    displayOrderTime = remoteLine.updatedAtMillis ?: 0L,
                 )
             }
 
@@ -193,8 +202,10 @@ internal class DefaultOrderCartRepository @Inject constructor(
     private fun fakeServerOrderLines(
         customerId: Long?,
         currentOperatorName: String,
+        userSession: UserSession,
     ): List<FakeServerOrderLine> {
-        val otherSellerName = if (currentOperatorName == "باجه ۱") "باجه ۲" else "باجه ۱"
+        val otherVendorOne = if (userSession.operatorId == 2) "سارا کاظمی" else "امیرحسین مرادی"
+        val otherVendorTwo = "حسین کریمی"
         val baseTime = 1_764_580_000_000L
 
         return when (customerId) {
@@ -224,10 +235,9 @@ internal class DefaultOrderCartRepository @Inject constructor(
                     onSalePrice = null,
                     onSalePriceEndDate = null,
                     quantity = BigDecimal(1),
-                    sellerName = otherSellerName,
+                    sellerName = currentOperatorName,
                     updatedAtMillis = baseTime + 2_000L,
                 ),
-
                 FakeServerOrderLine(
                     orderItemId = 1003L,
                     itemId = 103L,
@@ -239,24 +249,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
                     onSalePrice = BigDecimal(7500000),
                     onSalePriceEndDate = "2026-12-20",
                     quantity = BigDecimal(1),
-                    sellerName = otherSellerName,
-                    updatedAtMillis = baseTime + 3_000L,
-                ),
-            )
-
-            4400193994757 -> listOf(
-                FakeServerOrderLine(
-                    orderItemId = 1003L,
-                    itemId = 103L,
-                    barcode = "6260123400103",
-                    itemName = "هودی بافت ضخیم تک‌رنگ",
-                    imageUrl = null,
-                    consumerPrice = BigDecimal(9500000),
-                    permanentPrice = BigDecimal(8500000),
-                    onSalePrice = BigDecimal(7500000),
-                    onSalePriceEndDate = "2026-12-20",
-                    quantity = BigDecimal(1),
-                    sellerName = currentOperatorName,
+                    sellerName = otherVendorOne,
                     updatedAtMillis = baseTime + 3_000L,
                 ),
                 FakeServerOrderLine(
@@ -269,13 +262,56 @@ internal class DefaultOrderCartRepository @Inject constructor(
                     permanentPrice = BigDecimal(240000000),
                     onSalePrice = null,
                     onSalePriceEndDate = null,
-                    quantity = BigDecimal(2),
-                    sellerName = otherSellerName,
+                    quantity = BigDecimal(1),
+                    sellerName = otherVendorTwo,
                     updatedAtMillis = baseTime + 4_000L,
                 ),
             )
 
-            else -> emptyList()
+            else -> listOf(
+                FakeServerOrderLine(
+                    orderItemId = 2001L,
+                    itemId = 201L,
+                    barcode = "6260123400201",
+                    itemName = "ست ورزشی باشگاهی مردانه",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(48000000),
+                    permanentPrice = BigDecimal(45000000),
+                    onSalePrice = BigDecimal(39000000),
+                    onSalePriceEndDate = "2026-12-30",
+                    quantity = BigDecimal(1),
+                    sellerName = currentOperatorName,
+                    updatedAtMillis = baseTime + 1_000L,
+                ),
+                FakeServerOrderLine(
+                    orderItemId = 2002L,
+                    itemId = 202L,
+                    barcode = "6260123400202",
+                    itemName = "قمقمه استیل ۶۰۰ میلی‌لیتری",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(18000000),
+                    permanentPrice = BigDecimal(16500000),
+                    onSalePrice = null,
+                    onSalePriceEndDate = null,
+                    quantity = BigDecimal(2),
+                    sellerName = otherVendorOne,
+                    updatedAtMillis = baseTime + 2_000L,
+                ),
+                FakeServerOrderLine(
+                    orderItemId = 2003L,
+                    itemId = 203L,
+                    barcode = "6260123400203",
+                    itemName = "جوراب ساق‌بلند ورزشی",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(4500000),
+                    permanentPrice = BigDecimal(4000000),
+                    onSalePrice = null,
+                    onSalePriceEndDate = null,
+                    quantity = BigDecimal(1),
+                    sellerName = otherVendorTwo,
+                    updatedAtMillis = baseTime + 3_000L,
+                ),
+            )
         }
     }
 
@@ -295,7 +331,11 @@ internal class DefaultOrderCartRepository @Inject constructor(
             )
             transactionRunner {
                 cartDao.addOrIncrementEditableItem(
-                    newItem = line.asEntity(customer = customer, initialServerQuantity = null),
+                    newItem = line.asEntity(
+                        customer = customer,
+                        initialServerQuantity = null,
+                        displayOrderTime = now,
+                    ),
                     now = now,
                 )
             }
@@ -320,6 +360,20 @@ internal class DefaultOrderCartRepository @Inject constructor(
         }.mapToAppException()
     }
 
+    override suspend fun deleteItem(customer: CustomerInfo, itemId: Long): Result<Unit> =
+        withContext(ioDispatcher) {
+            runCatching {
+                val now = System.currentTimeMillis()
+                transactionRunner {
+                    cartDao.deleteEditableItem(
+                        customerNationalId = customer.nationalId,
+                        itemId = itemId,
+                        now = now,
+                    )
+                }
+            }.mapToAppException()
+        }
+
     override suspend fun resetLocalChanges(nationalId: String): Result<Unit> =
         withContext(ioDispatcher) {
             runCatching {
@@ -328,6 +382,18 @@ internal class DefaultOrderCartRepository @Inject constructor(
                 }
             }.mapToAppException()
         }
+
+    override suspend fun submitCart(cart: ShoppingCart): Result<Unit> = withContext(ioDispatcher) {
+        runCatching {
+            if (!cart.hasLocalChanges) return@runCatching
+
+            if (cart.hasExistingServerOrder) {
+                // TODO: فراخوانی API ویرایش / به‌روزرسانی سفارش موجود در سرور
+            } else {
+                // TODO: فراخوانی API ثبت سفارش جدید در سرور
+            }
+        }.mapToAppException()
+    }
 
     override suspend fun clearCart(nationalId: String): Result<Unit> = withContext(ioDispatcher) {
         runCatching {

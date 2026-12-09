@@ -68,6 +68,10 @@ data class CartLineItem(
     val totalPrice: BigDecimal
         get() = grossTotal.subtract(discountAmount).max(BigDecimal.ZERO)
 
+    /** آیا آیتم سروریِ متعلق به همین باجه به صورت منطقی حذف شده است؟ */
+    val isMarkedForDeletion: Boolean
+        get() = isEditable && source == CartItemSource.SERVER && quantity.compareTo(BigDecimal.ZERO) == 0
+
     companion object {
         /** کلید ردیف‌های خود اپراتور (قابل ویرایش). */
         const val SELF_LINE_KEY = "self"
