@@ -52,6 +52,8 @@ internal enum class KnownApiError(val errorName: String) {
     PageNumberAndPageSizeShouldBeFill("GetSalesMateItemError.PageNumberAndPageSizeShouldBeFill"),
     RetailStoreNotActive("GetSalesMateItemError.RetailStoreNotActive"),
 
+    // Create customer
+    CustomerAlreadyExistsWithThisPhoneNumber("CreateCustomerCommandError.CustomerAlreadyExistsWithThisPhoneNumber"),
     ;
 
     companion object {

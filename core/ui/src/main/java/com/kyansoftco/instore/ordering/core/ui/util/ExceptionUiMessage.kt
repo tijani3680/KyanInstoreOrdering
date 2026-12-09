@@ -3,6 +3,7 @@ package com.kyansoftco.instore.ordering.core.ui.util
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.BarcodeNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerAlreadyExistsWithThisPhoneNumber
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceIsNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceNotConfiguredException
@@ -87,6 +88,7 @@ fun AppException.toUiText(): String = when (this) {
     is SaleInventoryNotDefined -> UiExceptionMessage.SALE_INVENTORY_NOT_DEFINED
     is TemplateIdMismatch -> UiExceptionMessage.TEMPLATE_ID_MISMATCH
     is RetailStoreNotActive -> UiExceptionMessage.RETAIL_STORE_NOT_ACTIVE
+    is CustomerAlreadyExistsWithThisPhoneNumber -> UiExceptionMessage.CUSTOMER_ALREADY_EXISTS_WITH_THIS_PHONE_NUMBER
 }
 
 internal object UiExceptionMessage {
@@ -143,4 +145,6 @@ internal object UiExceptionMessage {
     const val SALE_INVENTORY_NOT_DEFINED = "انبار فروش برای این فروشگاه تعریف نشده است."
     const val TEMPLATE_ID_MISMATCH = "الگوی انتخاب شده با کالای موردنظر مطابقت ندارد."
     const val RETAIL_STORE_NOT_ACTIVE = "فروشگاه فعال نمی باشد."
+    const val CUSTOMER_ALREADY_EXISTS_WITH_THIS_PHONE_NUMBER =
+        "مشتری با این شماره تلفن قبلاً ثبت شده است."
 }

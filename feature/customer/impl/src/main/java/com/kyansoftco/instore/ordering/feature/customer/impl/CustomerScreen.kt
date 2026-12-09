@@ -1,7 +1,9 @@
 package com.kyansoftco.instore.ordering.feature.customer.impl
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,10 +26,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -239,17 +244,50 @@ private fun CreateCustomerButton(
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
-    val tileContainer = KyanButtonDefaults.orangeGradient()
+
+    val cardShape = remember(dimens.radiusLarge) { RoundedCornerShape(dimens.radiusLarge) }
+    val tileShape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
+
+    val cardBrush = remember(colorScheme.secondary, colorScheme.surface) {
+        Brush.horizontalGradient(
+            listOf(
+                colorScheme.secondary.copy(alpha = 0.08f),
+                colorScheme.surface,
+            ),
+        )
+    }
+    val tileBrush = remember(colorScheme.secondary) {
+        Brush.linearGradient(
+            listOf(
+                colorScheme.secondary.copy(alpha = 0.18f),
+                colorScheme.secondary.copy(alpha = 0.06f),
+            ),
+        )
+    }
+    val trailingBadgeBrush = remember(colorScheme.secondary) {
+        Brush.linearGradient(
+            listOf(
+                colorScheme.secondary.copy(alpha = 0.14f),
+                colorScheme.secondary.copy(alpha = 0.05f),
+            ),
+        )
+    }
 
     KyanOutlinedCard(
         onClick = onClick,
+        shape = cardShape,
+        border = BorderStroke(
+            width = dimens.borderWidth,
+            color = colorScheme.secondary.copy(alpha = 0.28f),
+        ),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(cardBrush)
                 .heightIn(min = dimens.minTouchTargetSize)
-                .padding(dimens.paddingMedium),
+                .padding(horizontal = dimens.paddingMedium, vertical = dimens.paddingSmall),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
         ) {
@@ -257,18 +295,26 @@ private fun CreateCustomerButton(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(dimens.iconTileSize)
-                    .clip(CircleShape)
-                    .background(tileContainer.toBrush()),
+                    .clip(tileShape)
+                    .background(tileBrush)
+                    .border(
+                        width = dimens.borderWidth,
+                        color = colorScheme.secondary.copy(alpha = 0.22f),
+                        shape = tileShape,
+                    ),
             ) {
                 Icon(
                     imageVector = AppIcons.PersonAdd,
                     contentDescription = null,
-                    tint = tileContainer.contentColor,
+                    tint = colorScheme.secondary,
                     modifier = Modifier.size(dimens.iconSizeSmall),
                 )
             }
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall / 2),
+            ) {
                 Text(
                     text = stringResource(string.feature_customer_api_create_customer_button),
                     style = typography.titleSmall,
@@ -290,12 +336,25 @@ private fun CreateCustomerButton(
                 )
             }
 
-            Icon(
-                imageVector = AppIcons.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(dimens.iconSizeSmall),
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(dimens.iconSizeMedium)
+                    .clip(CircleShape)
+                    .background(trailingBadgeBrush)
+                    .border(
+                        width = dimens.borderWidth,
+                        color = colorScheme.secondary.copy(alpha = 0.2f),
+                        shape = CircleShape,
+                    ),
+            ) {
+                Icon(
+                    imageVector = AppIcons.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = colorScheme.secondary,
+                    modifier = Modifier.size(dimens.iconSizeSmall),
+                )
+            }
         }
     }
 }

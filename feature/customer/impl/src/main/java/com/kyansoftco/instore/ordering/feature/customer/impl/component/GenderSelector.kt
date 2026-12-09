@@ -37,6 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -56,29 +58,13 @@ import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.customer.api.R.string
 
 private const val SELECTED_CONTAINER_ALPHA = 0.08f
+private const val SELECTED_GRADIENT_START_ALPHA = 0.14f
+private const val SELECTED_GRADIENT_END_ALPHA = 0.04f
+private const val UNSELECTED_CONTAINER_ALPHA = 0.55f
+private const val UNSELECTED_ICON_BG_ALPHA = 0.7f
 private const val SELECTED_BORDER_MULTIPLIER = 1.5f
 private const val CHECK_ICON_RATIO = 0.65f
 
-// =============================================================================
-// COMPONENT
-// =============================================================================
-
-/**
- * Required single choice between the genders, drawn as two side-by-side selectable cards with an
- * icon, the label and a check badge on the selected one.
- *
- * Nothing is preselected, and a selection can't be cleared, only changed. Pass [errorMessage] to
- * show the "required" state: the message appears under the cards and the unselected cards get an
- * error border. The cards are as tall as the form's text fields, so the form lines up.
- *
- * Accessibility: the cards form a radio group; each one reads as "label, radio button, selected".
- * Layout direction is respected: in RTL the first option is on the right.
- *
- * @param selected current choice; `null` = nothing chosen yet.
- * @param onSelect called with the tapped gender (also when it is already selected).
- * @param enabled when false the cards ignore taps (e.g. while the form is submitting).
- * @param errorMessage message shown under the cards; `null` hides it.
- */
 @Composable
 fun GenderSelector(
     selected: Gender?,
@@ -95,7 +81,7 @@ fun GenderSelector(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
-        verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
     ) {
         Text(
             text = stringResource(string.feature_customer_api_gender_label),
@@ -141,10 +127,6 @@ fun GenderSelector(
     }
 }
 
-// =============================================================================
-// PRIVATE PARTS
-// =============================================================================
-
 @Composable
 private fun GenderOptionCard(
     gender: Gender,
@@ -159,14 +141,13 @@ private fun GenderOptionCard(
     val colorScheme = MaterialTheme.colorScheme
 
     val shape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
-    // Same height rule as the form's text fields.
     val cardHeight = maxOf(TextFieldDefaults.MinHeight, dimens.defaultButtonHeight)
 
     val containerColor by animateColorAsState(
         targetValue = if (isSelected) {
             colorScheme.primary.copy(alpha = SELECTED_CONTAINER_ALPHA).compositeOver(colorScheme.surface)
         } else {
-            colorScheme.surface
+            colorScheme.surfaceContainerLow.copy(alpha = UNSELECTED_CONTAINER_ALPHA)
         },
         label = "GenderOptionContainer",
     )
@@ -174,7 +155,7 @@ private fun GenderOptionCard(
         targetValue = when {
             isSelected -> colorScheme.primary
             isError -> colorScheme.error
-            else -> colorScheme.outline
+            else -> colorScheme.outlineVariant
         },
         label = "GenderOptionBorder",
     )
@@ -183,7 +164,7 @@ private fun GenderOptionCard(
         label = "GenderOptionBorderWidth",
     )
     val iconContainerColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.surfaceContainerHigh,
+        targetValue = if (isSelected) colorScheme.primary else colorScheme.surfaceContainerHigh.copy(alpha = UNSELECTED_ICON_BG_ALPHA),
         label = "GenderOptionIconContainer",
     )
     val iconTint by animateColorAsState(
@@ -195,38 +176,54 @@ private fun GenderOptionCard(
         label = "GenderOptionLabel",
     )
 
+    val selectedBrush = remember(colorScheme.primary) {
+        Brush.horizontalGradient(
+            listOf(
+                colorScheme.primary.copy(alpha = SELECTED_GRADIENT_START_ALPHA),
+                colorScheme.primary.copy(alpha = SELECTED_GRADIENT_END_ALPHA),
+            ),
+        )
+    }
+
     Box(
         modifier = modifier
             .heightIn(min = cardHeight)
             .clip(shape)
             .background(containerColor)
+            .then(
+                if (isSelected) {
+                    Modifier.background(selectedBrush)
+                } else {
+                    Modifier
+                },
+            )
             .border(width = borderWidth, color = borderColor, shape = shape)
             .selectable(
                 selected = isSelected,
                 enabled = enabled,
                 role = Role.RadioButton,
                 onClick = onClick,
-            ),
+            )
+            .padding(horizontal = dimens.paddingMedium, vertical = dimens.paddingSmall),
+        contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = dimens.paddingSmall, vertical = dimens.paddingSmall),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
         ) {
             Box(
                 modifier = Modifier
-                    .size(dimens.iconSizeSmall + dimens.paddingSmall * 2)
+                    .size(dimens.iconSizeMedium)
                     .clip(CircleShape)
                     .background(iconContainerColor),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = gender.icon(),
-                    contentDescription = null, // the card's label carries the meaning
+                    contentDescription = null,
                     tint = iconTint,
-                    modifier = Modifier.size(dimens.iconSizeSmall),
+                    modifier = Modifier.size(dimens.iconSizeExtraSmall),
                 )
             }
 
@@ -237,19 +234,16 @@ private fun GenderOptionCard(
                 color = labelColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
-        }
 
-        AnimatedVisibility(
-            visible = isSelected,
-            enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
-            exit = scaleOut() + fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(dimens.paddingExtraSmall),
-        ) {
-            SelectedCheckBadge()
+            AnimatedVisibility(
+                visible = isSelected,
+                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+                exit = scaleOut() + fadeOut(),
+            ) {
+                SelectedCheckBadge()
+            }
         }
     }
 }
@@ -286,11 +280,6 @@ private fun Gender.icon(): ImageVector = when (this) {
     Gender.FEMALE -> AppIcons.Female
 }
 
-// =============================================================================
-// PREVIEWS
-// =============================================================================
-
-/** All previews run in RTL (Persian) so the layout matches the real app. */
 @Composable
 private fun GenderSelectorPreviewContainer(
     modifier: Modifier = Modifier,
@@ -321,27 +310,22 @@ private fun GenderSelectorPreviewContainer(
     }
 }
 
-/** هیچ‌کدام انتخاب نشده. */
 @DevicePreviews
 @Composable
 private fun GenderSelectorEmptyPreview() = GenderSelectorPreviewContainer()
 
-/** مرد انتخاب شده. */
 @DevicePreviews
 @Composable
 private fun GenderSelectorMalePreview() = GenderSelectorPreviewContainer(selected = Gender.MALE)
 
-/** زن انتخاب شده. */
 @DevicePreviews
 @Composable
 private fun GenderSelectorFemalePreview() = GenderSelectorPreviewContainer(selected = Gender.FEMALE)
 
-/** بعد از ثبت بدون انتخاب: بوردر قرمز و پیام خطا. */
 @DevicePreviews
 @Composable
 private fun GenderSelectorErrorPreview() = GenderSelectorPreviewContainer(showError = true)
 
-/** در حال ثبت: انتخاب قفل است ولی انتخاب فعلی دیده می‌شود. */
 @DevicePreviews
 @Composable
 private fun GenderSelectorDisabledPreview() = GenderSelectorPreviewContainer(
@@ -349,7 +333,6 @@ private fun GenderSelectorDisabledPreview() = GenderSelectorPreviewContainer(
     enabled = false,
 )
 
-/** عرض خیلی کم: متن کارت‌ها کوتاه می‌شود و آیکون سر جایش می‌ماند. */
 @DevicePreviews
 @Composable
 private fun GenderSelectorNarrowPreview() = GenderSelectorPreviewContainer(

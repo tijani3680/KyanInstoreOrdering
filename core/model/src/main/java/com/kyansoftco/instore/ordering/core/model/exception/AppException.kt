@@ -64,6 +64,10 @@ sealed class AppException(cause: Throwable? = null) : Exception(cause) {
     class PageNumberAndPageSizeShouldBeFill(cause: Throwable? = null) : AppException(cause)
     class RetailStoreNotActive(cause: Throwable? = null) : AppException(cause)
 
+    // Create Customer
+
+    class CustomerAlreadyExistsWithThisPhoneNumber(cause: Throwable? = null) : AppException(cause)
+
     /** A 400 whose errorName matched nothing known, or any other unrecognized HTTP code. */
     class ServerError(val httpCode: Int, cause: Throwable? = null) : AppException(cause)
 

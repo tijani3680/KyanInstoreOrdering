@@ -22,10 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,19 +50,11 @@ private data class OrderStatusVisuals(
     val cardBorder: BorderStroke? = null,
 )
 
-/**
- * کارت خلاصه‌ی یک سفارش: نام مشتری، اطلاعات جانبی، مبلغ و نشان وضعیت.
- *
- * با کلیک روی کارت، نوار عملیات (با انیمیشن) باز می‌شود و با کلیک دوباره روی کارت بسته می‌شود:
- * - وضعیت «در انتظار پرداخت»: دکمه‌های «ویرایش» و «مشاهده»
- * - سایر وضعیت‌ها: فقط دکمه‌ی «مشاهده»
- *
- * @param onClick عملیات مشاهده‌ی سفارش (فقط با دکمه‌ی «مشاهده» اجرا می‌شود)
- * @param onEditClick عملیات ویرایش سفارش (فقط برای وضعیت «در انتظار پرداخت» در دسترس است)
- */
 @Composable
 internal fun OrderSummaryCard(
     order: OrderHistoryModel,
+    expanded: Boolean,
+    onExpandToggle: () -> Unit,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -75,7 +63,6 @@ internal fun OrderSummaryCard(
     val colorScheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(dimens.radiusExtraLarge)
 
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val isEditable = order.orderStatus == OrderStatus.PENDING_PAYMENT
     val metaInfo = rememberOrderMetaInfo(order)
 
@@ -106,7 +93,7 @@ internal fun OrderSummaryCard(
     }
 
     KyanElevatedCard(
-        onClick = { expanded = !expanded },
+        onClick = onExpandToggle,
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.elevatedCardColors(
@@ -126,7 +113,6 @@ internal fun OrderSummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // ستون راست (در RTL): نام مشتری + اطلاعات جانبی
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -149,7 +135,6 @@ internal fun OrderSummaryCard(
                     )
                 }
 
-                // ستون چپ (در RTL): قیمت + بج وضعیت
                 Column(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
@@ -184,14 +169,12 @@ internal fun OrderSummaryCard(
                 }
             }
 
-            // نوار عملیات: فقط بعد از کلیک روی کارت باز می‌شود
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // جداکننده‌ی ظریف بین اطلاعات و نوار عملیات
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -211,11 +194,6 @@ internal fun OrderSummaryCard(
     }
 }
 
-/**
- * نوار عملیات پایین کارت (با استفاده از کامپوننت‌های دکمه‌ی دیزاین‌سیستم).
- * - قابل ویرایش: «ویرایش» (دکمه‌ی اصلی، نارنجی) + «مشاهده» (دکمه‌ی خطی)، هر دو با عرض برابر
- * - فقط نمایش: «مشاهده» با عرض کامل
- */
 @Composable
 private fun OrderActionsBar(
     isEditable: Boolean,
@@ -236,7 +214,6 @@ private fun OrderActionsBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isEditable) {
-            // دکمه‌ی اصلی: ویرایش (هم‌رنگ با کادر کارت در انتظار پرداخت)
             KyanButton(
                 onClick = onEditClick,
                 modifier = Modifier.weight(1f),
@@ -245,7 +222,6 @@ private fun OrderActionsBar(
                 leadingIcon = { Icon(imageVector = AppIcons.EditActionIcon, contentDescription = null) },
             )
 
-            // دکمه‌ی ثانویه: مشاهده
             KyanOutlinedButton(
                 onClick = onViewClick,
                 modifier = Modifier.weight(1f),
@@ -253,7 +229,6 @@ private fun OrderActionsBar(
                 leadingIcon = { Icon(imageVector = AppIcons.ViewActionIcon, contentDescription = null) },
             )
         } else {
-            // فقط نمایش: یک دکمه‌ی تمام‌عرض
             KyanButton(
                 onClick = onViewClick,
                 modifier = Modifier.fillMaxWidth(),
@@ -288,6 +263,8 @@ private fun OrderSummaryCardPreview() {
             ProfilePreviewOrders.forEach { order ->
                 OrderSummaryCard(
                     order = order,
+                    expanded = false,
+                    onExpandToggle = {},
                     onClick = {},
                     onEditClick = {},
                 )

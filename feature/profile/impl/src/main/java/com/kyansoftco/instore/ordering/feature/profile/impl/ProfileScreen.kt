@@ -4,6 +4,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +35,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -47,6 +50,7 @@ import androidx.compose.ui.util.lerp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanLoadingOverlay
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
@@ -80,27 +84,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-// =============================================================================
-// CONSTANTS
-// =============================================================================
-
 private const val BUTTON_ANIMATION_DURATION_MS = 300
 private const val BUTTON_SHOW_DELAY_MS = 250L
 private const val BUTTON_HIDDEN_SCALE = 0.92f
-
-// حداکثر ارتفاع کارت خالی = topBarHeight × این ضریب (جا برای ایلاستریشن + متن)
 private const val EMPTY_CARD_MAX_HEIGHT_FACTOR = 6f
+private const val OVERLAY_SCRIM_ALPHA = 0.28f
 
 private const val TAG_START_BUTTON = "profile_start_order_button"
 private const val TAG_ORDERS_LIST = "profile_orders_list"
 private const val TAG_EMPTY_STATE = "profile_empty_orders_card"
 private const val TAG_LOADING = "profile_loading"
 private const val TAG_ERROR_STATE = "profile_error_state"
-private const val TAG_RETRY_BUTTON = "profile_retry_button"
-
-// =============================================================================
-// SCREEN
-// =============================================================================
 
 @Composable
 fun ProfileScreen(
@@ -216,10 +210,6 @@ fun ProfileScreen(
     }
 }
 
-// =============================================================================
-// CONTENT
-// =============================================================================
-
 @Composable
 internal fun ProfileContent(
     uiState: ProfileState.ShowProfile,
@@ -235,13 +225,18 @@ internal fun ProfileContent(
 
     SetKyanFooter(includeUser = true, includeStore = true)
 
-    if (uiState.isLoading) {
+    val hasOrders = uiState.orders.isNotEmpty()
+    val showFullScreenLoading = uiState.isLoading && !hasOrders
+    val showOverlayLoading = uiState.isLoading && hasOrders
+
+    if (showFullScreenLoading) {
         KyanFullScreenLoading(modifier = modifier.testTag(TAG_LOADING))
         return
     }
 
     val listState = rememberLazyListState()
     val isButtonVisible = rememberIsButtonVisible(listState)
+    var expandedOrderId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val buttonProgress = animateFloatAsState(
         targetValue = if (isButtonVisible.value) 1f else 0f,
@@ -257,109 +252,132 @@ internal fun ProfileContent(
     val buttonReservedHeight = with(density) { buttonHeightPx.toDp() }
 
     RtlContent {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // هدر پروفایل ثابت در بالا؛ سایر بخش‌ها زیر آن اسکرول می‌شوند
-            ProfileHeader(
-                userName = uiState.operatorUserName,
-                isLoggingOut = uiState.isLoggingOut,
-                onLogoutClick = onLogoutClick,
-            )
-
-            BoxWithConstraints(
+        Box(modifier = modifier.fillMaxSize()) {
+            Column(
                 modifier = Modifier
-                    .widthIn(max = dimens.maxContentWidth)
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = dimens.paddingLarge),
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val availableHeight = maxHeight
+                ProfileHeader(
+                    userName = uiState.operatorUserName,
+                    isLoggingOut = uiState.isLoggingOut,
+                    onLogoutClick = onLogoutClick,
+                )
 
-                LazyColumn(
-                    state = listState,
+                BoxWithConstraints(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .testTag(TAG_ORDERS_LIST),
-                    contentPadding = PaddingValues(
-                        top = dimens.paddingMedium,
-                        bottom = dimens.paddingMedium + buttonReservedHeight,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                        .widthIn(max = dimens.maxContentWidth)
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = dimens.paddingLarge),
                 ) {
-                    item(key = "orders_section_header") {
-                        OrdersSectionHeader(
-                            orderCount = uiState.orders.size,
-                            modifier = Modifier.padding(bottom = dimens.paddingExtraSmall),
-                        )
-                    }
+                    val availableHeight = maxHeight
 
-                    when {
-                        uiState.isError -> {
-                            item(key = "orders_error_state") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = availableHeight * 0.55f),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    KyanErrorState(
-                                        onRetryClick = onRetryClick,
-                                        isDisabled = uiState.isLoggingOut,
-                                        modifier = Modifier.testTag(TAG_ERROR_STATE),
-                                    )
-                                }
-                            }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag(TAG_ORDERS_LIST),
+                        contentPadding = PaddingValues(
+                            top = dimens.paddingMedium,
+                            bottom = dimens.paddingMedium + buttonReservedHeight,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                    ) {
+                        item(key = "orders_section_header") {
+                            OrdersSectionHeader(
+                                orderCount = uiState.orders.size,
+                                modifier = Modifier.padding(bottom = dimens.paddingExtraSmall),
+                            )
                         }
 
-                        uiState.orders.isEmpty() -> {
-                            item(key = "orders_empty_state") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = availableHeight * 0.55f),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    EmptyOrdersCard(
+                        when {
+                            uiState.isError -> {
+                                item(key = "orders_error_state") {
+                                    Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(max = dimens.topBarHeight * EMPTY_CARD_MAX_HEIGHT_FACTOR)
-                                            .testTag(TAG_EMPTY_STATE),
+                                            .heightIn(min = availableHeight * 0.55f),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        KyanErrorState(
+                                            onRetryClick = onRetryClick,
+                                            isDisabled = uiState.isLoggingOut,
+                                            modifier = Modifier.testTag(TAG_ERROR_STATE),
+                                        )
+                                    }
+                                }
+                            }
+
+                            uiState.orders.isEmpty() -> {
+                                item(key = "orders_empty_state") {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = availableHeight * 0.55f),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        EmptyOrdersCard(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(max = dimens.topBarHeight * EMPTY_CARD_MAX_HEIGHT_FACTOR)
+                                                .testTag(TAG_EMPTY_STATE),
+                                        )
+                                    }
+                                }
+                            }
+
+                            else -> {
+                                items(
+                                    items = uiState.orders,
+                                    key = { it.orderId },
+                                ) { order ->
+                                    OrderSummaryCard(
+                                        order = order,
+                                        expanded = expandedOrderId == order.orderId,
+                                        onExpandToggle = {
+                                            expandedOrderId =
+                                                if (expandedOrderId == order.orderId) null else order.orderId
+                                        },
+                                        onClick = { onOrderClick(order.orderId) },
+                                        onEditClick = { onOrderEditClick(order.orderId) },
                                     )
                                 }
                             }
                         }
+                    }
 
-                        else -> {
-                            items(
-                                items = uiState.orders,
-                                key = { it.orderId },
-                            ) { order ->
-                                OrderSummaryCard(
-                                    order = order,
-                                    onClick = { onOrderClick(order.orderId) },
-                                    onEditClick = { onOrderEditClick(order.orderId) },
-                                )
-                            }
-                        }
+                    if (isButtonComposed) {
+                        StartOrderFloatingButton(
+                            progress = { buttonProgress.value },
+                            enabled = !uiState.isLoggingOut &&
+                                isButtonVisible.value &&
+                                !uiState.isCheckingDeviceValidation &&
+                                !uiState.isLoading,
+                            isLoading = uiState.isCheckingDeviceValidation,
+                            onClick = onStartOrderClick,
+                            onHeightChanged = { buttonHeightPx = it },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = dimens.paddingMedium),
+                        )
                     }
                 }
+            }
 
-                if (isButtonComposed) {
-                    StartOrderFloatingButton(
-                        progress = { buttonProgress.value },
-                        enabled = !uiState.isLoggingOut && isButtonVisible.value && !uiState.isCheckingDeviceValidation,
-                        isLoading = uiState.isCheckingDeviceValidation,
-                        onClick = onStartOrderClick,
-                        onHeightChanged = { buttonHeightPx = it },
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = dimens.paddingMedium),
-                    )
-                }
+            if (showOverlayLoading) {
+                KyanLoadingOverlay(
+                    backgroundColor = MaterialTheme.colorScheme.scrim.copy(alpha = OVERLAY_SCRIM_ALPHA),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(TAG_LOADING)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {},
+                        ),
+                )
             }
         }
     }
@@ -423,7 +441,6 @@ private fun StartOrderFloatingButton(
     }
 }
 
-/** هنگام اسکرول false می‌شود و پس از توقف اسکرول + [BUTTON_SHOW_DELAY_MS] دوباره true می‌شود. */
 @Composable
 private fun rememberIsButtonVisible(listState: LazyListState): State<Boolean> {
     val isVisible = remember { mutableStateOf(true) }
@@ -441,10 +458,6 @@ private fun rememberIsButtonVisible(listState: LazyListState): State<Boolean> {
 
     return isVisible
 }
-
-// =============================================================================
-// PREVIEWS
-// =============================================================================
 
 @DevicePreviews
 @Composable
@@ -499,24 +512,6 @@ private fun ProfileContentErrorPreview() {
                 isLoggingOut = false,
                 operatorUserName = "سارا محمدی",
                 orders = emptyList(),
-            ),
-            onStartOrderClick = {},
-            onOrderClick = {},
-            onOrderEditClick = {},
-            onLogoutClick = {},
-            onRetryClick = {},
-        )
-    }
-}
-
-@DevicePreviews
-@Composable
-private fun ProfileContentLoadingPreview() {
-    KyanTheme {
-        ProfileContent(
-            uiState = ProfileState.ShowProfile(
-                isLoading = true,
-                operatorUserName = "سارا محمدی",
             ),
             onStartOrderClick = {},
             onOrderClick = {},

@@ -3,6 +3,7 @@ package com.kyansoftco.instore.ordering.core.data.exception
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.BarcodeNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerAlreadyExistsWithThisPhoneNumber
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceIsNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId
@@ -142,4 +143,6 @@ private fun KnownApiError.toAppException(cause: Throwable): AppException = when 
     KnownApiError.PageNumberAndPageSizeShouldBeFill -> PageNumberAndPageSizeShouldBeFill()
 
     KnownApiError.RetailStoreNotActive -> RetailStoreNotActive()
+
+    KnownApiError.CustomerAlreadyExistsWithThisPhoneNumber -> CustomerAlreadyExistsWithThisPhoneNumber()
 }

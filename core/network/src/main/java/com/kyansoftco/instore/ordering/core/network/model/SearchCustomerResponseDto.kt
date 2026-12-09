@@ -13,5 +13,4 @@ data class SearchCustomerResponseDto(
     @SerialName("lastName") val lastName: String = "",
     @SerialName("phoneNumber") val phoneNumber: String = "",
     @SerialName("nationalSecurityCode") val nationalSecurityCode: String = "",
-    @SerialName("externalNumber") val externalNumber: String = "",
 )
