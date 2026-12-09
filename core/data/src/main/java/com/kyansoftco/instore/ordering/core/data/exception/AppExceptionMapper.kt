@@ -22,6 +22,7 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsN
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.LocalDateTimeIsDifferentWithServerDateTime
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.MatchedItemPropertyNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoBookedOrderFoundForCustomer
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OperatorDoesNotAssignedToTargetRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDateInFuture
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.PageNumberAndPageSizeShouldBeFill
@@ -145,4 +146,6 @@ private fun KnownApiError.toAppException(cause: Throwable): AppException = when 
     KnownApiError.RetailStoreNotActive -> RetailStoreNotActive()
 
     KnownApiError.CustomerAlreadyExistsWithThisPhoneNumber -> CustomerAlreadyExistsWithThisPhoneNumber()
+
+    KnownApiError.NoBookedOrderFoundForCustomer -> NoBookedOrderFoundForCustomer()
 }

@@ -23,6 +23,7 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsN
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.LocalDateTimeIsDifferentWithServerDateTime
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.MatchedItemPropertyNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoBookedOrderFoundForCustomer
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoInternet
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OperatorDoesNotAssignedToTargetRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDateInFuture
@@ -89,6 +90,7 @@ fun AppException.toUiText(): String = when (this) {
     is TemplateIdMismatch -> UiExceptionMessage.TEMPLATE_ID_MISMATCH
     is RetailStoreNotActive -> UiExceptionMessage.RETAIL_STORE_NOT_ACTIVE
     is CustomerAlreadyExistsWithThisPhoneNumber -> UiExceptionMessage.CUSTOMER_ALREADY_EXISTS_WITH_THIS_PHONE_NUMBER
+    is NoBookedOrderFoundForCustomer -> UiExceptionMessage.NO_BOOKED_ORDER_FOUND_FOR_CUSTOMER
 }
 
 internal object UiExceptionMessage {
@@ -147,4 +149,6 @@ internal object UiExceptionMessage {
     const val RETAIL_STORE_NOT_ACTIVE = "فروشگاه فعال نمی باشد."
     const val CUSTOMER_ALREADY_EXISTS_WITH_THIS_PHONE_NUMBER =
         "مشتری با این شماره تلفن قبلاً ثبت شده است."
+
+    const val NO_BOOKED_ORDER_FOUND_FOR_CUSTOMER = "سفارش ثبت شده ای برای این مشتری وجود ندارد."
 }

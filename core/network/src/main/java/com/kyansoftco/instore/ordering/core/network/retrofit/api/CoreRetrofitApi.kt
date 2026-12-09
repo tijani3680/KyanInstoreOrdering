@@ -1,9 +1,10 @@
 package com.kyansoftco.instore.ordering.core.network.retrofit.api
 
+import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
-import com.kyansoftco.instore.ordering.core.network.model.LoginRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
@@ -43,7 +44,21 @@ internal interface CoreRetrofitApi {
     suspend fun createCustomer(@Body request: CreateCustomerRequestDto): CreateCustomerResponseDto
 
     @POST("/api/crm/customer/get-paginated-active-by-custom-filter")
-    suspend fun searchCustomer(@Body request: SearchCustomerRequestDto): List<SearchCustomerResponseDto>
+    suspend fun searchCustomer(
+        @Body request: SearchCustomerRequestDto,
+    ): List<SearchCustomerResponseDto>
+
+    //
+
+    // region Order
+
+    @GET("/api/oms/custom-order/in-store/get-worker-daily-orders")
+    suspend fun getOrderHistory(): OrderHistoryResponseDto
+
+    @GET("api/oms/custom-order/in-store/get-customer-last-booked-order/{customerId}")
+    suspend fun getCustomerLastBookedOrder(
+        @Path("customerId") customerId: Long,
+    ): BookedOrderResponseDto
 
     // endregion
 }

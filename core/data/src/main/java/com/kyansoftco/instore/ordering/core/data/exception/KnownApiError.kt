@@ -54,6 +54,10 @@ internal enum class KnownApiError(val errorName: String) {
 
     // Create customer
     CustomerAlreadyExistsWithThisPhoneNumber("CreateCustomerCommandError.CustomerAlreadyExistsWithThisPhoneNumber"),
+
+    // Order
+    NoBookedOrderFoundForCustomer("InStoreOrderCommandErrors.NoBookedOrderFoundForCustomer"),
+
     ;
 
     companion object {
