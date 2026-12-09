@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -69,6 +70,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 object AppIcons {
 
     val Add = Rounded.Add
+    val Group = Rounded.Group
     val Remove = Rounded.Remove
     val Phone = Rounded.Phone
     val DeleteOutline = Icons.Outlined.DeleteOutline

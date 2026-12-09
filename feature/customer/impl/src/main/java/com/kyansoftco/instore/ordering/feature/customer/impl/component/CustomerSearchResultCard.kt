@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanElevatedCard
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
@@ -139,14 +140,12 @@ fun CustomerSearchResultCard(
                         )
                     }
 
-                    Text(
+                    KyanMarqueeText(
                         text = customer.fullName,
                         style = typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = colorScheme.onSurface,
                         textAlign = TextAlign.Start,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 

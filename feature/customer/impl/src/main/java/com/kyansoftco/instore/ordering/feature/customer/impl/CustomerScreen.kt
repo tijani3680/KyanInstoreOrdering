@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedCard
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
@@ -393,10 +394,8 @@ private fun CustomerBottomBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
                 ) {
-                    Text(
+                    KyanMarqueeText(
                         text = buttonText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                     Icon(
                         imageVector = AppIcons.KeyboardArrowRight,

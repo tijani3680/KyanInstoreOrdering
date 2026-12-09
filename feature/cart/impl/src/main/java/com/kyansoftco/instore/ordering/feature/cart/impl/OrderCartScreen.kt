@@ -341,33 +341,9 @@ fun OrderCartContent(
 
 @Composable
 private fun CartLoadingStage(modifier: Modifier = Modifier) {
-    val dimens = LocalAppDimensions.current
-    val colorScheme = MaterialTheme.colorScheme
-    val stageShape = remember(dimens.radiusLarge) {
-        RoundedCornerShape(dimens.radiusLarge)
-    }
-    val stageBrush = remember(colorScheme.primaryContainer, colorScheme.surfaceContainerLowest) {
-        Brush.verticalGradient(
-            listOf(
-                colorScheme.primaryContainer.copy(alpha = STAGE_TOP_ALPHA),
-                colorScheme.surfaceContainerLowest,
-            ),
-        )
-    }
-    val stageBorder = remember(colorScheme.outlineVariant, dimens.borderWidth) {
-        BorderStroke(
-            width = dimens.borderWidth,
-            color = colorScheme.outlineVariant.copy(alpha = STAGE_BORDER_ALPHA),
-        )
-    }
-
     Box(
         modifier = modifier
-            .fillMaxSize()
-            .clip(stageShape)
-            .background(stageBrush)
-            .border(stageBorder, stageShape)
-            .padding(dimens.paddingMedium),
+            .fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
         KyanCircularProgressIndicator()

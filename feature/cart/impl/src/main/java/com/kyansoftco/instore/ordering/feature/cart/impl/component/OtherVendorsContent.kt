@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -48,17 +48,15 @@ import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.text.NumberFormat
 
 // Header
-private const val HEADER_START_ALPHA = 0.14f
-private const val HEADER_END_ALPHA = 0.03f
-private const val HEADER_DECOR_ALPHA = 0.06f
-private const val HEADER_TILE_GLOW_ALPHA = 0.35f
-private const val HEADER_TILE_START_ALPHA = 0.95f
-private const val HEADER_TILE_END_ALPHA = 0.7f
-private val HeaderTileElevation = 8.dp
+private const val HEADER_START_ALPHA = 0.10f
+private const val HEADER_END_ALPHA = 0.02f
+private const val HEADER_DECOR_ALPHA = 0.05f
+private const val HEADER_ICON_BG_ALPHA = 0.14f
+private const val HEADER_ICON_BORDER_ALPHA = 0.25f
 
 // Read-only badge + count pill
-private const val PILL_CONTAINER_ALPHA = 0.12f
-private const val PILL_BORDER_ALPHA = 0.30f
+private const val PILL_CONTAINER_ALPHA = 0.10f
+private const val PILL_BORDER_ALPHA = 0.24f
 
 // Rows
 private const val ROW_TINT_ALPHA = 0.04f
@@ -72,9 +70,8 @@ private val LockBadgeSize = 18.dp
 private val LockBadgeIconSize = 10.dp
 
 /**
- * Sub-header of the "other vendors" part of the cart card: a glowing icon tile, the title with an
- * item-count pill, and a themed "read only" badge, on a soft secondary tint with faint corner
- * rings. No card chrome: it is a middle segment of the cart card (see [cartCardSection]).
+ * Sub-header of the "other vendors" part of the cart card: a clean vendor icon badge,
+ * the title with a compact item-count pill, and a themed "read only" badge.
  */
 @Composable
 internal fun OtherVendorsHeader(
@@ -84,22 +81,14 @@ internal fun OtherVendorsHeader(
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val typography = LocalAppTypography.current
-    val tileShape = remember(dimens.radiusMedium) {
-        androidx.compose.foundation.shape.RoundedCornerShape(dimens.radiusMedium)
+    val iconShape = remember(dimens.radiusMedium) {
+        RoundedCornerShape(dimens.radiusMedium)
     }
     val bgBrush = remember(colorScheme.secondary) {
         Brush.horizontalGradient(
             listOf(
                 colorScheme.secondary.copy(alpha = HEADER_START_ALPHA),
                 colorScheme.secondary.copy(alpha = HEADER_END_ALPHA),
-            ),
-        )
-    }
-    val tileBrush = remember(colorScheme.secondary) {
-        Brush.linearGradient(
-            listOf(
-                colorScheme.secondary.copy(alpha = HEADER_TILE_START_ALPHA),
-                colorScheme.secondary.copy(alpha = HEADER_TILE_END_ALPHA),
             ),
         )
     }
@@ -118,54 +107,56 @@ internal fun OtherVendorsHeader(
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall + dimens.paddingExtraSmall),
         ) {
-            // NOTE: اگر در AppIcons آیکون مناسب‌تری (مثل Storefront / People) دارید، اینجا عوضش کنید.
             Box(
                 modifier = Modifier
-                    .size(dimens.iconTileSize)
-                    .shadow(
-                        elevation = HeaderTileElevation,
-                        shape = tileShape,
-                        ambientColor = colorScheme.secondary.copy(alpha = HEADER_TILE_GLOW_ALPHA),
-                        spotColor = colorScheme.secondary.copy(alpha = HEADER_TILE_GLOW_ALPHA),
-                    )
-                    .clip(tileShape)
-                    .background(tileBrush),
+                    .size(dimens.iconSizeSmall + dimens.paddingSmall)
+                    .clip(iconShape)
+                    .background(colorScheme.secondary.copy(alpha = HEADER_ICON_BG_ALPHA))
+                    .border(
+                        width = dimens.borderWidth,
+                        color = colorScheme.secondary.copy(alpha = HEADER_ICON_BORDER_ALPHA),
+                        shape = iconShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = AppIcons.ShoppingCart,
+                    imageVector = AppIcons.Group,
                     contentDescription = null,
-                    tint = colorScheme.onSecondary,
-                    modifier = Modifier.size(dimens.iconSizeSmall),
+                    tint = colorScheme.secondary,
+                    modifier = Modifier.size(dimens.iconSizeExtraSmall),
                 )
             }
 
             Text(
                 text = stringResource(R.string.feature_cart_api_other_vendors_title),
                 style = typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
 
-            // Count pill (LTR digits stay readable in RTL because it is a single token).
             Box(
                 modifier = Modifier
                     .defaultMinSize(minWidth = dimens.iconSizeSmall, minHeight = dimens.iconSizeSmall)
                     .clip(CircleShape)
-                    .background(colorScheme.secondary)
+                    .background(colorScheme.secondary.copy(alpha = PILL_CONTAINER_ALPHA))
+                    .border(
+                        width = dimens.borderWidth,
+                        color = colorScheme.secondary.copy(alpha = PILL_BORDER_ALPHA),
+                        shape = CircleShape,
+                    )
                     .padding(horizontal = dimens.paddingSmall),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = countText,
-                    style = typography.labelLarge,
+                    style = typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = colorScheme.onSecondary,
+                    color = colorScheme.secondary,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,
@@ -195,7 +186,7 @@ private fun ReadOnlyBadge(modifier: Modifier = Modifier) {
             .clip(CircleShape)
             .background(colorScheme.secondary.copy(alpha = PILL_CONTAINER_ALPHA))
             .border(dimens.borderWidth, colorScheme.secondary.copy(alpha = PILL_BORDER_ALPHA), CircleShape)
-            .padding(horizontal = dimens.paddingMedium, vertical = dimens.paddingExtraSmall),
+            .padding(horizontal = dimens.paddingSmall + dimens.paddingExtraSmall, vertical = dimens.paddingExtraSmall),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
     ) {
@@ -207,7 +198,7 @@ private fun ReadOnlyBadge(modifier: Modifier = Modifier) {
         )
         Text(
             text = stringResource(R.string.feature_cart_api_read_only_badge),
-            style = LocalAppTypography.current.labelLarge,
+            style = LocalAppTypography.current.labelMedium,
             fontWeight = FontWeight.Bold,
             color = colorScheme.secondary,
             maxLines = 1,

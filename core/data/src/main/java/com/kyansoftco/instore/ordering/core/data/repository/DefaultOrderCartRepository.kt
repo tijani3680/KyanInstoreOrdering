@@ -145,7 +145,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
             // TODO: جایگزین کردن با فراخوانی واقعی سرور بر اساس customer.nationalId
             val remoteOrders = fakeServerOrderLines(
-                nationalId = customer.nationalId,
+                customerId = customer.customerId,
                 currentOperatorName = currentOperatorName,
             )
 
@@ -191,14 +191,14 @@ internal class DefaultOrderCartRepository @Inject constructor(
     }
 
     private fun fakeServerOrderLines(
-        nationalId: String,
+        customerId: Long?,
         currentOperatorName: String,
     ): List<FakeServerOrderLine> {
         val otherSellerName = if (currentOperatorName == "باجه ۱") "باجه ۲" else "باجه ۱"
         val baseTime = 1_764_580_000_000L
 
-        return when (nationalId) {
-            "6440015915" -> listOf(
+        return when (customerId) {
+            4400193994756 -> listOf(
                 FakeServerOrderLine(
                     orderItemId = 1001L,
                     itemId = 101L,
@@ -227,9 +227,24 @@ internal class DefaultOrderCartRepository @Inject constructor(
                     sellerName = otherSellerName,
                     updatedAtMillis = baseTime + 2_000L,
                 ),
+
+                FakeServerOrderLine(
+                    orderItemId = 1003L,
+                    itemId = 103L,
+                    barcode = "6260123400103",
+                    itemName = "هودی بافت ضخیم تک‌رنگ",
+                    imageUrl = null,
+                    consumerPrice = BigDecimal(9500000),
+                    permanentPrice = BigDecimal(8500000),
+                    onSalePrice = BigDecimal(7500000),
+                    onSalePriceEndDate = "2026-12-20",
+                    quantity = BigDecimal(1),
+                    sellerName = otherSellerName,
+                    updatedAtMillis = baseTime + 3_000L,
+                ),
             )
 
-            "6440015916" -> listOf(
+            4400193994757 -> listOf(
                 FakeServerOrderLine(
                     orderItemId = 1003L,
                     itemId = 103L,
@@ -244,9 +259,6 @@ internal class DefaultOrderCartRepository @Inject constructor(
                     sellerName = currentOperatorName,
                     updatedAtMillis = baseTime + 3_000L,
                 ),
-            )
-
-            "6440015917" -> listOf(
                 FakeServerOrderLine(
                     orderItemId = 1004L,
                     itemId = 104L,

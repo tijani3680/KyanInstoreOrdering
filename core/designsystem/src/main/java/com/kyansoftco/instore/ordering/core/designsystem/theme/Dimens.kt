@@ -25,7 +25,7 @@ data class AppDimensions(
     val edgeDialogWidth: Dp = 4.dp,
 
     val topBarHeight: Dp = 64.dp,
-    val minTouchTargetSize: Dp = 48.dp,
+    val minTouchTargetSize: Dp = 46.dp,
     val defaultButtonHeight: Dp = 48.dp,
     val isScrollableByDefault: Boolean = false,
     val maxContentWidth: Dp = 580.dp,
@@ -87,8 +87,8 @@ val CompactDimensions = AppDimensions(
 
     radiusExtraLarge = 16.dp,
     topBarHeight = 56.dp,
-    minTouchTargetSize = 48.dp,
-    defaultButtonHeight = 48.dp,
+    minTouchTargetSize = 40.dp,
+    defaultButtonHeight = 42.dp,
     isScrollableByDefault = true,
 
     maxContentWidth = 580.dp,
@@ -141,7 +141,7 @@ val MediumDimensions = AppDimensions(
     borderWidth = 1.dp,
 
     topBarHeight = 64.dp,
-    minTouchTargetSize = 48.dp,
+    minTouchTargetSize = 45.dp,
     defaultButtonHeight = 48.dp,
 
     isScrollableByDefault = true,
@@ -196,8 +196,8 @@ val ExpandedDimensions = AppDimensions(
     edgeDialogWidth = 6.dp,
 
     topBarHeight = 84.dp,
-    minTouchTargetSize = 68.dp,
-    defaultButtonHeight = 70.dp,
+    minTouchTargetSize = 55.dp,
+    defaultButtonHeight = 60.dp,
 
     isScrollableByDefault = true,
 
@@ -249,9 +249,8 @@ val LargeFormatDimensions = AppDimensions(
     edgeDialogWidth = 8.dp,
 
     topBarHeight = 96.dp,
-    minTouchTargetSize = 70.dp,
-    defaultButtonHeight = 70.dp,
-
+    minTouchTargetSize = 60.dp,
+    defaultButtonHeight = 65.dp,
     isScrollableByDefault = false,
 
     maxContentWidth = 1000.dp,
