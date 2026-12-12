@@ -9,21 +9,17 @@ sealed interface OrderCartState : State {
     data class ShowOrderCart(
         val isLoading: Boolean = false,
         val isCartSyncing: Boolean = false,
-        val isSubmitting: Boolean = false,
+        /**
+         * آیا سفارش‌های سرور برای این مشتری دست‌کم یک‌بار با موفقیت گرفته شده؟ تا آن موقع نمی‌دانیم
+         * اپراتور سفارش قبلی دارد یا نه، پس ثبت نهایی و اسکن/افزودن کالا نباید فعال باشند.
+         */
+        val hasSyncedServerOrders: Boolean = false,
+        val syncError: String? = null,
         val customerInfo: CustomerInfo? = null,
         val productModel: ProductModel? = null,
         val shoppingCart: ShoppingCart = ShoppingCart(),
     ) : OrderCartState {
-        val isCartEmpty: Boolean
-            get() = shoppingCart.isEmpty
-
-        val hasLocalChanges: Boolean
-            get() = shoppingCart.hasLocalChanges
-
-        val hasExistingServerOrder: Boolean
-            get() = shoppingCart.hasExistingServerOrder
-
-        val canSubmitOrder: Boolean
-            get() = hasLocalChanges && !isSubmitting && !isCartSyncing && !isLoading
+        val canScanOrModifyCart: Boolean
+            get() = hasSyncedServerOrders && !isCartSyncing && syncError == null
     }
 }

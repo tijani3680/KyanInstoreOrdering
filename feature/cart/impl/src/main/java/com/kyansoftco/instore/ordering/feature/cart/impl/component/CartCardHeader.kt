@@ -79,9 +79,9 @@ private const val DECOR_ALPHA = 0.05f
 private const val TILE_GLOW_ALPHA = 0.4f
 private val TileElevation = 10.dp
 
-// Reset button
-private const val RESET_CONTAINER_ALPHA = 0.45f
-private const val RESET_BORDER_ALPHA = 0.22f
+// Reset / restore cart button
+private const val RESET_CONTAINER_ALPHA = 0.14f
+private const val RESET_BORDER_ALPHA = 0.28f
 
 private const val COMPACT_HEADER_RATIO = 0.65f
 
@@ -89,20 +89,14 @@ private val MaxBadgeCount = BigDecimal(MAX_BADGE_COUNT)
 
 /**
  * Content of the cart card's header: a glowing cart icon tile with a bold count badge, the section
- * title, and (when [canReset]) a soft red "clear cart" button at the end.
+ * title, and (when [canReset]) a "restore cart" button at the end.
  *
  * It has no card chrome of its own: it is meant to sit inside the top segment of the cart card
- * (see [editableCartSection]), which provides the container, border and rounded corners.
+ * (see [cartCardSection]), which provides the container, border and rounded corners.
  *
  * Layout direction is respected automatically. The title ellipsizes before the reset button is
  * ever squeezed. On narrow widths the reset button collapses to a round icon (the label becomes
  * its content description).
- *
- * @param itemCount value shown in the badge: integers as-is, fractions with up to
- * [BADGE_MAX_FRACTION_DIGITS] digits, "99+" above [MAX_BADGE_COUNT]. The badge is hidden for 0.
- * Digits follow the current locale (e.g. Persian).
- * @param canReset whether the reset button is shown (animated).
- * @param onResetClick the reset button was tapped. No confirmation is shown here.
  */
 @Composable
 internal fun CartCardHeader(
@@ -203,7 +197,6 @@ private fun CartIconTile(
     val tileShape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
     val navyContainer = KyanButtonDefaults.navyGradient()
 
-    // اندازه‌ی تایل از touch target تم می‌آید (۴۸ تا ۷۰dp)، پس روی هر صفحه متناسب است.
     Box(
         modifier = modifier.size(dimens.minTouchTargetSize),
         contentAlignment = Alignment.Center,
@@ -233,7 +226,6 @@ private fun CartIconTile(
             visible = showBadge,
             enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
             exit = scaleOut() + fadeOut(),
-            // dp-based and RTL-aware: pushes the badge outward past the tile's top-end corner.
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = dimens.paddingExtraSmall * 2, y = -dimens.paddingExtraSmall * 2),
@@ -251,7 +243,6 @@ private fun CountBadge(
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
-    // Forced LTR so "99+" never flips to "+99" inside an RTL screen.
     val badgeTextStyle = LocalAppTypography.current.labelLarge.copy(textDirection = TextDirection.Ltr)
 
     Box(
@@ -293,8 +284,8 @@ private fun CountBadge(
 }
 
 /**
- * "Clear cart" action: a rounded rectangle with a soft red container, a solid red circle holding
- * the trash icon, and the label. Compact widths show only the round icon.
+ * "Restore cart" action: a rounded rectangle with a soft primary container, a solid circle holding
+ * the reset/refresh icon, and the label "بازگردانی کل سبد". Compact widths show only the round icon.
  */
 @Composable
 private fun ResetCartButton(
@@ -304,15 +295,15 @@ private fun ResetCartButton(
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
-    val label = stringResource(R.string.feature_cart_api_reset_cart)
+    val label = stringResource(R.string.feature_cart_api_restore_cart)
     val shape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
 
     Surface(
         onClick = onClick,
         shape = shape,
-        color = colorScheme.errorContainer.copy(alpha = RESET_CONTAINER_ALPHA),
-        contentColor = colorScheme.error,
-        border = BorderStroke(dimens.borderWidth, colorScheme.error.copy(alpha = RESET_BORDER_ALPHA)),
+        color = colorScheme.primary.copy(alpha = RESET_CONTAINER_ALPHA),
+        contentColor = colorScheme.primary,
+        border = BorderStroke(dimens.borderWidth, colorScheme.primary.copy(alpha = RESET_BORDER_ALPHA)),
         modifier = modifier
             .height(dimens.minTouchTargetSize)
             .then(if (isCompact) Modifier.width(dimens.minTouchTargetSize) else Modifier)
@@ -341,7 +332,7 @@ private fun ResetCartButton(
                     text = label,
                     style = LocalAppTypography.current.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = colorScheme.error,
+                    color = colorScheme.primary,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
@@ -360,13 +351,13 @@ private fun ResetIconCircle(modifier: Modifier = Modifier) {
         modifier = modifier
             .size(dimens.iconSizeMedium)
             .clip(CircleShape)
-            .background(colorScheme.error),
+            .background(colorScheme.primary),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = AppIcons.DeleteOutline,
+            imageVector = AppIcons.Refresh,
             contentDescription = null,
-            tint = colorScheme.onError,
+            tint = colorScheme.onPrimary,
             modifier = Modifier.size(dimens.iconSizeExtraSmall),
         )
     }
@@ -396,7 +387,6 @@ private fun rememberBadgeText(itemCount: BigDecimal): String {
 // PREVIEWS
 // =============================================================================
 
-/** All previews run in RTL (Persian) so the layout matches the real app. */
 @Composable
 private fun CartHeaderPreviewContainer(
     modifier: Modifier = Modifier,
@@ -425,7 +415,6 @@ private fun PreviewHeaderCard(
     }
 }
 
-/** حالت‌های مختلف تعداد: صحیح، اعشاری و بیش از ۹۹. */
 @DevicePreviews
 @Composable
 private fun CartCardHeaderPreview() {
@@ -436,7 +425,6 @@ private fun CartCardHeaderPreview() {
     }
 }
 
-/** بدون نشان تعداد و بدون دکمه‌ی ریست. */
 @DevicePreviews
 @Composable
 private fun CartCardHeaderEmptyPreview() {
@@ -445,7 +433,6 @@ private fun CartCardHeaderEmptyPreview() {
     }
 }
 
-/** عرض کم: دکمه‌ی ریست به دایره‌ی آیکون تبدیل می‌شود و عنوان کوتاه می‌شود. */
 @DevicePreviews
 @Composable
 private fun CartCardHeaderNarrowPreview() {

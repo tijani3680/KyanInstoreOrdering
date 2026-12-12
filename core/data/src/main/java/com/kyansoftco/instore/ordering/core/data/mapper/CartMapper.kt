@@ -7,6 +7,7 @@ import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import java.math.BigDecimal
 
+/** ترتیب ردیف‌ها همان ترتیب دائو است (جای ثابت)؛ این‌جا دوباره مرتب نمی‌شود. */
 fun List<CartItemEntity>.asShoppingCart(): ShoppingCart? {
     val latestEntity = maxByOrNull { it.effectiveUpdatedAt } ?: return null
     return ShoppingCart(
@@ -28,13 +29,17 @@ internal fun CartItemEntity.asExternalModel(): CartLineItem = CartLineItem(
     quantity = quantity,
     isEditable = isEditable,
     source = source,
+    workerId = workerId,
     orderItemId = orderItemId,
-    sellerName = sellerName,
+    workerName = workerName,
     serverUpdatedAt = serverUpdatedAt,
     localUpdatedAt = localUpdatedAt,
+    initialServerQuantity = initialServerQuantity,
+    isDeleted = isDeleted,
 )
 
 internal fun CartItemEntity.asCustomerInfo(): CustomerInfo = CustomerInfo(
+    customerId = customerId,
     firstName = customerFirstName,
     lastName = customerLastName,
     phoneNumber = customerPhoneNumber,
@@ -47,18 +52,20 @@ internal fun CartItemEntity.asCustomerInfo(): CustomerInfo = CustomerInfo(
 internal fun CartLineItem.asEntity(
     customer: CustomerInfo,
     initialServerQuantity: BigDecimal? = if (source == CartItemSource.SERVER) quantity else null,
-    displayOrderTime: Long = localUpdatedAt ?: serverUpdatedAt ?: 0L,
+    addedAt: Long = localUpdatedAt ?: serverUpdatedAt ?: 0L,
 ): CartItemEntity {
     require(isEditable || source == CartItemSource.SERVER) {
         "A read-only line must come from the server"
     }
     return CartItemEntity(
+        customerId = customer.customerId,
         customerNationalId = customer.nationalId,
         itemId = itemId,
         lineKey = lineKey,
         customerFirstName = customer.firstName,
         customerLastName = customer.lastName,
         customerPhoneNumber = customer.phoneNumber,
+        workerId = workerId,
         orderItemId = orderItemId,
         barcode = barcode,
         itemName = itemName,
@@ -72,7 +79,8 @@ internal fun CartLineItem.asEntity(
         source = source,
         serverUpdatedAt = serverUpdatedAt,
         localUpdatedAt = localUpdatedAt,
-        displayOrderTime = displayOrderTime,
-        sellerName = sellerName,
+        workerName = workerName,
+        addedAt = addedAt,
+        isDeleted = isDeleted,
     )
 }

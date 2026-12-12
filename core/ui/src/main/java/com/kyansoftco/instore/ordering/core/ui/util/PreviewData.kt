@@ -5,7 +5,10 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.GeneralTraitModel
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.ProductModel
+import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
+import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import java.math.BigDecimal
+import kotlin.Long
 
 object PreviewData {
 
@@ -15,6 +18,7 @@ object PreviewData {
             orderId = "fake-1",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
+                customerId = 10L,
                 firstName = "علی",
                 lastName = "رضایی",
                 nationalId = "6440015915",
@@ -32,6 +36,7 @@ object PreviewData {
             orderId = "fake-2",
             orderDate = "2026-12-01T18:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
+                customerId = 20L,
                 firstName = "مریم",
                 lastName = "احمدی",
                 nationalId = "6440015916",
@@ -49,6 +54,7 @@ object PreviewData {
             orderId = "fake-3",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
+                customerId = 30L,
                 firstName = "مینا",
                 lastName = "عبدی",
                 nationalId = "6440015917",
@@ -66,6 +72,7 @@ object PreviewData {
             orderId = "fake-4",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
+                customerId = 40L,
                 firstName = "پژمان",
                 lastName = "بازغی",
                 nationalId = "6440015918",
@@ -83,6 +90,7 @@ object PreviewData {
             orderId = "fake-5",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
+                customerId = 50L,
                 firstName = "زیبا",
                 lastName = "افشار",
                 nationalId = "6440015919",
@@ -100,6 +108,7 @@ object PreviewData {
             orderId = "fake-6",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
+                customerId = 60L,
                 firstName = "نیما",
                 lastName = "افشار",
                 nationalId = "6440015923",
@@ -116,6 +125,7 @@ object PreviewData {
     )
 
     val PreviewCustomerInfo: CustomerInfo = CustomerInfo(
+        customerId = 70L,
         firstName = "علی",
         lastName = "رضایی",
         phoneNumber = "09121234567",
@@ -139,5 +149,66 @@ object PreviewData {
             GeneralTraitModel(name = "رنگ", value = "سفید"),
         ),
         lastUpdateTime = 0L,
+    )
+
+    val PreviewServerLine = CartLineItem(
+        itemId = 102L,
+        barcode = "6260123400102",
+        itemName = "یخچال فریزر ساید ۳۲ فوت",
+        imageUrl = null,
+        consumerPrice = BigDecimal("660000000"),
+        permanentPrice = BigDecimal("640000000"),
+        onSalePrice = null,
+        onSalePriceEndDate = null,
+        shouldShowPrice = true,
+        quantity = BigDecimal(2),
+        isEditable = true,
+        source = CartItemSource.SERVER,
+        workerId = 1L,
+        workerName = "باجه ۱",
+        serverUpdatedAt = 1_764_500_000_000L,
+        initialServerQuantity = BigDecimal(2),
+    )
+
+    private fun previewLine(
+        itemId: Long,
+        name: String,
+        quantity: Int,
+        source: CartItemSource,
+        permanentPrice: String,
+        onSalePrice: String? = null,
+        localUpdatedAt: Long? = null,
+    ) = CartLineItem(
+        itemId = itemId,
+        barcode = "62601234$itemId",
+        itemName = name,
+        imageUrl = null,
+        consumerPrice = BigDecimal(permanentPrice),
+        permanentPrice = BigDecimal(permanentPrice),
+        onSalePrice = onSalePrice?.let(::BigDecimal),
+        onSalePriceEndDate = onSalePrice?.let { "2026-12-31T00:00:00" },
+        shouldShowPrice = true,
+        quantity = BigDecimal(quantity),
+        isEditable = true,
+        source = source,
+        workerId = 1L,
+        workerName = "باجه ۱",
+        serverUpdatedAt = if (source == CartItemSource.SERVER) 1_764_500_000_000L else null,
+        localUpdatedAt = localUpdatedAt,
+        initialServerQuantity = if (source == CartItemSource.SERVER) BigDecimal(quantity) else null,
+    )
+
+    val PreviewLines = listOf(
+        previewLine(2, "آب معدنی دماوند", 2, CartItemSource.LOCAL, "500000", "475000", localUpdatedAt = 1_764_580_000_000L),
+        previewLine(1, "کفش ورزشی پیاده‌روی مدل آرتا", 2, CartItemSource.SERVER, "135000000", "115000000"),
+        previewLine(3, "یخچال فریزر ساید ۳۲ فوت", 1, CartItemSource.SERVER, "640000000", localUpdatedAt = 1_764_590_000_000L)
+            .copy(isDeleted = true),
+    )
+
+    val PreviewVendorLines = listOf(
+        previewLine(11, "ماشین ظرفشویی ۱۴ نفره", 1, CartItemSource.SERVER, "280000000")
+            .copy(workerId = 2L, workerName = "مهدی تقوی", isEditable = false),
+        previewLine(12, "جاروبرقی صنعتی", 2, CartItemSource.SERVER, "45000000", "42000000")
+            .copy(workerId = 3L, workerName = "باجه ۳", isEditable = false),
     )
 }

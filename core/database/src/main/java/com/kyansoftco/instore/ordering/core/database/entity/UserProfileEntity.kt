@@ -8,6 +8,8 @@ import com.kyansoftco.instore.ordering.core.database.model.DeviceType
 data class UserProfileEntity(
     @PrimaryKey
     val operatorId: Int,
+    val workerId: Long,
+    val workerFullName: String,
     val username: String,
     val displayName: String,
     val deviceId: String,

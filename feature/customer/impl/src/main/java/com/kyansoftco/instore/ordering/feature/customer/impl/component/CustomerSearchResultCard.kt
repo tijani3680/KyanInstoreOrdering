@@ -298,6 +298,7 @@ private fun CustomerSearchResultCardPreviewContainer(
 }
 
 private val SampleCustomer = CustomerInfo(
+    customerId = 0L,
     firstName = "علی",
     lastName = "رضایی",
     phoneNumber = "09121234567",

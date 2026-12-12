@@ -10,37 +10,29 @@ import java.math.BigDecimal
 interface OrderCartRepository {
 
     suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>>
-//    suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto>
 
     fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart>
 
     suspend fun getLatestActiveCart(): ShoppingCart?
 
-    suspend fun refreshServerOrders(
-        customer: CustomerInfo,
-        currentOperatorName: String,
-    ): Result<Unit>
+    suspend fun refreshServerOrders(customer: CustomerInfo): Result<Unit>
 
     suspend fun addScannedProduct(
         customer: CustomerInfo,
         product: ProductModel,
-        operatorName: String,
     ): Result<Unit>
 
-    suspend fun setItemQuantity(
+    suspend fun adjustItemQuantity(
         customer: CustomerInfo,
         itemId: Long,
-        quantity: BigDecimal,
+        delta: BigDecimal,
     ): Result<Unit>
 
-    suspend fun resetLocalChanges(nationalId: String): Result<Unit>
+    suspend fun deleteItem(customer: CustomerInfo, itemId: Long): Result<Unit>
 
-    suspend fun clearCart(nationalId: String): Result<Unit>
+    suspend fun restoreItem(customer: CustomerInfo, itemId: Long): Result<Unit>
 
-    suspend fun submitCart(cart: ShoppingCart): Result<Unit>
+    suspend fun resetLocalChanges(customerId: Long): Result<Unit>
 
-    suspend fun deleteItem(
-        customer: CustomerInfo,
-        itemId: Long,
-    ): Result<Unit>
+    suspend fun clearCart(customerId: Long): Result<Unit>
 }

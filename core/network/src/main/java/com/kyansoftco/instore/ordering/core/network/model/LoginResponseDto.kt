@@ -12,6 +12,8 @@ data class LoginResponseDto(
     @SerialName("deviceSession") val deviceSession: String?,
     @SerialName("deviceName") val deviceName: String,
     @SerialName("operatorId") val operatorId: Int,
+    @SerialName("workerId") val workerId: Long,
+    @SerialName("workerFullName") val workerFullName: String,
     @SerialName("username") val username: String,
     @SerialName("accessToken") val accessToken: String,
     @SerialName("displayName") val displayName: String,

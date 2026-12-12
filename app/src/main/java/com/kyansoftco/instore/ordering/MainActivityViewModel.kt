@@ -74,7 +74,7 @@ class MainActivityViewModel @Inject constructor(
     }
 
     private fun UserSession.toFooterSession(): KioskFooterUserSession = KioskFooterUserSession(
-        userDisplayName = "کاربر: $displayName",
+        userDisplayName = "کاربر: $workerFullName",
         storeDisplayName = "فروشگاه: $targetRetailStoreName",
         rmcVersionName = "نسخه RMC: -",
         kioskVersionName = "نسخه دستگاه : ${BuildConfig.VERSION_NAME}",

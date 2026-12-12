@@ -17,9 +17,15 @@ data class CartLineItem(
     val isEditable: Boolean,
     val source: CartItemSource,
     val orderItemId: Long? = null,
-    val sellerName: String,
     val serverUpdatedAt: Long? = null,
     val localUpdatedAt: Long? = null,
+    val workerId: Long,
+    val workerName: String,
+
+    /** تعداد ثبت‌شده در سرور؛ فقط برای ردیف‌های سروری. */
+    val initialServerQuantity: BigDecimal? = null,
+    /** حذف منطقی: ردیف سروریِ حذف‌شده که تا ثبت نهایی (یا ریست/بازگردانی) در لیست می‌ماند. */
+    val isDeleted: Boolean = false,
 ) {
 
     /** زمان مؤثر: در صورت وجود تغییر یا ثبت لوکال، زمان لوکال اولویت دارد. */
@@ -35,7 +41,11 @@ data class CartLineItem(
      *   سفارش یک کالا را ثبت کرده باشند، ردیف‌ها روی هم نیفتند.
      */
     val lineKey: String
-        get() = if (isEditable) SELF_LINE_KEY else "$OTHER_LINE_KEY_PREFIX${orderItemId ?: sellerName}"
+        get() = if (isEditable) {
+            SELF_LINE_KEY
+        } else {
+            "$OTHER_LINE_KEY_PREFIX${workerId ?: orderItemId ?: workerName}"
+        }
 
     /** درصد تخفیف نسبت به قیمت فروشگاه؛ null اگر حراج ندارد یا قیمت فروشگاه صفر است. */
     val discountPercent: BigDecimal?
@@ -67,10 +77,6 @@ data class CartLineItem(
     /** مبلغ نهایی این ردیف پس از کسر تخفیف. */
     val totalPrice: BigDecimal
         get() = grossTotal.subtract(discountAmount).max(BigDecimal.ZERO)
-
-    /** آیا آیتم سروریِ متعلق به همین باجه به صورت منطقی حذف شده است؟ */
-    val isMarkedForDeletion: Boolean
-        get() = isEditable && source == CartItemSource.SERVER && quantity.compareTo(BigDecimal.ZERO) == 0
 
     companion object {
         /** کلید ردیف‌های خود اپراتور (قابل ویرایش). */

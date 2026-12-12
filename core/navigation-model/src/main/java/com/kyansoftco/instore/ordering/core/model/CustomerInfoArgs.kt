@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CustomerInfoArgs(
-    val customerId: Long? = null,
+    val customerId: Long,
     val gender: Gender? = null,
     val firstName: String,
     val lastName: String,

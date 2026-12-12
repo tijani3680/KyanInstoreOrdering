@@ -6,6 +6,8 @@ data class UserSession(
     val deviceSession: String?,
     val deviceName: String,
     val operatorId: Int,
+    val workerId: Long,
+    val workerFullName: String,
     val username: String,
     val accessToken: String,
     val displayName: String,

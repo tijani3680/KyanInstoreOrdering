@@ -64,5 +64,7 @@ data class BookedOrderItemDto(
     @SerialName("lineAmount") val lineAmount: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("unitAmount") val unitAmount: BigDecimal = BigDecimal.ZERO,
-    @SerialName("workerId") val workerId: Long? = null,
+    @SerialName("workerId") val workerId: Long,
+    @SerialName("workerName") val workerName: String = "",
+    @SerialName("workerLastUpdateDate") val workerLastUpdateDate: String = "",
 )

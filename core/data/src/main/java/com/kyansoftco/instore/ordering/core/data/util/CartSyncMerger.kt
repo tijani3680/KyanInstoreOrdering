@@ -16,11 +16,12 @@ internal data class CartSyncPlan(
  * قواعد:
  *  - ردیف‌های لوکالِ جدید (کالایی که سرور نمی‌شناسد) دست‌نخورده می‌مانند.
  *  - ردیف‌های فقط‌نمایشیِ باجه‌های دیگر: سرور منبع حقیقت است (جایگزین می‌شوند).
- *  - ردیف خودیِ سروری: تعداد جدید سرور + «تغییر لوکال» (افزایش/کاهش اپراتور) و زمان لوکال حفظ می‌شود.
+ *  - ردیف خودیِ سروری: تعداد جدید سرور + «تغییر لوکال» اپراتور؛ زمان لوکال و جای ردیف حفظ می‌شود.
+ *  - ردیف خودیِ حذف‌منطقی‌شده که هنوز در سرور هست: حذف‌شده می‌ماند (نیتِ کاربر)، با تعداد تازه‌ی سرور.
  *  - ردیف خودیِ لوکال که حالا سرور هم آن کالا را دارد: تعدادِ لوکال روی تعداد سرور اضافه می‌شود.
  *  - ردیف سروریِ قدیمی که دیگر در پاسخ سرور نیست: حذف می‌شود؛ مگر اینکه اپراتور رویش افزایش
  *    لوکال داشته باشد، که آن‌وقت به یک ردیف LOCAL تبدیل می‌شود تا اسکن‌هایش گم نشود.
- *  - چند ردیف خودیِ سرور برای یک کالا (مثلاً دو سفارش) قبل از ادغام جمع می‌شوند.
+ *  - چند ردیف خودیِ سرور برای یک کالا قبل از ادغام جمع می‌شوند.
  */
 internal object CartSyncMerger {
 
@@ -42,12 +43,13 @@ internal object CartSyncMerger {
             .filter { it.source == CartItemSource.SERVER && it.id !in freshIds }
             .forEach { stale ->
                 val delta = stale.localDelta()
-                if (stale.isEditable && delta.signum() > 0) {
+                if (stale.isEditable && !stale.isDeleted && delta.signum() > 0) {
                     upserts += stale.copy(
                         source = CartItemSource.LOCAL,
                         initialServerQuantity = null,
                         serverUpdatedAt = null,
                         quantity = delta,
+                        addedAt = stale.localUpdatedAt ?: stale.addedAt,
                     )
                 } else {
                     deletions += stale
@@ -68,11 +70,26 @@ internal object CartSyncMerger {
                 source = CartItemSource.SERVER,
                 serverUpdatedAt = group.maxOf { it.serverUpdatedAt ?: 0L }.takeIf { it > 0L },
                 localUpdatedAt = null,
+                addedAt = group.minOf { it.addedAt },
+                isDeleted = false,
             )
         }
 
-    /** مقدار تازه‌ی سرور + تغییر لوکالِ [current]؛ زمان لوکال حفظ می‌شود. */
+    /**
+     * مقدار تازه‌ی سرور + تغییر لوکالِ [current]. جای ردیف در لیست حفظ می‌شود، مگر اینکه ردیف
+     * قبلاً LOCAL بوده (ساعت دستگاه) و حالا سروری شده، که جایش را از زمان سرور می‌گیرد.
+     */
     private fun CartItemEntity.rebasedOnto(current: CartItemEntity): CartItemEntity {
+        val keptPosition = if (current.source == CartItemSource.SERVER) current.addedAt else addedAt
+
+        if (current.isDeleted) {
+            return copy(
+                isDeleted = true,
+                localUpdatedAt = current.localUpdatedAt,
+                addedAt = keptPosition,
+            )
+        }
+
         val delta = current.localDelta()
         return if (delta.signum() == 0) {
             this
@@ -80,6 +97,7 @@ internal object CartSyncMerger {
             copy(
                 quantity = quantity.add(delta).max(BigDecimal.ZERO),
                 localUpdatedAt = current.localUpdatedAt,
+                addedAt = keptPosition,
             )
         }
     }
@@ -91,8 +109,12 @@ internal object CartSyncMerger {
         else -> quantity.subtract(initialServerQuantity ?: quantity)
     }
 
-    private data class LineId(val itemId: Long, val lineKey: String)
+    private data class LineId(
+        val customerId: Long,
+        val itemId: Long,
+        val lineKey: String,
+    )
 
     private val CartItemEntity.id: LineId
-        get() = LineId(itemId, lineKey)
+        get() = LineId(customerId, itemId, lineKey)
 }

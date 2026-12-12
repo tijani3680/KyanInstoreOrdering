@@ -12,87 +12,83 @@ import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 
 /**
- * ترتیب نمایش: اول ردیف‌های سروری (به ترتیب زمان ثبت)، بعد ردیف‌های لوکال (به ترتیب اولین اسکن/ثبت).
- * تغییر تعداد (+ و -) روی displayOrderTime اثر نمی‌گذارد تا جای آیتم‌ها در لیست جابه‌جا نشود.
+ * ترتیب پایدار نمایش:
+ * 1) آیتم‌های جدید لوکال، 2) آیتم‌های سروریِ خودِ اپراتور، 3) آیتم‌های باجه‌های دیگر.
+ * مرتب‌سازی ثانویه فقط بر اساس [CartItemEntity.addedAt] است تا ویرایش تعداد یا حذف/بازگردانی جای ردیف را تغییر ندهد.
  */
-private const val ORDER_BY_STABLE_INSERTION =
-    "(source = 'LOCAL') ASC, displayOrderTime ASC, itemId ASC, lineKey ASC"
+private const val ORDER_BY_STABLE_POSITION =
+    "CASE WHEN source = 'LOCAL' THEN 0 WHEN lineKey = '${CartLineItem.SELF_LINE_KEY}' THEN 1 ELSE 2 END ASC, " +
+        "addedAt ASC, itemId ASC, lineKey ASC"
 
-/** ردیفی که اپراتور خودش اضافه یا ویرایش کرده است. */
+/** ردیفی که اپراتور به‌صورت محلی اضافه، ویرایش یا حذف منطقی کرده است. */
 private const val HAS_LOCAL_ACTIVITY = "(source = 'LOCAL' OR localUpdatedAt IS NOT NULL)"
 
-/** ردیف خودیِ اپراتور (قابل ویرایش). */
+/** ردیف متعلق به خودِ اپراتور (قابل ویرایش). */
 private const val IS_SELF_LINE = "lineKey = '${CartLineItem.SELF_LINE_KEY}'"
 
 @Dao
 interface CartDao {
 
-    /** مشاهده‌ی زنده‌ی آیتم‌های سبد خرید یک مشتری. */
+    /** جریان زنده آیتم‌های سبد یک مشتری (شامل ردیف‌های حذف منطقی‌شده). */
     @Query(
         """
         SELECT * FROM cart_items
-        WHERE customerNationalId = :customerNationalId
-        ORDER BY $ORDER_BY_STABLE_INSERTION
+        WHERE customerId = :customerId
+        ORDER BY $ORDER_BY_STABLE_POSITION
         """,
     )
-    fun observeItems(customerNationalId: String): Flow<List<CartItemEntity>>
+    fun observeItems(customerId: Long): Flow<List<CartItemEntity>>
 
-    /**
-     * آیا سبدِ نیمه‌کاره‌ای (با تغییر لوکال) وجود دارد؟ برای نویگیشن ابتدای اجرای اپ.
-     * سبدی که فقط از سرور آمده و اپراتور چیزی رویش تغییر نداده «فعال» حساب نمی‌شود.
-     */
+    /** آیا سبدی با تغییر محلی (نه صرفاً داده خام سرور) وجود دارد؟ */
     @Query("SELECT EXISTS(SELECT 1 FROM cart_items WHERE $HAS_LOCAL_ACTIVITY)")
     suspend fun hasActiveCart(): Boolean
 
-    /**
-     * سبدِ مشتریی که آخرین فعالیت لوکال را داشته (مثلاً بعد از خاموش و روشن شدن دستگاه).
-     * فقط زمان لوکال ملاک است، نه زمان سرور.
-     */
+    /** آیتم‌های سبدِ مشتریی که آخرین تغییر محلی را داشته است. */
     @Query(
         """
         SELECT * FROM cart_items
-        WHERE customerNationalId = (
-            SELECT customerNationalId FROM cart_items
+        WHERE customerId = (
+            SELECT customerId FROM cart_items
             WHERE $HAS_LOCAL_ACTIVITY
-            GROUP BY customerNationalId
+            GROUP BY customerId
             ORDER BY MAX(COALESCE(localUpdatedAt, 0)) DESC
             LIMIT 1
         )
-        ORDER BY $ORDER_BY_STABLE_INSERTION
+        ORDER BY $ORDER_BY_STABLE_POSITION
         """,
     )
     suspend fun getLatestActiveCartItems(): List<CartItemEntity>
 
-    /** همه‌ی ردیف‌های سبد یک مشتری (برای ادغام با پاسخ سرور). */
-    @Query("SELECT * FROM cart_items WHERE customerNationalId = :customerNationalId")
-    suspend fun getItems(customerNationalId: String): List<CartItemEntity>
+    /** تمام ردیف‌های سبد یک مشتری برای ادغام با پاسخ سرور. */
+    @Query("SELECT * FROM cart_items WHERE customerId = :customerId")
+    suspend fun getItems(customerId: Long): List<CartItemEntity>
 
-    /** ردیف خودیِ (قابل ویرایش) اپراتور برای این کالا، بر اساس کد ملی و itemId (نه بارکد). */
+    /** ردیف قابل ویرایش اپراتور برای یک کالا در سبد مشتری. */
     @Query(
         """
         SELECT * FROM cart_items
-        WHERE customerNationalId = :customerNationalId
+        WHERE customerId = :customerId
           AND itemId = :itemId
           AND $IS_SELF_LINE
         LIMIT 1
         """,
     )
     suspend fun findEditableItem(
-        customerNationalId: String,
+        customerId: Long,
         itemId: Long,
     ): CartItemEntity?
 
-    /** آیا چیزی برای ریست/آندو یا ثبت نهایی وجود دارد؟ */
+    /** وضعیت وجود تغییرات محلی برای مشتری. */
     @Query(
         """
         SELECT EXISTS(
             SELECT 1 FROM cart_items
-            WHERE customerNationalId = :customerNationalId
+            WHERE customerId = :customerId
               AND $HAS_LOCAL_ACTIVITY
         )
         """,
     )
-    fun observeHasLocalChanges(customerNationalId: String): Flow<Boolean>
+    fun observeHasLocalChanges(customerId: Long): Flow<Boolean>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: CartItemEntity)
@@ -103,13 +99,13 @@ interface CartDao {
     @Query(
         """
         DELETE FROM cart_items
-        WHERE customerNationalId = :customerNationalId
+        WHERE customerId = :customerId
           AND itemId = :itemId
           AND lineKey = :lineKey
         """,
     )
     suspend fun deleteItem(
-        customerNationalId: String,
+        customerId: Long,
         itemId: Long,
         lineKey: String,
     )
@@ -117,35 +113,37 @@ interface CartDao {
     @Query(
         """
         DELETE FROM cart_items
-        WHERE customerNationalId = :customerNationalId
+        WHERE customerId = :customerId
           AND source = 'LOCAL'
         """,
     )
-    suspend fun deleteLocalItems(customerNationalId: String)
+    suspend fun deleteLocalItems(customerId: Long)
 
-    /** تعداد ردیف‌های خودیِ سروری را به مقدار ثبت‌شده در سرور برمی‌گرداند و زمان لوکال را پاک می‌کند. */
+    /** بازگرداندن ردیف‌های سروریِ خودِ اپراتور به مقدار و وضعیت اولیه سرور. */
     @Query(
         """
         UPDATE cart_items
         SET quantity = initialServerQuantity,
-            localUpdatedAt = NULL
-        WHERE customerNationalId = :customerNationalId
+            localUpdatedAt = NULL,
+            isDeleted = 0
+        WHERE customerId = :customerId
           AND source = 'SERVER'
           AND $IS_SELF_LINE
           AND initialServerQuantity IS NOT NULL
-          AND localUpdatedAt IS NOT NULL
+          AND (localUpdatedAt IS NOT NULL OR isDeleted = 1)
         """,
     )
-    suspend fun restoreEditableServerQuantities(customerNationalId: String)
+    suspend fun restoreEditableServerQuantities(customerId: Long)
 
-    /** حذف کامل سبد خرید یک مشتری (پس از ثبت نهایی یا لغو سفارش). */
-    @Query("DELETE FROM cart_items WHERE customerNationalId = :customerNationalId")
-    suspend fun clearCustomerCart(customerNationalId: String)
+    /** حذف کامل سبد یک مشتری. */
+    @Query("DELETE FROM cart_items WHERE customerId = :customerId")
+    suspend fun clearCustomerCart(customerId: Long)
 
     /**
-     * اسکن کالا: اگر اپراتور برای این کالا ردیف خودی دارد (سروری یا لوکال) تعدادش به‌اندازه‌ی
-     * `newItem.quantity` زیاد می‌شود و زمان لوکال ست می‌شود؛ وگرنه [newItem] به‌عنوان ردیف لوکالِ
-     * جدید اضافه می‌شود. ردیف‌های باجه‌های دیگر هیچ‌وقت لمس نمی‌شوند.
+     * افزودن ردیف جدید لوکال یا افزایش تعداد ردیف موجودِ خودِ اپراتور به‌صورت اتمیک.
+     *
+     * @param newItem ردیف خودی با مقدار مثبت برای افزودن.
+     * @param now زمان فعلی به میلی‌ثانیه.
      */
     @Transaction
     suspend fun addOrIncrementEditableItem(
@@ -155,77 +153,108 @@ interface CartDao {
         require(newItem.isEditable) { "Only the operator's own line can be added or incremented" }
         require(newItem.quantity.signum() > 0) { "The quantity to add must be positive" }
 
-        val existing = findEditableItem(newItem.customerNationalId, newItem.itemId)
-        val result = existing?.copy(
-            quantity = existing.quantity.add(newItem.quantity),
-            localUpdatedAt = now,
-        )
-            ?: newItem.copy(
+        val existing = findEditableItem(newItem.customerId, newItem.itemId)
+        val result = when {
+            existing == null -> newItem.copy(
                 source = CartItemSource.LOCAL,
                 initialServerQuantity = null,
                 serverUpdatedAt = null,
                 localUpdatedAt = now,
-                displayOrderTime = now,
+                addedAt = now,
+                isDeleted = false,
             )
+
+            existing.isDeleted ->
+                existing
+                    .copy(isDeleted = false, quantity = newItem.quantity)
+                    .trackChange(now)
+
+            else ->
+                existing
+                    .copy(quantity = existing.quantity.add(newItem.quantity))
+                    .trackChange(now)
+        }
         upsert(result)
         return result
     }
 
-    /**
-     * تعیین تعداد ردیف خودی (دکمه‌های + و − یا ورود دستی).
-     * - تعداد منفی به صفر می‌رسد.
-     * - ردیف LOCAL که به صفر برسد حذف می‌شود.
-     * - ردیف سروری که به صفر برسد می‌ماند (با تعداد صفر)، تا ریست بتواند برش گرداند و ثبت نهایی
-     *   بداند باید آن را از سفارش سرور کم کند.
-     * - ردیف سروری که دوباره به تعداد اولیه‌ی سرور برسد، دیگر «تغییر لوکال» حساب نمی‌شود و
-     *   زمان لوکالش پاک می‌شود.
-     */
+    /** تغییر دلتایی تعداد ردیف خودی؛ مقدار صفر یا کمتر باعث حذف ردیف می‌شود. */
+    @Transaction
+    suspend fun adjustEditableQuantity(
+        customerId: Long,
+        itemId: Long,
+        delta: BigDecimal,
+        now: Long,
+    ) {
+        val existing = findEditableItem(customerId, itemId) ?: return
+        if (existing.isDeleted) return
+        applyQuantity(existing, existing.quantity.add(delta), now)
+    }
+
+    /** تنظیم مستقیم تعداد ردیف خودی؛ مقدار صفر یا کمتر باعث حذف ردیف می‌شود. */
     @Transaction
     suspend fun setEditableQuantity(
-        customerNationalId: String,
+        customerId: Long,
         itemId: Long,
         quantity: BigDecimal,
         now: Long,
     ) {
-        val existing = findEditableItem(customerNationalId, itemId) ?: return
-        val target = quantity.max(BigDecimal.ZERO)
-
-        when (existing.source) {
-            CartItemSource.LOCAL if target.signum() == 0 ->
-                deleteItem(existing.customerNationalId, existing.itemId, existing.lineKey)
-
-            CartItemSource.SERVER if existing.initialServerQuantity?.compareTo(target) == 0 ->
-                upsert(existing.copy(quantity = target, localUpdatedAt = null))
-
-            else -> upsert(existing.copy(quantity = target, localUpdatedAt = now))
-        }
+        val existing = findEditableItem(customerId, itemId) ?: return
+        if (existing.isDeleted) return
+        applyQuantity(existing, quantity, now)
     }
 
-    /**
-     * حذف یک ردیف خودی:
-     * - اگر LOCAL باشد از دیتابیس حذف می‌شود.
-     * - اگر SERVER باشد با quantity = 0 حذف منطقی می‌شود تا در UI نمایش داده شود و در ثبت نهایی به سرور ارسال شود.
-     */
+    /** حذف ردیف خودی: ردیف لوکال پاک می‌شود و ردیف سروری به حالت حذف منطقی درمی‌آید. */
     @Transaction
     suspend fun deleteEditableItem(
-        customerNationalId: String,
+        customerId: Long,
         itemId: Long,
         now: Long,
     ) {
-        setEditableQuantity(
-            customerNationalId = customerNationalId,
-            itemId = itemId,
-            quantity = BigDecimal.ZERO,
-            now = now,
-        )
+        val existing = findEditableItem(customerId, itemId) ?: return
+        if (existing.isDeleted) return
+        removeLine(existing, now)
     }
 
-    /**
-     * ریست: همه‌ی کالاهای لوکال حذف می‌شوند و کالاهای سروری با تعداد اولیه‌ی سرور می‌مانند.
-     */
+    /** بازگرداندن ردیف سروریِ حذف منطقی‌شده به حالت فعال. */
     @Transaction
-    suspend fun resetLocalChanges(customerNationalId: String) {
-        deleteLocalItems(customerNationalId)
-        restoreEditableServerQuantities(customerNationalId)
+    suspend fun restoreDeletedItem(
+        customerId: Long,
+        itemId: Long,
+        now: Long,
+    ) {
+        val existing = findEditableItem(customerId, itemId) ?: return
+        if (!existing.isDeleted) return
+        upsert(existing.copy(isDeleted = false).trackChange(now))
+    }
+
+    /** حذف تغییرات لوکال و بازگرداندن ردیف‌های سروری به وضعیت اولیه. */
+    @Transaction
+    suspend fun resetLocalChanges(customerId: Long) {
+        deleteLocalItems(customerId)
+        restoreEditableServerQuantities(customerId)
+    }
+}
+
+/** به‌روزرسانی [CartItemEntity.localUpdatedAt]؛ اگر ردیف سروری به حالت اولیه برگشته باشد، پاک می‌شود. */
+private fun CartItemEntity.trackChange(now: Long): CartItemEntity {
+    if (source != CartItemSource.SERVER) return copy(localUpdatedAt = now)
+    val isBackToServerState = !isDeleted && initialServerQuantity?.compareTo(quantity) == 0
+    return copy(localUpdatedAt = if (isBackToServerState) null else now)
+}
+
+private suspend fun CartDao.removeLine(line: CartItemEntity, now: Long) {
+    if (line.source == CartItemSource.LOCAL) {
+        deleteItem(line.customerId, line.itemId, line.lineKey)
+    } else {
+        upsert(line.copy(isDeleted = true).trackChange(now))
+    }
+}
+
+private suspend fun CartDao.applyQuantity(line: CartItemEntity, quantity: BigDecimal, now: Long) {
+    if (quantity.signum() <= 0) {
+        removeLine(line, now)
+    } else {
+        upsert(line.copy(quantity = quantity).trackChange(now))
     }
 }

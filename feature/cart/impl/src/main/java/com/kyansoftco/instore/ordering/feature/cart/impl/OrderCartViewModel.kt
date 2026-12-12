@@ -7,40 +7,49 @@ import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.ProductRepository
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.ProductModel
-import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
+import com.kyansoftco.instore.ordering.core.model.cart.toCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
 import com.kyansoftco.instore.ordering.core.ui.util.toUiText
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScannedProductToCart
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.CheckoutClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DecrementItemQuantity
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteItem
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DismissScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.IncrementItemQuantity
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Init
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.ResetLocalChanges
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SetItemQuantity
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.RestoreItem
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.RetryServerSync
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitOrder
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.NavigateToCheckout
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.ClearScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetCartSyncing
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetCustomerInfo
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetLoading
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetProductScanned
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetServerOrdersSynced
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetShoppingCart
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetSubmitting
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetSyncError
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartState.ShowOrderCart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+
+private const val TEST_SYNC_DELAY_SECONDS = 3
+private const val TEST_SYNC_ERROR_MESSAGE = "تست تست تست"
 
 @HiltViewModel
 class OrderCartViewModel @Inject constructor(
@@ -56,9 +65,6 @@ class OrderCartViewModel @Inject constructor(
     private var cartObserveJob: Job? = null
     private var activeCustomer: CustomerInfo? = null
 
-    // TODO: در صورت وجود شناسه/نام اپراتور لاگین‌شده در PreferencesDataSource، از آنجا بخوانید
-    private val currentOperatorName: String = "باجه ۱"
-
     override fun initialState(): OrderCartState = ShowOrderCart()
 
     override fun handleAction(
@@ -68,32 +74,35 @@ class OrderCartViewModel @Inject constructor(
         when (action) {
             is Init -> handleInit(action.customerInfo)
 
-            is SubmitBarcode -> handleBarcodeSubmitted(action.barcode)
+            RetryServerSync -> handleRetryServerSync()
 
-            is AddScannedProductToCart -> handleAddScannedProduct(action.productModel)
-
-            is IncrementItemQuantity -> handleStepQuantity(
+            is SubmitBarcode -> handleBarcodeSubmitted(
+                barcode = action.barcode,
                 currentState = currentState,
+            )
+
+            is AddScannedProductToCart -> handleAddScannedProduct(
+                productModel = action.productModel,
+                currentState = currentState,
+            )
+
+            is IncrementItemQuantity -> handleAdjustQuantity(
                 itemId = action.itemId,
                 delta = BigDecimal.ONE,
             )
 
-            is DecrementItemQuantity -> handleStepQuantity(
-                currentState = currentState,
+            is DecrementItemQuantity -> handleAdjustQuantity(
                 itemId = action.itemId,
                 delta = BigDecimal.ONE.negate(),
             )
 
-            is SetItemQuantity -> handleSetItemQuantity(
-                itemId = action.itemId,
-                quantity = action.quantity,
-            )
-
             is DeleteItem -> handleDeleteItem(action.itemId)
+
+            is RestoreItem -> handleRestoreItem(action.itemId)
 
             ResetLocalChanges -> handleResetLocalChanges()
 
-            SubmitOrder -> handleSubmitOrder(currentState)
+            CheckoutClicked -> handleCheckoutClicked(currentState)
 
             DismissScannedProduct -> changeState(ClearScannedProduct)
 
@@ -104,22 +113,53 @@ class OrderCartViewModel @Inject constructor(
     private suspend fun handleInit(customerInfo: CustomerInfo) {
         activeCustomer = customerInfo
         changeState(SetCustomerInfo(customerInfo))
-        startHardwareScannerListening()
-        observeCartForCustomer(customerInfo)
+        syncServerOrders(customerInfo = customerInfo)
+    }
 
-        if (customerInfo.nationalId.isBlank()) return
+    private suspend fun handleRetryServerSync() {
+        val customer = activeCustomer ?: return
+        syncServerOrders(customerInfo = customer)
+    }
+
+    /**
+     * همگام‌سازی سفارش‌ها از سرور.
+     * تنها پس از موفقیت، شنونده دیتای لوکال و اسکنر فعال و `hasSyncedServerOrders = true` می‌شوند.
+     */
+    private suspend fun syncServerOrders(customerInfo: CustomerInfo) {
+        cartObserveJob?.cancel()
+        stopHardwareScannerListening()
+        changeState(SetSyncError(null))
+        changeState(SetServerOrdersSynced(false))
+
+        if (customerInfo.customerId <= 0L) {
+            // مشتری بدون شناسه معتبر سفارش قبلی ندارد؛ همگام‌سازی نیاز به فراخوانی سرور ندارد.
+            onServerSyncSucceeded(customerInfo)
+            return
+        }
 
         changeState(SetCartSyncing(true))
         try {
-            orderCartRepository.refreshServerOrders(
-                customer = customerInfo,
-                currentOperatorName = currentOperatorName,
-            ).onFailure { error ->
-                emitError(error)
-            }
+            orderCartRepository.refreshServerOrders(customer = customerInfo).fold(
+                onSuccess = { onServerSyncSucceeded(customerInfo) },
+                onFailure = { error ->
+                    changeState(SetServerOrdersSynced(false))
+                    changeState(SetSyncError(error.toUiMessage()))
+                },
+            )
         } finally {
             changeState(SetCartSyncing(false))
         }
+    }
+
+    private fun onServerSyncSucceeded(customerInfo: CustomerInfo) {
+        changeState(SetServerOrdersSynced(true))
+        observeCartForCustomer(customerInfo)
+        startHardwareScannerListening()
+    }
+
+    private fun isServerSyncReady(state: OrderCartState): Boolean {
+        val showState = state as? ShowOrderCart ?: return false
+        return showState.canScanOrModifyCart
     }
 
     private fun observeCartForCustomer(customerInfo: CustomerInfo) {
@@ -132,41 +172,29 @@ class OrderCartViewModel @Inject constructor(
         }
     }
 
-    private suspend fun handleAddScannedProduct(productModel: ProductModel) {
+    private suspend fun handleAddScannedProduct(
+        productModel: ProductModel,
+        currentState: OrderCartState,
+    ) {
+        if (!isServerSyncReady(currentState)) return
         val customer = activeCustomer ?: return
-        orderCartRepository.addScannedProduct(
-            customer = customer,
-            product = productModel,
-            operatorName = currentOperatorName,
-        ).fold(
-            onSuccess = {
-                changeState(ClearScannedProduct)
-            },
-            onFailure = { error ->
-                emitError(error)
-            },
+
+        orderCartRepository.addScannedProduct(customer = customer, product = productModel).fold(
+            onSuccess = { changeState(ClearScannedProduct) },
+            onFailure = { error -> emitError(error) },
         )
     }
 
-    private suspend fun handleStepQuantity(
-        currentState: OrderCartState,
-        itemId: Long,
-        delta: BigDecimal,
-    ) {
-        val showState = currentState as? ShowOrderCart ?: return
-        val currentLine: CartLineItem = showState.shoppingCart.editableItems
-            .firstOrNull { it.itemId == itemId } ?: return
-
-        val nextQuantity = currentLine.quantity.add(delta).max(BigDecimal.ZERO)
-        handleSetItemQuantity(itemId = itemId, quantity = nextQuantity)
-    }
-
-    private suspend fun handleSetItemQuantity(itemId: Long, quantity: BigDecimal) {
+    /**
+     * + و −: تغییر دلتایی و اتمیک داخل دیتابیس. به state قدیمی UI تکیه نمی‌کند، پس دو ضربه‌ی
+     * سریع یکی را گم نمی‌کنند. اگر تعداد به صفر برسد، ردیف حذف می‌شود (لوکال: پاک، سروری: حذف منطقی).
+     */
+    private suspend fun handleAdjustQuantity(itemId: Long, delta: BigDecimal) {
         val customer = activeCustomer ?: return
-        orderCartRepository.setItemQuantity(
+        orderCartRepository.adjustItemQuantity(
             customer = customer,
             itemId = itemId,
-            quantity = quantity,
+            delta = delta,
         ).onFailure { error ->
             emitError(error)
         }
@@ -174,45 +202,32 @@ class OrderCartViewModel @Inject constructor(
 
     private suspend fun handleDeleteItem(itemId: Long) {
         val customer = activeCustomer ?: return
-        orderCartRepository.setItemQuantity(
-            customer = customer,
-            itemId = itemId,
-            quantity = BigDecimal.ZERO,
-        ).onFailure { error ->
-            emitError(error)
-        }
+        orderCartRepository.deleteItem(customer = customer, itemId = itemId)
+            .onFailure { error -> emitError(error) }
+    }
+
+    private suspend fun handleRestoreItem(itemId: Long) {
+        val customer = activeCustomer ?: return
+        orderCartRepository.restoreItem(customer = customer, itemId = itemId)
+            .onFailure { error -> emitError(error) }
     }
 
     private suspend fun handleResetLocalChanges() {
         val customer = activeCustomer ?: return
-        orderCartRepository.resetLocalChanges(customer.nationalId).onFailure { error ->
+        orderCartRepository.resetLocalChanges(customer.customerId).onFailure { error ->
             emitError(error)
         }
     }
 
-    private suspend fun handleSubmitOrder(currentState: OrderCartState) {
+    /**
+     * ثبت نهایی: از روی سبدِ فعلی طرح ارسال را می‌سازد؛ نوع طرح مشخص می‌کند API ساخت سفارش
+     * صدا زده شود یا ویرایش سفارش. تا همگام‌سازی سرور موفق نشده یا تغییری وجود ندارد، کاری نمی‌کند.
+     */
+    private fun handleCheckoutClicked(currentState: OrderCartState) {
         val showState = currentState as? ShowOrderCart ?: return
-        if (!showState.canSubmitOrder) return
-
-        val customer = activeCustomer ?: showState.customerInfo ?: return
-        val cart = showState.shoppingCart
-
-        changeState(SetSubmitting(true))
-        try {
-            val result = if (showState.hasExistingServerOrder) {
-                // TODO: فراخوانی API به‌روزرسانی / ویرایش سفارش موجود برای customer و آیتم‌های تغییر‌یافته/حذف‌شده
-                orderCartRepository.clearCart(customer.nationalId)
-            } else {
-                // TODO: فراخوانی API ثبت سفارش جدید برای customer و آیتم‌های سبد خرید
-                orderCartRepository.clearCart(customer.nationalId)
-            }
-
-            result.onFailure { error ->
-                emitError(error)
-            }
-        } finally {
-            changeState(SetSubmitting(false))
-        }
+        if (!isServerSyncReady(showState)) return
+        val plan = showState.shoppingCart.toCheckoutPlan() ?: return
+        emitEffect(NavigateToCheckout(plan))
     }
 
     private fun startHardwareScannerListening() {
@@ -220,9 +235,10 @@ class OrderCartViewModel @Inject constructor(
 
         scannerJob = viewModelScope.launch {
             barcodeScannerProvider.scannedBarcodes().collectLatest { barcode ->
+                if (!isServerSyncReady(state.value)) return@collectLatest
                 val trimmed = barcode.trim()
                 if (trimmed.isNotBlank()) {
-                    emitEffect(OrderCartEffect.OnBarcodeScannedFromHardware(trimmed))
+                    emitEffect(OnBarcodeScannedFromHardware(trimmed))
                 }
             }
         }
@@ -233,22 +249,23 @@ class OrderCartViewModel @Inject constructor(
         scannerJob = null
     }
 
-    private suspend fun handleBarcodeSubmitted(barcode: String) {
+    private suspend fun handleBarcodeSubmitted(
+        barcode: String,
+        currentState: OrderCartState,
+    ) {
+        if (!isServerSyncReady(currentState)) return
+
         val trimmedBarcode = barcode.trim()
         if (trimmedBarcode.isBlank()) {
-            emitEffect(OrderCartEffect.ShowError("لطفاً یک بارکد معتبر وارد کنید"))
+            emitEffect(ShowError("لطفاً یک بارکد معتبر وارد کنید"))
             return
         }
 
         changeState(SetLoading(true))
         try {
             productRepository.getProductByBarcode(trimmedBarcode).fold(
-                onSuccess = { product ->
-                    changeState(SetProductScanned(product))
-                },
-                onFailure = { error ->
-                    emitError(error)
-                },
+                onSuccess = { product -> changeState(SetProductScanned(product)) },
+                onFailure = { error -> emitError(error) },
             )
         } finally {
             changeState(SetLoading(false))
@@ -271,6 +288,7 @@ class OrderCartViewModel @Inject constructor(
         previewView: Any,
         onScanned: () -> Unit,
     ) {
+        if (!isServerSyncReady(state.value)) return
         barcodeScannerProvider.bindCamera(
             lifecycleOwner = lifecycleOwner,
             previewView = previewView,

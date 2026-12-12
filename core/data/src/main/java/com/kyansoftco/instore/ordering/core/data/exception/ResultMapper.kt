@@ -7,11 +7,11 @@ import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationExc
 /** Boundary point: every repository function should end its call chain with this. */
 internal fun <T> Result<T>.mapToAppException(): Result<T> {
     val throwable = exceptionOrNull() ?: return this
+    return Result.failure(throwable.toMappedAppException())
+}
 
-    // خطای دامنه‌ای که خودمان پرتاب کرده‌ایم (مثل NoValidPaymentMethodException) باید دست‌نخورده برسد.
-    if (throwable is AppException) return this
-
-    val appException = (throwable as? NetworkOperationException)?.toAppException()
-        ?: Unknown(throwable)
-    return Result.failure(appException)
+internal fun Throwable.toMappedAppException(): AppException = when (this) {
+    is AppException -> this
+    is NetworkOperationException -> toAppException()
+    else -> Unknown(this)
 }

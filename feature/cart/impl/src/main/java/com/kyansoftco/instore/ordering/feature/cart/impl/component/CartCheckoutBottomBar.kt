@@ -1,6 +1,16 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,16 +18,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +49,10 @@ import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+
+private const val DISCOUNT_CARD_BG_ALPHA = 0.08f
+private const val DISCOUNT_CARD_BORDER_ALPHA = 0.22f
+private const val DIVIDER_ALPHA = 0.55f
 
 @Composable
 fun CartCheckoutBottomBar(
@@ -59,89 +75,154 @@ fun CartCheckoutBottomBar(
             topEnd = dimens.radiusLarge,
         )
     }
+    val discountShape = remember(dimens.radiusMedium) {
+        RoundedCornerShape(dimens.radiusMedium)
+    }
 
     val safeDiscount = remember(discountAmount) {
         discountAmount.max(BigDecimal.ZERO)
     }
+    val hasDiscount = safeDiscount.signum() > 0
     val formattedFinal = remember(finalPrice, currencyText) {
         "${NumberFormat.getNumberInstance(Locale.US).format(finalPrice)} $currencyText"
     }
 
-    KyanCard(
+    AnimatedVisibility(
+        visible = enabled,
         modifier = modifier.fillMaxWidth(),
-        shape = barShape,
-        colors = CardDefaults.cardColors(
-            containerColor = colorScheme.surfaceContainerLowest,
-            contentColor = colorScheme.onSurface,
-        ),
+        enter = slideInVertically(
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+            initialOffsetY = { fullHeight -> fullHeight },
+        ) + fadeIn(),
+        exit = slideOutVertically(
+            targetOffsetY = { fullHeight -> fullHeight },
+        ) + fadeOut(),
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(
-                    horizontal = dimens.paddingMedium,
-                    vertical = dimens.paddingSmall,
-                ),
-            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                .padding(horizontal = dimens.paddingMedium),
+            contentAlignment = Alignment.BottomCenter,
         ) {
-            KyanLabeledDashedRow(
-                label = stringResource(R.string.feature_cart_api_total_price),
-            ) {
-                KyanPriceText(
-                    price = totalPrice,
-                    discountedPrice = null,
-                    currencyText = currencyText,
-                    textStyle = typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    priceColor = colorScheme.primary,
-                    currencyColor = colorScheme.primary,
-                )
-            }
-
-            KyanLabeledDashedRow(
-                label = stringResource(R.string.feature_cart_api_total_discount),
-            ) {
-                KyanPriceText(
-                    price = safeDiscount,
-                    discountedPrice = null,
-                    currencyText = currencyText,
-                    textStyle = typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    priceColor = colorScheme.primary,
-                    currencyColor = colorScheme.primary,
-                )
-            }
-
-            KyanButton(
-                onClick = onCheckoutClick,
-                enabled = enabled,
-                loading = loading,
-                container = KyanButtonDefaults.navyGradient(),
+            KyanCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(dimens.defaultButtonHeight),
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                    .widthIn(max = dimens.maxContentWidth),
+                shape = barShape,
+                colors = CardDefaults.cardColors(
+                    containerColor = colorScheme.surfaceContainerLowest,
+                    contentColor = colorScheme.onSurface,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(
+                            horizontal = dimens.paddingMedium,
+                            vertical = dimens.paddingSmall * 1.5f,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                ) {
+                    // ردیف جمع کل (بدون تخفیف)
+                    KyanLabeledDashedRow(
+                        label = stringResource(R.string.feature_cart_api_total_price),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        KyanMarqueeText(
-                            text = stringResource(
-                                R.string.feature_cart_api_checkout_with_total,
-                                formattedFinal,
-                            ),
-                            style = typography.titleSmall,
+                        KyanPriceText(
+                            price = totalPrice,
+                            discountedPrice = null,
+                            currencyText = currencyText,
+                            textStyle = typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                        )
-                        Icon(
-                            imageVector = AppIcons.KeyboardArrowRight,
-                            contentDescription = null,
-                            modifier = Modifier.size(dimens.iconSizeMedium),
+                            priceColor = colorScheme.onSurface,
+                            currencyColor = colorScheme.onSurfaceVariant,
                         )
                     }
-                },
-            )
+
+                    // کارت/ردیف تخفیف
+                    val discountAccent = if (hasDiscount) colorScheme.secondary else colorScheme.onSurfaceVariant
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(discountShape)
+                            .background(
+                                if (hasDiscount) {
+                                    colorScheme.secondary.copy(alpha = DISCOUNT_CARD_BG_ALPHA)
+                                } else {
+                                    colorScheme.surfaceContainerLow
+                                },
+                            )
+                            .border(
+                                width = dimens.borderWidth,
+                                color = if (hasDiscount) {
+                                    colorScheme.secondary.copy(alpha = DISCOUNT_CARD_BORDER_ALPHA)
+                                } else {
+                                    colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA)
+                                },
+                                shape = discountShape,
+                            )
+                            .padding(
+                                horizontal = dimens.paddingSmall + dimens.paddingExtraSmall,
+                                vertical = dimens.paddingExtraSmall * 1.5f,
+                            ),
+                    ) {
+                        KyanLabeledDashedRow(
+                            label = stringResource(R.string.feature_cart_api_total_discount),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            KyanPriceText(
+                                price = safeDiscount,
+                                discountedPrice = null,
+                                currencyText = currencyText,
+                                textStyle = typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                priceColor = discountAccent,
+                                currencyColor = discountAccent,
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        thickness = dimens.borderWidth,
+                        color = colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA),
+                    )
+
+                    // دکمه ثبت سفارش
+                    KyanButton(
+                        onClick = onCheckoutClick,
+                        enabled = enabled,
+                        loading = loading,
+                        container = KyanButtonDefaults.navyGradient(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dimens.defaultButtonHeight),
+                        text = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                            ) {
+                                KyanMarqueeText(
+                                    text = stringResource(
+                                        R.string.feature_cart_api_checkout_with_total,
+                                        formattedFinal,
+                                    ),
+                                    style = typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Icon(
+                                    imageVector = AppIcons.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(dimens.iconSizeMedium),
+                                )
+                            }
+                        },
+                    )
+                }
+            }
         }
     }
 }

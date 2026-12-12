@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "36dff033b4bb91f9b099673fd2e2e2c4",
+    "identityHash": "6e09a3c1a1e00b5fed031abf69434385",
     "entities": [
       {
         "tableName": "network_logs",
@@ -112,12 +112,24 @@
       },
       {
         "tableName": "user_profile",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`operatorId` INTEGER NOT NULL, `username` TEXT NOT NULL, `displayName` TEXT NOT NULL, `deviceId` TEXT NOT NULL, `deviceName` TEXT NOT NULL, `deviceType` TEXT NOT NULL, `retailStoreId` INTEGER NOT NULL, `workstationId` INTEGER NOT NULL, `targetRetailStoreId` INTEGER NOT NULL, `targetRetailStoreName` TEXT NOT NULL, PRIMARY KEY(`operatorId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`operatorId` INTEGER NOT NULL, `workerId` INTEGER NOT NULL, `workerFullName` TEXT NOT NULL, `username` TEXT NOT NULL, `displayName` TEXT NOT NULL, `deviceId` TEXT NOT NULL, `deviceName` TEXT NOT NULL, `deviceType` TEXT NOT NULL, `retailStoreId` INTEGER NOT NULL, `workstationId` INTEGER NOT NULL, `targetRetailStoreId` INTEGER NOT NULL, `targetRetailStoreName` TEXT NOT NULL, PRIMARY KEY(`operatorId`))",
         "fields": [
           {
             "fieldPath": "operatorId",
             "columnName": "operatorId",
             "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "workerId",
+            "columnName": "workerId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "workerFullName",
+            "columnName": "workerFullName",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -348,8 +360,14 @@
       },
       {
         "tableName": "cart_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `displayOrderTime` INTEGER NOT NULL, `sellerName` TEXT NOT NULL, PRIMARY KEY(`customerNationalId`, `itemId`, `lineKey`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerId` INTEGER NOT NULL, `customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `workerId` INTEGER NOT NULL, `workerName` TEXT NOT NULL, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `addedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, PRIMARY KEY(`customerId`, `itemId`, `lineKey`))",
         "fields": [
+          {
+            "fieldPath": "customerId",
+            "columnName": "customerId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
           {
             "fieldPath": "customerNationalId",
             "columnName": "customerNationalId",
@@ -383,6 +401,18 @@
           {
             "fieldPath": "customerPhoneNumber",
             "columnName": "customerPhoneNumber",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "workerId",
+            "columnName": "workerId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "workerName",
+            "columnName": "workerName",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -458,22 +488,22 @@
             "affinity": "INTEGER"
           },
           {
-            "fieldPath": "displayOrderTime",
-            "columnName": "displayOrderTime",
+            "fieldPath": "addedAt",
+            "columnName": "addedAt",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "sellerName",
-            "columnName": "sellerName",
-            "affinity": "TEXT",
+            "fieldPath": "isDeleted",
+            "columnName": "isDeleted",
+            "affinity": "INTEGER",
             "notNull": true
           }
         ],
         "primaryKey": {
           "autoGenerate": false,
           "columnNames": [
-            "customerNationalId",
+            "customerId",
             "itemId",
             "lineKey"
           ]
@@ -482,7 +512,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '36dff033b4bb91f9b099673fd2e2e2c4')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6e09a3c1a1e00b5fed031abf69434385')"
     ]
   }
 }

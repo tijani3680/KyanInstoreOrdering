@@ -75,7 +75,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     private suspend fun loadOperatorProfile() {
-        val userName = userDataRepository.getUserProfile().firstOrNull()?.username.orEmpty()
+        val userName = userDataRepository.getUserProfile().firstOrNull()?.workerFullName.orEmpty()
         changeState(SetProfileName(userName = userName))
         loadOrderHistory()
     }

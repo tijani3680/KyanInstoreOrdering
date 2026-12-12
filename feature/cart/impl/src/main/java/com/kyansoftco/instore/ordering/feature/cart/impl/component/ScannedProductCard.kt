@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -48,12 +50,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -74,69 +82,53 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypograph
 import com.kyansoftco.instore.ordering.core.model.GeneralTraitModel
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.ui.KyanBarcodeTag
-import com.kyansoftco.instore.ordering.core.ui.KyanIconTile
 import com.kyansoftco.instore.ordering.core.ui.KyanLabeledDashedRow
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.util.toCleanString
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
 
-private const val CARD_BORDER_ALPHA = 0.35f
-private const val TILE_BACKGROUND_ALPHA = 0.6f
-private const val DIVIDER_ALPHA = 0.4f
-private const val IMAGE_BORDER_ALPHA = 0.5f
-private const val SECTION_BORDER_ALPHA = 0.4f
-private const val DESCRIPTION_BAR_ALPHA = 0.6f
-private const val DESCRIPTION_LINE_HEIGHT_MULTIPLIER = 1.6f
+// شفافیت‌ها (Alphas)
+private const val CARD_BORDER_ALPHA = 0.25f
+private const val GLOW_RADIAL_ALPHA = 0.08f
+private const val DIVIDER_ALPHA = 0.45f
+private const val IMAGE_BORDER_ALPHA = 0.35f
+private const val PLACEHOLDER_ICON_ALPHA = 0.6f
+private const val SECTION_BORDER_ALPHA = 0.35f
+private const val HANDLE_PILL_BG_ALPHA = 0.55f
+private const val DESCRIPTION_BAR_ALPHA = 0.75f
 private const val SCRIM_ALPHA = 0.45f
-private const val DRAG_THRESHOLD_PX = 36f
 
-// سقف ارتفاع کارت نسبت به ارتفاع کل لایه (صفحه). زیر این سقف کارت به اندازه‌ی محتوا باز می‌شود.
-private const val MAX_SHEET_HEIGHT_FRACTION = 0.9f
-private val MaxSheetHeightFallback = 560.dp
-
-// اندازه‌ی عکس و دکمه‌ی بستن نسبت به ابعاد تم؛ روی هر اندازه‌ی صفحه متناسب می‌مانند.
+// ضرایب نسبی (Relative Ratios - بدون هاردکد ابعاد)
+private const val DESCRIPTION_LINE_HEIGHT_MULTIPLIER = 1.65f
+private const val MAX_SHEET_HEIGHT_FRACTION = 0.92f
+private const val MIN_DETAILS_HEIGHT_FRACTION = 0.24f
+private const val COMPACT_HEIGHT_THRESHOLD_FRACTION = 0.65f
+private const val WIDE_LAYOUT_WIDTH_RATIO = 0.78f
 private const val IMAGE_SIZE_TO_BUTTON_HEIGHT = 1.3f
-private const val CLOSE_BUTTON_TO_TOUCH_TARGET = 0.7f
+private const val COMPACT_IMAGE_SIZE_TO_BUTTON_HEIGHT = 1.05f
+private const val CLOSE_BUTTON_TO_TOUCH_TARGET = 0.72f
+private const val DRAG_THRESHOLD_TO_TOUCH_TARGET = 0.65f
+private const val GLOW_RADIUS_FACTOR = 0.65f
+private const val GLOW_CENTER_X_FACTOR = 0.5f
 
-// از این عرض (عرض خود کارت) به بالا، هدر و قیمت در یک ردیف می‌آیند. دکمه همیشه پایین است.
-private val WideLayoutMinWidth = 560.dp
-
-private val DragHandleWidth = 36.dp
-private val DragHandleHeight = 4.dp
-private val StatusDotSize = 8.dp
-private val BadgeDotSize = 6.dp
-private val SectionBarWidth = 3.dp
-private val SectionBarHeight = 14.dp
-private val DescriptionBarWidth = 3.dp
+// ضرایب ظریف المان‌های تزیینی نسبت به paddingExtraSmall و borderWidth
+private const val HANDLE_WIDTH_FACTOR = 9f
+private const val HANDLE_HEIGHT_FACTOR = 1f
+private const val STATUS_DOT_FACTOR = 2f
+private const val BADGE_DOT_FACTOR = 1.5f
+private const val ACCENT_BAR_WIDTH_FACTOR = 3.5f
+private const val SECTION_BAR_HEIGHT_FACTOR = 3.75f
 
 /**
- * جمع‌کننده‌ی دلتای درگ. عمداً state اسنپ‌شات نیست: دلتاها در هر فریم می‌آیند و هیچ
- * composable‌ی آن را نمی‌خواند، پس نوشتن در snapshot فقط هزینه است.
+ * جمع‌کننده‌ی دلتای درگ بدون ایجاد Recomposition در هر فریم.
  */
 private class DragAccumulator {
     var value = 0f
 }
 
 /**
- * کارت کالای اسکن‌شده، به‌صورت یک «شیت» پایین صفحه.
- *
- * این کامپوننت یک لایه‌ی تمام‌اندازه است و باید روی کل محتوای صفحه قرار بگیرد
- * (نه فقط فضای باقی‌مانده)، تا بتواند تا ۹۰٪ ارتفاع صفحه باز شود. وقتی بسته است
- * فقط خود کارت لمس را می‌گیرد و بقیه‌ی صفحه در دسترس می‌ماند.
- *
- * چیدمان کارت (از بالا به پایین): نوار بالا (هندل/بستن)، هدر کالا، قیمت و موجودی،
- * بخش توضیحات و ویژگی‌ها (فقط وقتی باز است)، و دکمه‌ی افزودن به سبد.
- * دکمه در همه‌ی اندازه‌ی صفحه‌ها همیشه ته کارت و تمام‌عرض است.
- *
- * ارتفاع: کارت بسته به اندازه‌ی محتواست. وقتی باز می‌شود هم به اندازه‌ی محتوا بزرگ می‌شود
- * و فقط اگر محتوا از [MAX_SHEET_HEIGHT_FRACTION] ارتفاع صفحه بیشتر باشد همان‌جا سقف می‌خورد؛
- * آن‌وقت فقط بخش توضیحات و ویژگی‌ها اسکرول می‌شود و هدر، قیمت و دکمه ثابت می‌مانند.
- *
- * - کشیدن به بالا روی هر جای کارت، یا لمس هندل/هدر: باز می‌شود (اگر توضیحات یا ویژگی داشته باشد).
- * - کشیدن به پایین، لمس هندل/هدر یا لمس پس‌زمینه‌ی تیره: جمع می‌شود.
- * - دکمه‌ی بستن: کارت را کامل می‌بندد ([onClose]).
- * - موجودی صفر: «ناموجود»، بدون قیمت، و افزودن به سبد غیرفعال.
+ * کارت کالای اسکن‌شده به‌صورت Bottom Sheet ریسپانسیو (سازگار با PDA، گوشی و کیوسک).
  */
 @Composable
 internal fun ScannedProductCard(
@@ -149,36 +141,41 @@ internal fun ScannedProductCard(
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
-
+    val density = LocalDensity.current
+    val windowInfo = LocalWindowInfo.current
+    val screenHeightDp = remember(windowInfo.containerSize.height, density) {
+        with(density) { windowInfo.containerSize.height.toDp() }
+    }
     val isAvailable = product.quantity > BigDecimal.ZERO
     val hasDetails = remember(product.description, product.properties) {
         !product.description.isNullOrBlank() || product.properties.isNotEmpty()
     }
 
     var isExpanded by rememberSaveable(product.barcode) { mutableStateOf(initiallyExpanded) }
-    // بدون محتوا چیزی برای نمایش نیست، پس شیت هیچ‌وقت «باز» حساب نمی‌شود.
     val isSheetOpen = isExpanded && hasDetails
     val dragAccumulator = remember { DragAccumulator() }
 
-    val toggleExpanded = { if (hasDetails) isExpanded = !isExpanded }
-    val addToCart = { onAddToCart(product) }
+    val dragThresholdPx = remember(dimens.minTouchTargetSize, density) {
+        with(density) { (dimens.minTouchTargetSize * DRAG_THRESHOLD_TO_TOUCH_TARGET).toPx() }
+    }
 
-    // آخرین نسخه‌ی منطق درگ؛ pointerInput و nestedScroll فقط یک بار ساخته می‌شوند.
-    val onDragDelta by rememberUpdatedState<(Float) -> Unit>({ deltaY ->
-        if (hasDetails) {
+    val currentHasDetails by rememberUpdatedState(hasDetails)
+    val toggleExpanded = remember { { if (currentHasDetails) isExpanded = !isExpanded } }
+    val addToCart = remember(product, onAddToCart) { { onAddToCart(product) } }
+
+    val onDragDelta by rememberUpdatedState<(Float) -> Unit> { deltaY ->
+        if (currentHasDetails) {
             dragAccumulator.value += deltaY
-            if (dragAccumulator.value < -DRAG_THRESHOLD_PX) {
+            if (dragAccumulator.value < -dragThresholdPx) {
                 isExpanded = true
                 dragAccumulator.value = 0f
-            } else if (dragAccumulator.value > DRAG_THRESHOLD_PX) {
+            } else if (dragAccumulator.value > dragThresholdPx) {
                 isExpanded = false
                 dragAccumulator.value = 0f
             }
         }
-    })
+    }
 
-    // وقتی محتوای اسکرولی داخل شیت به ابتدا رسیده و کاربر باز هم به پایین می‌کشد،
-    // باقی‌مانده‌ی کشیدن به این‌جا می‌رسد و شیت جمع می‌شود.
     val dragConnection = remember {
         object : NestedScrollConnection {
             override fun onPostScroll(
@@ -202,28 +199,27 @@ internal fun ScannedProductCard(
     val cardShape = remember(dimens.radiusLarge) {
         RoundedCornerShape(topStart = dimens.radiusLarge, topEnd = dimens.radiusLarge)
     }
-    val cardBorder = remember(colorScheme.outline, dimens.borderWidth) {
-        BorderStroke(dimens.borderWidth, colorScheme.outline.copy(alpha = CARD_BORDER_ALPHA))
+    val cardBorder = remember(colorScheme.outlineVariant, dimens.borderWidth) {
+        BorderStroke(dimens.borderWidth, colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA))
     }
+    val glowColor = colorScheme.primary.copy(alpha = GLOW_RADIAL_ALPHA)
 
-    // State خام (بدون `by`): مقدار فقط در فاز draw خوانده می‌شود، پس انیمیشن
-    // هیچ recomposition‌ای ایجاد نمی‌کند.
     val scrimAlpha = animateFloatAsState(
         targetValue = if (isSheetOpen) SCRIM_ALPHA else 0f,
         label = "ScannedProductScrim",
     )
-    // فقط وقتی true/false می‌شود که scrim واقعاً پدیدار یا کاملاً محو شود.
     val showScrim by remember { derivedStateOf { scrimAlpha.value > 0f } }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val maxSheetHeight = if (maxHeight.isFinite) {
-            maxHeight * MAX_SHEET_HEIGHT_FRACTION
-        } else {
-            MaxSheetHeightFallback
-        }
-        val isWide = minOf(maxWidth, dimens.maxContentWidth) >= WideLayoutMinWidth
+        val containerHeight = if (maxHeight.isFinite) maxHeight else screenHeightDp
+        val maxSheetHeight = containerHeight * MAX_SHEET_HEIGHT_FRACTION
+        val minDetailsHeight = containerHeight * MIN_DETAILS_HEIGHT_FRACTION
 
-        // پس‌زمینه‌ی تیره فقط وقتی شیت باز است (یا در حال محو شدن) وجود دارد؛ لمسش شیت را جمع می‌کند.
+        // تشخیص صفحه‌های عریض (کیوسک) و صفحه‌های با ارتفاع کم (PDA) بر اساس ابعاد تم
+        val isWide = minOf(maxWidth, dimens.maxContentWidth) >=
+            dimens.maxContentWidth * WIDE_LAYOUT_WIDTH_RATIO
+        val isCompactHeight = containerHeight < dimens.maxContentWidth * COMPACT_HEIGHT_THRESHOLD_FRACTION
+
         if (showScrim) {
             SheetScrim(
                 alpha = scrimAlpha,
@@ -236,7 +232,7 @@ internal fun ScannedProductCard(
             shape = cardShape,
             border = cardBorder,
             colors = CardDefaults.elevatedCardColors(
-                containerColor = colorScheme.surface,
+                containerColor = colorScheme.surfaceContainerLowest,
                 contentColor = colorScheme.onSurface,
             ),
             modifier = Modifier
@@ -249,7 +245,6 @@ internal fun ScannedProductCard(
                         stiffness = Spring.StiffnessMediumLow,
                     ),
                 )
-                // کارت به اندازه‌ی محتواست و فقط از این سقف بزرگ‌تر نمی‌شود.
                 .heightIn(max = maxSheetHeight)
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(
@@ -266,56 +261,110 @@ internal fun ScannedProductCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = dimens.paddingMedium, vertical = dimens.paddingSmall),
-                verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                    .drawBehind {
+                        val radius = size.width * GLOW_RADIUS_FACTOR
+                        val center = Offset(size.width * GLOW_CENTER_X_FACTOR, 0f)
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(glowColor, Color.Transparent),
+                                center = center,
+                                radius = radius,
+                            ),
+                            radius = radius,
+                            center = center,
+                        )
+                    }
+                    .navigationBarsPadding()
+                    .padding(
+                        horizontal = dimens.paddingMedium,
+                        vertical = if (isCompactHeight) dimens.paddingExtraSmall else dimens.paddingSmall,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(
+                    if (isCompactHeight) dimens.paddingExtraSmall else dimens.paddingSmall,
+                ),
             ) {
                 SheetTopBar(
                     showHandle = hasDetails,
                     isExpanded = isSheetOpen,
+                    isCompact = isCompactHeight,
                     onToggleExpand = toggleExpanded,
                     onClose = onClose,
                 )
 
-                if (isWide) {
-                    // کیوسک/لندسکیپ: هدر | قیمت و موجودی، در یک ردیف
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
-                    ) {
+                // در دستگاه‌های با ارتفاع بسیار کم (PDA) هنگام باز شدن، کل بخش میانی قابل اسکرول می‌شود
+                // تا هم هدر و هم جزئیات کاملاً دیده شوند و دکمه پایین ثابت بماند.
+                val middleScrollModifier = if (isSheetOpen && isCompactHeight) {
+                    Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                } else if (isSheetOpen) {
+                    Modifier.weight(1f, fill = false)
+                } else {
+                    Modifier
+                }
+
+                Column(
+                    modifier = middleScrollModifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(
+                        if (isCompactHeight) dimens.paddingExtraSmall else dimens.paddingSmall,
+                    ),
+                ) {
+                    if (isWide) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
+                        ) {
+                            ScannedProductHeaderRow(
+                                product = product,
+                                isCompact = isCompactHeight,
+                                onClick = toggleExpanded,
+                                modifier = Modifier.weight(1f),
+                            )
+                            VerticalDivider(
+                                thickness = dimens.borderWidth,
+                                color = colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA),
+                                modifier = Modifier.padding(vertical = dimens.paddingExtraSmall),
+                            )
+                            ScannedProductSummary(
+                                product = product,
+                                isAvailable = isAvailable,
+                                sideBySide = false,
+                            )
+                        }
+                    } else {
                         ScannedProductHeaderRow(
                             product = product,
+                            isCompact = isCompactHeight,
                             onClick = toggleExpanded,
-                            modifier = Modifier.weight(1f),
                         )
                         ScannedProductSummary(
                             product = product,
                             isAvailable = isAvailable,
-                            sideBySide = false,
+                            sideBySide = true,
+                            isCompact = isCompactHeight,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                } else {
-                    // گوشی: ستونی
-                    ScannedProductHeaderRow(product = product, onClick = toggleExpanded)
-                    ScannedProductSummary(
-                        product = product,
-                        isAvailable = isAvailable,
-                        sideBySide = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+
+                    if (isSheetOpen) {
+                        ScannedProductDetailsSection(
+                            description = product.description,
+                            properties = product.properties,
+                            scrollable = !isCompactHeight,
+                            modifier = if (isCompactHeight) {
+                                Modifier.fillMaxWidth()
+                            } else {
+                                Modifier
+                                    .weight(1f, fill = false)
+                                    .heightIn(min = minDetailsHeight)
+                            },
+                        )
+                    }
                 }
 
-                if (isSheetOpen) {
-                    // به اندازه‌ی محتوا (fill = false) و حداکثر تا فضای باقی‌مانده‌ی شیت؛
-                    // فضای دکمه‌ی پایین از قبل رزرو شده، پس دکمه همیشه دیده می‌شود.
-                    ScannedProductDetailsSection(
-                        description = product.description,
-                        properties = product.properties,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                }
-
-                // همیشه ته کارت، در همه‌ی اندازه‌ی صفحه‌ها.
                 AddToCartButton(
                     onClick = addToCart,
                     isLoading = isAddingToCart,
@@ -327,10 +376,6 @@ internal fun ScannedProductCard(
     }
 }
 
-/**
- * پس‌زمینه‌ی تیره‌ی پشت شیت. شفافیتش فقط در فاز draw خوانده می‌شود.
- * [isInteractive] false است وقتی در حال محو شدن است، تا لمس را نگیرد.
- */
 @Composable
 private fun SheetScrim(
     alpha: State<Float>,
@@ -352,14 +397,11 @@ private fun SheetScrim(
     )
 }
 
-/**
- * نوار بالای کارت: هندل در وسط (فقط وقتی محتوایی برای باز شدن هست) و دکمه‌ی بستن در انتها.
- * کشیدن روی کل کارت مدیریت می‌شود؛ هندل فقط لمس و نشانه‌ی بصری است.
- */
 @Composable
 private fun SheetTopBar(
     showHandle: Boolean,
     isExpanded: Boolean,
+    isCompact: Boolean,
     onToggleExpand: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -376,6 +418,7 @@ private fun SheetTopBar(
         if (showHandle) {
             ExpandDragHandle(
                 isExpanded = isExpanded,
+                isCompact = isCompact,
                 onToggleExpand = onToggleExpand,
             )
         }
@@ -402,6 +445,10 @@ private fun CloseButton(
         shape = CircleShape,
         color = colorScheme.surfaceContainerHigh,
         contentColor = colorScheme.onSurfaceVariant,
+        border = BorderStroke(
+            width = dimens.borderWidth,
+            color = colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA),
+        ),
         modifier = modifier.size(size),
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -433,12 +480,12 @@ private fun AddToCartButton(
         text = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
+                horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
             ) {
                 Icon(
                     imageVector = AppIcons.Add,
                     contentDescription = null,
-                    modifier = Modifier.size(dimens.iconSizeExtraSmall),
+                    modifier = Modifier.size(dimens.iconSizeSmall),
                 )
                 Text(
                     text = stringResource(R.string.feature_cart_api_add_to_cart),
@@ -451,33 +498,42 @@ private fun AddToCartButton(
     )
 }
 
-/** هندل بالای شیت. */
 @Composable
 private fun ExpandDragHandle(
     isExpanded: Boolean,
+    isCompact: Boolean,
     onToggleExpand: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
+    val handleWidth = dimens.paddingExtraSmall * HANDLE_WIDTH_FACTOR
+    val handleHeight = dimens.paddingExtraSmall * HANDLE_HEIGHT_FACTOR
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(dimens.radiusSmall))
+            .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onToggleExpand)
-            .padding(horizontal = dimens.paddingLarge, vertical = dimens.paddingExtraSmall / 2),
+            .padding(
+                horizontal = dimens.paddingMedium,
+                vertical = if (isCompact) 0.dp else dimens.paddingExtraSmall / 2,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall / 2),
     ) {
         Box(
             modifier = Modifier
-                .width(DragHandleWidth)
-                .height(DragHandleHeight)
+                .width(handleWidth)
+                .height(handleHeight)
                 .clip(CircleShape)
                 .background(colorScheme.outlineVariant),
         )
 
         Row(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(colorScheme.surfaceContainerLow.copy(alpha = HANDLE_PILL_BG_ALPHA))
+                .padding(horizontal = dimens.paddingSmall, vertical = dimens.paddingExtraSmall / 2),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall / 2),
         ) {
@@ -489,7 +545,7 @@ private fun ExpandDragHandle(
                         R.string.feature_cart_api_scanned_product_expand_hint
                     },
                 ),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                 color = colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -507,12 +563,14 @@ private fun ExpandDragHandle(
 @Composable
 private fun ScannedProductHeaderRow(
     product: ProductModel,
+    isCompact: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
+    val dotSize = dimens.paddingExtraSmall * BADGE_DOT_FACTOR
 
     Row(
         modifier = modifier
@@ -520,15 +578,19 @@ private fun ScannedProductHeaderRow(
             .clip(RoundedCornerShape(dimens.radiusMedium))
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
+        horizontalArrangement = Arrangement.spacedBy(
+            if (isCompact) dimens.paddingSmall else dimens.paddingMedium,
+        ),
     ) {
-        ScannedProductImage(imageUrl = product.images.firstOrNull())
+        ScannedProductImage(
+            imageUrl = product.images.firstOrNull(),
+            isCompact = isCompact,
+        )
 
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
         ) {
-            // نشان «کالای اسکن‌شده» با یک نقطه‌ی رنگی
             Surface(
                 shape = CircleShape,
                 color = colorScheme.primaryContainer,
@@ -544,7 +606,7 @@ private fun ScannedProductHeaderRow(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(BadgeDotSize)
+                            .size(dotSize)
                             .clip(CircleShape)
                             .background(colorScheme.primary),
                     )
@@ -559,7 +621,8 @@ private fun ScannedProductHeaderRow(
 
             KyanMarqueeText(
                 text = product.itemName,
-                style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                style = (if (isCompact) typography.titleSmall else typography.titleMedium)
+                    .copy(fontWeight = FontWeight.ExtraBold),
                 color = colorScheme.onSurface,
                 maxLines = 1,
             )
@@ -569,19 +632,13 @@ private fun ScannedProductHeaderRow(
     }
 }
 
-/**
- * قیمت و چیپ موجودی.
- * قیمت فقط وقتی [isAvailable] و [ProductModel.shouldShowPrice] باشد نمایش داده می‌شود.
- *
- * [sideBySide] = true (گوشی): داخل یک نوار نرم، قیمت یک سمت و چیپ سمت دیگر.
- * [sideBySide] = false (کیوسک): قیمت و چیپ زیر هم، بدون پس‌زمینه.
- */
 @Composable
 private fun ScannedProductSummary(
     product: ProductModel,
     isAvailable: Boolean,
     sideBySide: Boolean,
     modifier: Modifier = Modifier,
+    isCompact: Boolean = false,
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
@@ -591,16 +648,22 @@ private fun ScannedProductSummary(
         Surface(
             shape = RoundedCornerShape(dimens.radiusMedium),
             color = colorScheme.surfaceContainerLow,
+            border = BorderStroke(
+                width = dimens.borderWidth,
+                color = colorScheme.outlineVariant.copy(alpha = SECTION_BORDER_ALPHA),
+            ),
             modifier = modifier,
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = dimens.paddingMedium, vertical = dimens.paddingSmall),
+                    .padding(
+                        horizontal = dimens.paddingMedium,
+                        vertical = if (isCompact) dimens.paddingExtraSmall else dimens.paddingSmall,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showPrice) ProductPrice(product = product)
-                // چیپ همیشه به انتهای ردیف می‌چسبد، چه قیمت باشد چه نباشد.
                 Spacer(modifier = Modifier.weight(1f))
                 StockChip(quantity = product.quantity, isAvailable = isAvailable)
             }
@@ -608,8 +671,8 @@ private fun ScannedProductSummary(
     } else {
         Column(
             modifier = modifier,
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
         ) {
             if (showPrice) ProductPrice(product = product)
             StockChip(quantity = product.quantity, isAvailable = isAvailable)
@@ -627,7 +690,6 @@ private fun ProductPrice(product: ProductModel) {
     )
 }
 
-/** چیپ موجودی: سبز با تعداد وقتی موجود است، قرمز با «ناموجود» وقتی صفر است. */
 @Composable
 private fun StockChip(
     quantity: BigDecimal,
@@ -638,13 +700,14 @@ private fun StockChip(
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
     val successColors = KyanTheme.extendedColors.messageSuccess
+    val dotSize = dimens.paddingExtraSmall * STATUS_DOT_FACTOR
 
     val containerColor = if (isAvailable) successColors.container else colorScheme.errorContainer
     val contentColor = if (isAvailable) successColors.onContainer else colorScheme.onErrorContainer
     val dotColor = if (isAvailable) successColors.accent else colorScheme.error
 
     Surface(
-        shape = RoundedCornerShape(dimens.radiusSmall),
+        shape = CircleShape,
         color = containerColor,
         contentColor = contentColor,
         modifier = modifier,
@@ -653,13 +716,13 @@ private fun StockChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
             modifier = Modifier.padding(
-                horizontal = dimens.paddingSmall,
+                horizontal = dimens.paddingSmall + dimens.paddingExtraSmall,
                 vertical = dimens.paddingExtraSmall,
             ),
         ) {
             Box(
                 modifier = Modifier
-                    .size(StatusDotSize)
+                    .size(dotSize)
                     .clip(CircleShape)
                     .background(dotColor),
             )
@@ -680,26 +743,27 @@ private fun StockChip(
     }
 }
 
-/**
- * توضیحات و ویژگی‌ها. ارتفاعی که [modifier] می‌دهد را می‌گیرد (به اندازه‌ی محتوا، تا سقف
- * فضای موجود) و اگر محتوا بیشتر بود داخلش اسکرول می‌شود.
- */
 @Composable
 private fun ScannedProductDetailsSection(
     description: String?,
     properties: List<GeneralTraitModel>,
+    scrollable: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
+    val scrollModifier = if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .then(scrollModifier),
         verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
     ) {
-        HorizontalDivider(color = colorScheme.outline.copy(alpha = DIVIDER_ALPHA))
+        HorizontalDivider(
+            thickness = dimens.borderWidth,
+            color = colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA),
+        )
 
         if (!description.isNullOrBlank()) {
             DescriptionBlock(description = description)
@@ -709,11 +773,10 @@ private fun ScannedProductDetailsSection(
             PropertiesBlock(properties = properties)
         }
 
-        Spacer(modifier = Modifier.height(dimens.paddingSmall))
+        Spacer(modifier = Modifier.height(dimens.paddingExtraSmall))
     }
 }
 
-/** توضیحات: کارت نرم با خط رنگی کنار متن. */
 @Composable
 private fun DescriptionBlock(
     description: String,
@@ -722,6 +785,7 @@ private fun DescriptionBlock(
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
+    val barWidth = dimens.borderWidth * ACCENT_BAR_WIDTH_FACTOR
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -732,7 +796,10 @@ private fun DescriptionBlock(
         Surface(
             shape = RoundedCornerShape(dimens.radiusMedium),
             color = colorScheme.surfaceContainerLow,
-            border = BorderStroke(dimens.borderWidth, colorScheme.outlineVariant.copy(alpha = SECTION_BORDER_ALPHA)),
+            border = BorderStroke(
+                width = dimens.borderWidth,
+                color = colorScheme.outlineVariant.copy(alpha = SECTION_BORDER_ALPHA),
+            ),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -743,7 +810,7 @@ private fun DescriptionBlock(
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(DescriptionBarWidth)
+                        .width(barWidth)
                         .background(colorScheme.primary.copy(alpha = DESCRIPTION_BAR_ALPHA)),
                 )
                 Text(
@@ -761,7 +828,6 @@ private fun DescriptionBlock(
     }
 }
 
-/** ویژگی‌ها: همه داخل یک کارت، هر کدام با KyanLabeledDashedRow. */
 @Composable
 private fun PropertiesBlock(
     properties: List<GeneralTraitModel>,
@@ -782,7 +848,10 @@ private fun PropertiesBlock(
         Surface(
             shape = RoundedCornerShape(dimens.radiusMedium),
             color = colorScheme.surfaceContainerLow,
-            border = BorderStroke(dimens.borderWidth, colorScheme.outlineVariant.copy(alpha = SECTION_BORDER_ALPHA)),
+            border = BorderStroke(
+                width = dimens.borderWidth,
+                color = colorScheme.outlineVariant.copy(alpha = SECTION_BORDER_ALPHA),
+            ),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -802,7 +871,6 @@ private fun PropertiesBlock(
     }
 }
 
-/** عنوان بخش با یک خط رنگی و (اختیاری) نشان تعداد. */
 @Composable
 private fun SectionTitle(
     text: String,
@@ -811,6 +879,8 @@ private fun SectionTitle(
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
+    val barWidth = dimens.borderWidth * ACCENT_BAR_WIDTH_FACTOR
+    val barHeight = dimens.paddingExtraSmall * SECTION_BAR_HEIGHT_FACTOR
 
     Row(
         modifier = modifier,
@@ -819,8 +889,8 @@ private fun SectionTitle(
     ) {
         Box(
             modifier = Modifier
-                .width(SectionBarWidth)
-                .height(SectionBarHeight)
+                .width(barWidth)
+                .height(barHeight)
                 .clip(CircleShape)
                 .background(colorScheme.primary),
         )
@@ -849,38 +919,42 @@ private fun SectionTitle(
 }
 
 @Composable
-private fun ScannedProductImage(imageUrl: String?) {
+private fun ScannedProductImage(
+    imageUrl: String?,
+    isCompact: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
-    val tileColor = colorScheme.surfaceContainerHigh.copy(alpha = TILE_BACKGROUND_ALPHA)
-    val imageSize = dimens.defaultButtonHeight * IMAGE_SIZE_TO_BUTTON_HEIGHT
+    val ratio = if (isCompact) COMPACT_IMAGE_SIZE_TO_BUTTON_HEIGHT else IMAGE_SIZE_TO_BUTTON_HEIGHT
+    val imageSize = dimens.defaultButtonHeight * ratio
+    val imageShape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
 
-    if (imageUrl.isNullOrBlank()) {
-        KyanIconTile(
-            imageVector = AppIcons.Image,
-            contentDescription = null,
-            backgroundColor = tileColor,
-            tint = colorScheme.outline,
-            cornerRadius = dimens.radiusMedium,
-            size = imageSize,
-        )
-    } else {
-        val shape = RoundedCornerShape(dimens.radiusMedium)
-        Box(
-            modifier = Modifier
-                .size(imageSize)
-                .clip(shape)
-                .background(tileColor)
-                .border(
-                    width = dimens.borderWidth,
-                    color = colorScheme.outlineVariant.copy(alpha = IMAGE_BORDER_ALPHA),
-                    shape = shape,
-                ),
-        ) {
+    Box(
+        modifier = modifier
+            .size(imageSize)
+            .clip(imageShape)
+            .background(colorScheme.surfaceContainerLow)
+            .border(
+                width = dimens.borderWidth,
+                color = colorScheme.outlineVariant.copy(alpha = IMAGE_BORDER_ALPHA),
+                shape = imageShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (!imageUrl.isNullOrBlank()) {
             KyanAsyncImage(
                 model = imageUrl,
                 contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                imageVector = AppIcons.ShoppingCart,
+                contentDescription = null,
+                tint = colorScheme.onSurfaceVariant.copy(alpha = PLACEHOLDER_ICON_ALPHA),
+                modifier = Modifier.size(dimens.iconSizeMedium),
             )
         }
     }

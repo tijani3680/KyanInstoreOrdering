@@ -34,7 +34,8 @@ internal fun ProductModel.asCartLineItem(
     isEditable: Boolean = true,
     source: CartItemSource = CartItemSource.LOCAL,
     orderItemId: Long? = null,
-    sellerName: String,
+    workerId: Long,
+    workerName: String,
     serverUpdatedAt: Long? = null,
     localUpdatedAt: Long? = null,
 ): CartLineItem = CartLineItem(
@@ -51,7 +52,8 @@ internal fun ProductModel.asCartLineItem(
     isEditable = isEditable,
     source = source,
     orderItemId = orderItemId,
-    sellerName = sellerName,
+    workerId = workerId,
+    workerName = workerName,
     serverUpdatedAt = serverUpdatedAt,
     localUpdatedAt = localUpdatedAt,
 )

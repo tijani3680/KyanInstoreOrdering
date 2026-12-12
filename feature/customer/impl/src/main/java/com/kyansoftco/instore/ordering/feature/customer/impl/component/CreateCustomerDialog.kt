@@ -235,6 +235,7 @@ fun CreateCustomerDialog(
                         focusManager.clearFocus()
                         onConfirm(
                             CustomerInfo(
+                                customerId = 0L,
                                 firstName = firstName.trim(),
                                 lastName = lastName.trim(),
                                 phoneNumber = phoneNumber,

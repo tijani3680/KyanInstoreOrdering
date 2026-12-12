@@ -10,7 +10,8 @@ sealed interface OrderCartMutation : Mutation<OrderCartState> {
 
     data class SetLoading(val isLoading: Boolean) : OrderCartMutation
     data class SetCartSyncing(val isCartSyncing: Boolean) : OrderCartMutation
-    data class SetSubmitting(val isSubmitting: Boolean) : OrderCartMutation
+    data class SetServerOrdersSynced(val hasSyncedServerOrders: Boolean) : OrderCartMutation
+    data class SetSyncError(val message: String?) : OrderCartMutation
     data class SetCustomerInfo(val customerInfo: CustomerInfo) : OrderCartMutation
     data class SetProductScanned(val productModel: ProductModel) : OrderCartMutation
     data class SetShoppingCart(val shoppingCart: ShoppingCart) : OrderCartMutation
@@ -26,8 +27,12 @@ sealed interface OrderCartMutation : Mutation<OrderCartState> {
             is ShowOrderCart -> state.copy(isCartSyncing = isCartSyncing)
         }
 
-        is SetSubmitting -> when (state) {
-            is ShowOrderCart -> state.copy(isSubmitting = isSubmitting)
+        is SetServerOrdersSynced -> when (state) {
+            is ShowOrderCart -> state.copy(hasSyncedServerOrders = hasSyncedServerOrders)
+        }
+
+        is SetSyncError -> when (state) {
+            is ShowOrderCart -> state.copy(syncError = message)
         }
 
         is SetCustomerInfo -> when (state) {

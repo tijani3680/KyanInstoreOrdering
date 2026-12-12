@@ -1,11 +1,12 @@
 package com.kyansoftco.instore.ordering.feature.cart.impl.component
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,26 +14,39 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCard
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCardSegment
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanQuantitySelector
 import com.kyansoftco.instore.ordering.core.designsystem.component.cardSegment
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
@@ -41,202 +55,477 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimension
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
+import com.kyansoftco.instore.ordering.core.ui.KyanBarcodeTag
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
+import com.kyansoftco.instore.ordering.core.ui.util.PreviewData.PreviewServerLine
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
 
-private const val NEW_ITEM_GRADIENT_START_ALPHA = 0.12f
-private const val NEW_ITEM_GRADIENT_END_ALPHA = 0.02f
-private const val DELETED_ITEM_ALPHA = 0.65f
+private const val PREVIOUS_SERVER_GRADIENT_START_ALPHA = 0.12f
+private const val PREVIOUS_SERVER_GRADIENT_END_ALPHA = 0.02f
 private const val DIVIDER_ALPHA = 0.55f
 
-private enum class CartItemStatus { NewLocal, ModifiedServer, MarkedForDeletion, Server }
+// Thin bar on the start edge that shows the status at a glance (none for newly added local lines).
+private const val STATUS_ACCENT_ALPHA = 0.55f
+private const val STATUS_ACCENT_WIDTH_FACTOR = 3
 
+// Row & badge proportions, all relative to the theme's dimens.
+private const val ROW_VERTICAL_PADDING_FACTOR = 1.5f
+private const val BADGE_DOT_FACTOR = 1.5f
+
+// Delete & Restore buttons
+private const val DELETE_CONTAINER_ALPHA = 0.45f
+private const val DELETE_BORDER_ALPHA = 0.22f
+private const val RESTORE_CONTAINER_ALPHA = 0.14f
+private const val RESTORE_BORDER_ALPHA = 0.28f
+
+// Deleted row
+private const val DELETED_TINT_ALPHA = 0.05f
+private const val DELETED_CONTENT_ALPHA = 0.55f
+
+private enum class CartItemStatus { NewLocal, ModifiedServer, Server, Deleted }
+
+/** Everything that depends only on a line's status and the color scheme; built once per (status, scheme). */
+@Immutable
+private class StatusStyle(
+    @param:StringRes val labelRes: Int,
+    val badgeContainer: Color,
+    val badgeContent: Color,
+    val background: Brush,
+    val accent: Color?,
+)
+
+/**
+ * One editable line of the cart.
+ *
+ * Layout (top to bottom):
+ * 1. status badge (start) and delete button — or icon-only restore button in the exact same slot when deleted — (end),
+ * 2. the item name on its own full-width line (scrolls if it is too long), and barcode tag when available,
+ * 3. quantity selector (when active) and the price, side by side; if the price doesn't fit next
+ *    to the selector it drops below it, aligned to the end,
+ * 4. optional created / updated dates.
+ *
+ * A deleted line dims its name, barcode and price together (one layer).
+ */
 @Composable
 fun EditableCartItemRow(
     item: CartLineItem,
     onIncrement: (Long) -> Unit,
     onDecrement: (Long) -> Unit,
     onDelete: (Long) -> Unit,
+    onRestore: (Long) -> Unit,
     modifier: Modifier = Modifier,
     createdDateLabel: String? = null,
     updatedDateLabel: String? = null,
 ) {
     val dimens = LocalAppDimensions.current
-    val colorScheme = MaterialTheme.colorScheme
-    val typography = LocalAppTypography.current
 
-    val isDeleted = item.isMarkedForDeletion
-    val status = remember(item.source, item.localUpdatedAt, isDeleted) {
-        when {
-            isDeleted -> CartItemStatus.MarkedForDeletion
-            item.source == CartItemSource.LOCAL && item.localUpdatedAt != null -> CartItemStatus.NewLocal
-            item.source == CartItemSource.SERVER && item.localUpdatedAt != null -> CartItemStatus.ModifiedServer
-            else -> CartItemStatus.Server
-        }
-    }
-
-    val newItemBrush = remember(colorScheme.primary) {
-        Brush.horizontalGradient(
-            listOf(
-                colorScheme.primary.copy(alpha = NEW_ITEM_GRADIENT_START_ALPHA),
-                colorScheme.primary.copy(alpha = NEW_ITEM_GRADIENT_END_ALPHA),
-            ),
-        )
-    }
-    val effectiveSalePrice = remember(item.onSalePrice, item.quantity) {
-        item.onSalePrice?.takeIf { it.signum() > 0 }?.multiply(item.quantity)
-    }
+    val status = item.toStatus()
+    val isDeleted = status == CartItemStatus.Deleted
+    val style = rememberStatusStyle(status)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (status == CartItemStatus.NewLocal) Modifier.background(newItemBrush) else Modifier)
-            .then(if (isDeleted) Modifier.alpha(DELETED_ITEM_ALPHA) else Modifier)
+            .statusDecoration(
+                background = style.background,
+                accent = style.accent,
+                accentWidth = dimens.borderWidth * STATUS_ACCENT_WIDTH_FACTOR,
+            )
             .padding(
                 horizontal = dimens.paddingMedium,
-                vertical = dimens.paddingSmall * 1.5f,
+                vertical = dimens.paddingSmall * ROW_VERTICAL_PADDING_FACTOR,
             ),
         verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
     ) {
-        // سطر اول: نام کالا + بج وضعیت + دکمه حذف (فقط برای ردیف خودیِ فعال)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        CartItemHeader(
+            style = style,
+            isDeleted = isDeleted,
+            onDeleteClick = { onDelete(item.itemId) },
+            onRestoreClick = { onRestore(item.itemId) },
+        )
+
+        // A deleted line is dimmed as one group: a single layer instead of one per child.
+        Column(
+            modifier = if (isDeleted) Modifier.alpha(DELETED_CONTENT_ALPHA) else Modifier,
+            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
         ) {
-            Text(
-                text = item.itemName,
-                style = typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (isDeleted) colorScheme.onSurfaceVariant else colorScheme.onSurface,
-                textDecoration = if (isDeleted) TextDecoration.LineThrough else TextDecoration.None,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+            CartItemIdentity(
+                name = item.itemName,
+                barcode = item.barcode,
+                isDeleted = isDeleted,
             )
 
-            Spacer(modifier = Modifier.width(dimens.paddingSmall))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
-            ) {
-                StatusBadge(
-                    text = when (status) {
-                        CartItemStatus.NewLocal -> stringResource(R.string.feature_cart_api_badge_new_now)
-                        CartItemStatus.ModifiedServer -> stringResource(R.string.feature_cart_api_badge_server_edited)
-                        CartItemStatus.MarkedForDeletion -> stringResource(R.string.feature_cart_api_badge_deleted)
-                        CartItemStatus.Server -> stringResource(R.string.feature_cart_api_badge_server)
-                    },
-                    containerColor = when (status) {
-                        CartItemStatus.NewLocal -> colorScheme.primaryContainer
-                        CartItemStatus.ModifiedServer -> colorScheme.secondaryContainer
-                        CartItemStatus.MarkedForDeletion -> colorScheme.errorContainer
-                        CartItemStatus.Server -> colorScheme.surfaceContainerHigh
-                    },
-                    contentColor = when (status) {
-                        CartItemStatus.NewLocal -> colorScheme.onPrimaryContainer
-                        CartItemStatus.ModifiedServer -> colorScheme.onSecondaryContainer
-                        CartItemStatus.MarkedForDeletion -> colorScheme.onErrorContainer
-                        CartItemStatus.Server -> colorScheme.onSurfaceVariant
-                    },
-                )
-
-                if (item.isEditable && !isDeleted) {
-                    IconButton(
-                        onClick = { onDelete(item.itemId) },
-                        modifier = Modifier.size(dimens.minTouchTargetSize),
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Delete,
-                            contentDescription = stringResource(R.string.feature_cart_api_delete_item),
-                            tint = colorScheme.error,
-                            modifier = Modifier.size(dimens.iconSizeSmall),
-                        )
-                    }
-                }
-            }
+            CartItemControls(
+                item = item,
+                isDeleted = isDeleted,
+                onIncrement = { onIncrement(item.itemId) },
+                onDecrement = { onDecrement(item.itemId) },
+            )
         }
 
-        // سطر دوم: کنترلر تعداد + قیمت
-        Row(
+        CartItemDates(
+            createdDateLabel = createdDateLabel,
+            updatedDateLabel = updatedDateLabel,
+        )
+    }
+}
+
+// =============================================================================
+// STATUS
+// =============================================================================
+
+private fun CartLineItem.toStatus(): CartItemStatus = when {
+    isDeleted -> CartItemStatus.Deleted
+    source == CartItemSource.LOCAL && localUpdatedAt != null -> CartItemStatus.NewLocal
+    source == CartItemSource.SERVER && localUpdatedAt != null -> CartItemStatus.ModifiedServer
+    else -> CartItemStatus.Server
+}
+
+@Composable
+private fun rememberStatusStyle(status: CartItemStatus): StatusStyle {
+    val colorScheme = MaterialTheme.colorScheme
+    return remember(status, colorScheme) { status.toStyle(colorScheme) }
+}
+
+private fun CartItemStatus.toStyle(colorScheme: ColorScheme): StatusStyle = when (this) {
+    // Distinct neutral surface for the operator's newly added lines; no accent bar.
+    CartItemStatus.NewLocal -> StatusStyle(
+        labelRes = R.string.feature_cart_api_badge_new_now,
+        badgeContainer = colorScheme.primaryContainer,
+        badgeContent = colorScheme.onPrimaryContainer,
+        background = SolidColor(colorScheme.surfaceContainerLowest),
+        accent = null,
+    )
+
+    CartItemStatus.ModifiedServer -> StatusStyle(
+        labelRes = R.string.feature_cart_api_badge_server_edited,
+        badgeContainer = colorScheme.secondaryContainer,
+        badgeContent = colorScheme.onSecondaryContainer,
+        background = serverBackground(colorScheme),
+        accent = colorScheme.secondary.copy(alpha = STATUS_ACCENT_ALPHA),
+    )
+
+    CartItemStatus.Server -> StatusStyle(
+        labelRes = R.string.feature_cart_api_badge_server,
+        badgeContainer = colorScheme.surfaceContainerHigh,
+        badgeContent = colorScheme.onSurfaceVariant,
+        background = serverBackground(colorScheme),
+        accent = colorScheme.primary.copy(alpha = STATUS_ACCENT_ALPHA),
+    )
+
+    CartItemStatus.Deleted -> StatusStyle(
+        labelRes = R.string.feature_cart_api_badge_deleted,
+        badgeContainer = colorScheme.errorContainer,
+        badgeContent = colorScheme.onErrorContainer,
+        background = SolidColor(colorScheme.error.copy(alpha = DELETED_TINT_ALPHA)),
+        accent = colorScheme.error.copy(alpha = STATUS_ACCENT_ALPHA),
+    )
+}
+
+/** Soft primary wash used for lines that already exist on the server. */
+private fun serverBackground(colorScheme: ColorScheme): Brush = Brush.horizontalGradient(
+    listOf(
+        colorScheme.primary.copy(alpha = PREVIOUS_SERVER_GRADIENT_START_ALPHA),
+        colorScheme.primary.copy(alpha = PREVIOUS_SERVER_GRADIENT_END_ALPHA),
+    ),
+)
+
+/**
+ * Draws the row background and, when [accent] is set, a thin bar on the start edge
+ * (right in RTL, left in LTR) in one pass.
+ */
+private fun Modifier.statusDecoration(
+    background: Brush,
+    accent: Color?,
+    accentWidth: Dp,
+): Modifier = drawBehind {
+    drawRect(brush = background)
+    if (accent != null) {
+        val barWidth = accentWidth.toPx()
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - barWidth else 0f
+        drawRect(color = accent, topLeft = Offset(x, 0f), size = Size(barWidth, size.height))
+    }
+}
+
+// =============================================================================
+// ROW PARTS
+// =============================================================================
+
+/** Status badge at the start; delete button at the end, replaced in-place by the icon-only restore button when deleted. */
+@Composable
+private fun CartItemHeader(
+    style: StatusStyle,
+    isDeleted: Boolean,
+    onDeleteClick: () -> Unit,
+    onRestoreClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        StatusBadge(
+            text = stringResource(style.labelRes),
+            containerColor = style.badgeContainer,
+            contentColor = style.badgeContent,
+            // A long badge text may shrink, but it can never push the action button out of the row.
+            modifier = Modifier.weight(1f, fill = false),
+        )
+
+        if (isDeleted) {
+            RestoreItemButton(onClick = onRestoreClick)
+        } else {
+            DeleteItemButton(onClick = onDeleteClick)
+        }
+    }
+}
+
+/** The name gets the whole width of the row along with barcode tag; a deleted line is struck through. */
+@Composable
+private fun CartItemIdentity(
+    name: String,
+    barcode: String?,
+    isDeleted: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val baseStyle = LocalAppTypography.current.titleSmall
+    val nameStyle = remember(baseStyle, isDeleted) {
+        if (isDeleted) baseStyle.copy(textDecoration = TextDecoration.LineThrough) else baseStyle
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(LocalAppDimensions.current.paddingExtraSmall),
+    ) {
+        KyanMarqueeText(
+            text = name,
+            style = nameStyle,
+            fontWeight = FontWeight.Bold,
+            color = if (isDeleted) colorScheme.onSurfaceVariant else colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            if (!isDeleted) {
-                KyanQuantitySelector(
-                    quantity = item.quantity,
-                    onIncrease = { onIncrement(item.itemId) },
-                    onDecrease = { onDecrement(item.itemId) },
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.feature_cart_api_item_deleted_pending_sync),
-                    style = typography.bodySmall,
-                    color = colorScheme.error,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+        )
 
-            Spacer(modifier = Modifier.width(dimens.paddingSmall))
+        if (!barcode.isNullOrBlank()) {
+            KyanBarcodeTag(barcode = barcode)
+        }
+    }
+}
 
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                CartItemPrice(
-                    item = item,
-                    effectiveSalePrice = effectiveSalePrice,
-                    isDeleted = isDeleted,
-                )
-            }
+/**
+ * Quantity selector (hidden when the line is deleted) at the start and the price at the end.
+ * If the price doesn't fit beside the selector, it moves below it (see [AdaptiveControlsLayout]).
+ */
+@Composable
+private fun CartItemControls(
+    item: CartLineItem,
+    isDeleted: Boolean,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AdaptiveControlsLayout(
+        spacing = LocalAppDimensions.current.paddingSmall,
+        hasLeading = !isDeleted,
+        modifier = modifier,
+        leading = {
+            KyanQuantitySelector(
+                quantity = item.quantity,
+                onIncrease = onIncrement,
+                onDecrease = onDecrement,
+            )
+        },
+        trailing = { CartItemPrice(item = item) },
+    )
+}
+
+/**
+ * Two-slot layout: [leading] at the start and [trailing] at the end of the same line when both fit;
+ * otherwise [trailing] drops to its own line below, still aligned to the end.
+ *
+ * Both slots are measured once at their natural size (no intrinsics, no subcomposition), which makes
+ * this much cheaper than BoxWithConstraints inside a list. [leading] is optional ([hasLeading]).
+ */
+@Composable
+private fun AdaptiveControlsLayout(
+    spacing: Dp,
+    hasLeading: Boolean,
+    leading: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        modifier = modifier.fillMaxWidth(),
+        content = {
+            if (hasLeading) leading()
+            trailing()
+        },
+    ) { measurables, constraints ->
+        val containerWidth = constraints.maxWidth
+        val gap = spacing.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+
+        val leadingPlaceable = if (hasLeading) measurables.first().measure(loose) else null
+        val trailingPlaceable = measurables.last().measure(loose)
+
+        val leadingWidth = leadingPlaceable?.width ?: 0
+        val leadingHeight = leadingPlaceable?.height ?: 0
+        val sideBySide = leadingPlaceable == null ||
+            leadingWidth + gap + trailingPlaceable.width <= containerWidth
+
+        val height = if (sideBySide) {
+            maxOf(leadingHeight, trailingPlaceable.height)
+        } else {
+            leadingHeight + gap + trailingPlaceable.height
         }
 
-        if (createdDateLabel != null || updatedDateLabel != null) {
-            CartSoftDivider()
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = createdDateLabel.orEmpty(),
-                    style = typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = updatedDateLabel.orEmpty(),
-                    style = typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        layout(containerWidth, height) {
+            // placeRelative mirrors automatically in RTL.
+            val trailingX = containerWidth - trailingPlaceable.width
+            if (sideBySide) {
+                leadingPlaceable?.placeRelative(0, (height - leadingHeight) / 2)
+                trailingPlaceable.placeRelative(trailingX, (height - trailingPlaceable.height) / 2)
+            } else {
+                leadingPlaceable.placeRelative(0, 0)
+                trailingPlaceable.placeRelative(trailingX, leadingHeight + gap)
             }
         }
     }
 }
 
 @Composable
+private fun CartItemDates(
+    createdDateLabel: String?,
+    updatedDateLabel: String?,
+    modifier: Modifier = Modifier,
+) {
+    if (createdDateLabel == null && updatedDateLabel == null) return
+
+    val dimens = LocalAppDimensions.current
+    val colorScheme = MaterialTheme.colorScheme
+    val typography = LocalAppTypography.current
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+    ) {
+        CartSoftDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (createdDateLabel != null) {
+                KyanMarqueeText(
+                    text = createdDateLabel,
+                    style = typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (updatedDateLabel != null) {
+                KyanMarqueeText(
+                    text = updatedDateLabel,
+                    style = typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+// =============================================================================
+// BUTTONS
+// =============================================================================
+
+@Composable
+private fun ActionIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    containerColor: Color,
+    contentColor: Color,
+    borderColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = CircleShape,
+) {
+    val dimens = LocalAppDimensions.current
+
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(dimens.borderWidth, borderColor),
+        modifier = modifier.size(dimens.minTouchTargetSize),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = contentColor,
+                modifier = Modifier.size(dimens.iconSizeSmall),
+            )
+        }
+    }
+}
+
+/** Soft-red round trash button in the corner of the row, as big as the touch target. */
+@Composable
+private fun DeleteItemButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    ActionIconButton(
+        icon = AppIcons.DeleteOutline,
+        contentDescription = stringResource(R.string.feature_cart_api_delete_item),
+        containerColor = colorScheme.errorContainer.copy(alpha = DELETE_CONTAINER_ALPHA),
+        contentColor = colorScheme.error,
+        borderColor = colorScheme.error.copy(alpha = DELETE_BORDER_ALPHA),
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+/** Icon-only round restore button that takes the exact slot of [DeleteItemButton] when a line is soft-deleted. */
+@Composable
+private fun RestoreItemButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    ActionIconButton(
+        icon = AppIcons.Refresh,
+        contentDescription = stringResource(R.string.feature_cart_api_restore_item),
+        containerColor = colorScheme.primary.copy(alpha = RESTORE_CONTAINER_ALPHA),
+        contentColor = colorScheme.primary,
+        borderColor = colorScheme.primary.copy(alpha = RESTORE_BORDER_ALPHA),
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+// =============================================================================
+// PRICE, DIVIDER, BADGE
+// =============================================================================
+
+@Composable
 private fun CartItemPrice(
     item: CartLineItem,
-    effectiveSalePrice: BigDecimal?,
-    isDeleted: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val typography = LocalAppTypography.current
 
-    if (!item.shouldShowPrice || isDeleted) {
+    if (!item.shouldShowPrice) {
         Text(
-            text = if (isDeleted) {
-                stringResource(R.string.feature_cart_api_zero_amount)
-            } else {
-                stringResource(R.string.feature_cart_api_price_unavailable)
-            },
+            text = stringResource(R.string.feature_cart_api_price_unavailable),
             style = typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = colorScheme.onSurfaceVariant,
@@ -245,6 +534,11 @@ private fun CartItemPrice(
             modifier = modifier,
         )
     } else {
+        // Only needed (and computed) when the price is actually shown.
+        val effectiveSalePrice = remember(item.onSalePrice, item.quantity) {
+            item.onSalePrice?.takeIf { it.signum() > 0 }?.multiply(item.quantity)
+        }
+
         KyanPriceText(
             modifier = modifier,
             price = item.grossTotal,
@@ -260,6 +554,7 @@ private fun CartItemPrice(
     }
 }
 
+/** A line that fades out at both ends; used between rows and above the date labels. */
 @Composable
 internal fun CartSoftDivider(modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
@@ -282,6 +577,7 @@ internal fun CartSoftDivider(modifier: Modifier = Modifier) {
     )
 }
 
+/** Pill with a small colored dot and the status text (one line, ellipsized when too long). */
 @Composable
 internal fun StatusBadge(
     text: String,
@@ -299,27 +595,45 @@ internal fun StatusBadge(
             contentColor = contentColor,
         ),
     ) {
-        Text(
-            text = text,
-            style = LocalAppTypography.current.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Row(
             modifier = Modifier.padding(
                 horizontal = dimens.paddingMedium,
                 vertical = dimens.paddingExtraSmall,
             ),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(dimens.paddingExtraSmall * BADGE_DOT_FACTOR)
+                    .background(contentColor, CircleShape),
+            )
+            Text(
+                text = text,
+                style = LocalAppTypography.current.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
     }
 }
 
+// =============================================================================
+// PREVIEWS
+// =============================================================================
+
 @Composable
-private fun RowPreviewContainer(item: CartLineItem) {
+private fun RowPreviewContainer(
+    item: CartLineItem,
+    modifier: Modifier = Modifier,
+) {
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Box(
-                modifier = Modifier
+                modifier = modifier
                     .background(MaterialTheme.colorScheme.background)
                     .padding(KyanTheme.dimens.paddingMedium),
             ) {
@@ -329,6 +643,9 @@ private fun RowPreviewContainer(item: CartLineItem) {
                         onIncrement = {},
                         onDecrement = {},
                         onDelete = {},
+                        onRestore = {},
+                        createdDateLabel = "ثبت: 1405/09/12 - 14:30",
+                        updatedDateLabel = "آخرین تغییر: 1405/09/13 - 09:10",
                     )
                 }
             }
@@ -353,7 +670,8 @@ private fun EditableCartItemRowNewDiscountPreview() {
             quantity = BigDecimal.ONE,
             isEditable = true,
             source = CartItemSource.LOCAL,
-            sellerName = "باجه ۱",
+            workerId = 1L,
+            workerName = "باجه ۱",
             localUpdatedAt = 1_764_580_000_000L,
         ),
     )
@@ -363,22 +681,48 @@ private fun EditableCartItemRowNewDiscountPreview() {
 @Composable
 private fun EditableCartItemRowServerEditedPreview() {
     RowPreviewContainer(
-        item = CartLineItem(
-            itemId = 102L,
-            barcode = "6260123400102",
-            itemName = "یخچال فریزر ساید ۳۲ فوت",
-            imageUrl = null,
-            consumerPrice = BigDecimal("660000000"),
-            permanentPrice = BigDecimal("640000000"),
-            onSalePrice = null,
-            onSalePriceEndDate = null,
-            shouldShowPrice = true,
-            quantity = BigDecimal(2),
-            isEditable = true,
-            source = CartItemSource.SERVER,
-            sellerName = "باجه ۱",
-            serverUpdatedAt = 1_764_500_000_000L,
+        item = PreviewServerLine.copy(
+            quantity = BigDecimal(3),
             localUpdatedAt = 1_764_580_000_000L,
+        ),
+    )
+}
+
+@DevicePreviews
+@Composable
+private fun EditableCartItemRowDeletedPreview() {
+    RowPreviewContainer(
+        item = PreviewServerLine.copy(
+            isDeleted = true,
+            localUpdatedAt = 1_764_580_000_000L,
+        ),
+    )
+}
+
+/** Worst case for narrow screens: long name, discount, big quantity and a big price. */
+@DevicePreviews
+@Composable
+private fun EditableCartItemRowLongContentPreview() {
+    RowPreviewContainer(
+        item = PreviewServerLine.copy(
+            itemName = "یخچال فریزر ساید ۳۲ فوت اینورتر با قابلیت یخ‌ساز اتوماتیک و آبسردکن",
+            quantity = BigDecimal(12),
+            onSalePrice = BigDecimal("580000000"),
+            onSalePriceEndDate = "2026-12-25T00:00:00",
+        ),
+    )
+}
+
+/** Very narrow width: the price drops below the quantity selector, aligned to the end. */
+@DevicePreviews
+@Composable
+private fun EditableCartItemRowNarrowPreview() {
+    RowPreviewContainer(
+        modifier = Modifier.width(260.dp),
+        item = PreviewServerLine.copy(
+            quantity = BigDecimal(12),
+            onSalePrice = BigDecimal("580000000"),
+            onSalePriceEndDate = "2026-12-25T00:00:00",
         ),
     )
 }
