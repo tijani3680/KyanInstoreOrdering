@@ -11,9 +11,9 @@ import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.database.util.DatabaseTransactionRunner
 import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
+import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
-import com.kyansoftco.instore.ordering.core.model.OrderStatus
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
@@ -42,88 +42,112 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
     override suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>> =
         withContext(ioDispatcher) {
-            delay(2.seconds)
+            delay(1.seconds)
             Result.success(fakeOrders())
         }
 
     private fun fakeOrders(): List<OrderHistoryModel> = listOf(
         OrderHistoryModel(
             orderId = "fake-1",
+            orderDate = "2026-12-12T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
                 firstName = "علی",
                 lastName = "رضایی",
                 nationalId = "6440015915",
                 phoneNumber = "",
             ),
+            workerId = 1L,
+            lastWorkerChangeDateTime = "2026-12-01T13:25:00.0000000+03:30",
+            customOrderStepType = CustomOrderStepType.BOOKED,
+            extendedAmount = BigDecimal(360000000),
+            taxAmount = BigDecimal(35000000),
+            chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(395000000),
-            totalQuantities = BigDecimal(4),
-            orderData = "2026-12-01T13:20:12.5611699+03:30",
-            orderStatus = OrderStatus.PENDING_PAYMENT,
         ),
         OrderHistoryModel(
             orderId = "fake-2",
+            orderDate = "2026-12-01T18:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
                 firstName = "مریم",
                 lastName = "احمدی",
                 nationalId = "6440015916",
                 phoneNumber = "",
             ),
+            workerId = 2L,
+            lastWorkerChangeDateTime = "2026-12-01T18:22:00.0000000+03:30",
+            customOrderStepType = CustomOrderStepType.PAYING,
+            extendedAmount = BigDecimal(8000000),
+            taxAmount = BigDecimal(500000),
+            chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(8500000),
-            totalQuantities = BigDecimal(1),
-            orderData = "2026-12-01T18:20:12.5611699+03:30",
-            orderStatus = OrderStatus.PAYING,
         ),
         OrderHistoryModel(
             orderId = "fake-3",
+            orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
                 firstName = "مینا",
                 lastName = "عبدی",
                 nationalId = "6440015917",
                 phoneNumber = "",
             ),
+            workerId = 1L,
+            lastWorkerChangeDateTime = "2026-12-01T14:10:00.0000000+03:30",
+            customOrderStepType = CustomOrderStepType.FULFILLED,
+            extendedAmount = BigDecimal(86000000000),
+            taxAmount = BigDecimal(9000000000),
+            chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(95000000000),
-            totalQuantities = BigDecimal(8),
-            orderData = "2026-12-01T13:20:12.5611699+03:30",
-            orderStatus = OrderStatus.PAID,
         ),
         OrderHistoryModel(
             orderId = "fake-4",
+            orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
                 firstName = "پژمان",
                 lastName = "بازغی",
                 nationalId = "6440015918",
                 phoneNumber = "",
             ),
+            workerId = 3L,
+            lastWorkerChangeDateTime = "2026-12-01T13:40:00.0000000+03:30",
+            customOrderStepType = CustomOrderStepType.FULFILLED,
+            extendedAmount = BigDecimal(710000000),
+            taxAmount = BigDecimal(78500000),
+            chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(788500000),
-            totalQuantities = BigDecimal(2),
-            orderData = "2026-12-01T13:20:12.5611699+03:30",
-            orderStatus = OrderStatus.PENDING_PAYMENT,
         ),
         OrderHistoryModel(
             orderId = "fake-5",
+            orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
                 firstName = "زیبا",
                 lastName = "افشار",
                 nationalId = "6440015919",
                 phoneNumber = "",
             ),
+            workerId = 2L,
+            lastWorkerChangeDateTime = "2026-12-01T15:00:00.0000000+03:30",
+            customOrderStepType = CustomOrderStepType.FULFILLED,
+            extendedAmount = BigDecimal(820000000),
+            taxAmount = BigDecimal(80800000),
+            chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(900800000),
-            totalQuantities = BigDecimal(6),
-            orderData = "2026-12-01T13:20:12.5611699+03:30",
-            orderStatus = OrderStatus.PAID,
         ),
         OrderHistoryModel(
             orderId = "fake-6",
+            orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
                 firstName = "نیما",
                 lastName = "افشار",
                 nationalId = "6440015923",
                 phoneNumber = "",
             ),
+            workerId = 1L,
+            lastWorkerChangeDateTime = "2026-12-01T13:21:00.0000000+03:30",
+            customOrderStepType = CustomOrderStepType.BOOKED,
+            extendedAmount = BigDecimal(100000),
+            taxAmount = BigDecimal.ZERO,
+            chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(100000),
-            totalQuantities = BigDecimal(1),
-            orderData = "2026-12-01T13:20:12.5611699+03:30",
-            orderStatus = OrderStatus.PAYING,
         ),
     )
 

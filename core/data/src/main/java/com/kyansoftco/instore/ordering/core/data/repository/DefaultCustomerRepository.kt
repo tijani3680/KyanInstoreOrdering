@@ -1,4 +1,4 @@
-package com.kyansoftco.instore.ordering.core.data
+package com.kyansoftco.instore.ordering.core.data.repository
 
 import com.kyansoftco.instore.ordering.core.common.network.IoDispatcher
 import com.kyansoftco.instore.ordering.core.data.exception.mapToAppException

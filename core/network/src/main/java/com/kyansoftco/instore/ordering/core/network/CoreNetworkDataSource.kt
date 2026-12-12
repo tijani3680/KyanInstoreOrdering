@@ -1,13 +1,17 @@
 package com.kyansoftco.instore.ordering.core.network
 
+import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
 import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Path
 
 /**
  * Main data source contract for core kiosk network operations.
@@ -37,6 +41,14 @@ interface CoreNetworkDataSource {
     suspend fun createCustomer(createCustomerRequestDto: CreateCustomerRequestDto): Result<CreateCustomerResponseDto>
 
     suspend fun searchCustomer(searchCustomerRequestDto: SearchCustomerRequestDto): Result<List<SearchCustomerResponseDto>>
+
+    // endregion
+
+    // region Create Customer
+
+    suspend fun getOrderHistory(): Result<OrderHistoryResponseDto>
+
+    suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto>
 
     // endregion
 }

@@ -1,12 +1,12 @@
 package com.kyansoftco.instore.ordering.core.data.di
 
-import com.kyansoftco.instore.ordering.core.data.DefaultCustomerRepository
 import com.kyansoftco.instore.ordering.core.data.provider.DataStoreCredentialsProvider
 import com.kyansoftco.instore.ordering.core.data.provider.DefaultAppCrashProvider
 import com.kyansoftco.instore.ordering.core.data.provider.HardwareScannerProvider
 import com.kyansoftco.instore.ordering.core.data.provider.LogCallbackProvider
 import com.kyansoftco.instore.ordering.core.data.provider.NetworkConnectivityObserver
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultAuthRepository
+import com.kyansoftco.instore.ordering.core.data.repository.DefaultCustomerRepository
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultInspectorRepository
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultOrderCartRepository
 import com.kyansoftco.instore.ordering.core.data.repository.DefaultProductRepository

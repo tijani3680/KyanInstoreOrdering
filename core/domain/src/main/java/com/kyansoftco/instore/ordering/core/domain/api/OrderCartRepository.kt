@@ -10,6 +10,7 @@ import java.math.BigDecimal
 interface OrderCartRepository {
 
     suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>>
+//    suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto>
 
     fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart>
 

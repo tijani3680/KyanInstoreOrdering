@@ -8,9 +8,10 @@
     <string name="feature_profile_api_empty_orders_title">هنوز سفارشی ثبت نکرده‌اید</string>
     <string name="feature_profile_api_empty_orders_description">با زدن دکمه «شروع»، مشتری را انتخاب کنید و اولین سفارش را ثبت کنید. سفارش‌ها بعد از ثبت در همین فهرست نمایش داده می‌شوند.</string>
     <string name="feature_profile_api_start_button">شروع</string>
-    <string name="feature_profile_api_status_pending_payment">در انتظار پرداخت</string>
+    <string name="feature_profile_api_status_booked">ثبت شده</string>
+    <string name="feature_profile_api_status_mismatch">استتوس اشتباه از سمت سرور!</string>
     <string name="feature_profile_api_status_paying">در حال پرداخت</string>
-    <string name="feature_profile_api_status_paid">پرداخت شده</string>
+    <string name="feature_profile_api_status_fulfilled">تکمیل شده</string>
     <string name="feature_profile_api_action_view">مشاهده</string>
     <string name="feature_profile_api_action_edit">ویرایش</string>
 

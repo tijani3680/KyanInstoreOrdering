@@ -11,4 +11,10 @@ enum class CustomOrderStepType(val value: Int) {
     FULFILLED(7), // / تکمیل شده
     SHIPPED(8),
     PAYING(9), // / در حال پرداخت
+    ;
+
+    companion object {
+        fun fromValue(value: Int?): CustomOrderStepType =
+            entries.firstOrNull { it.value == value } ?: NONE
+    }
 }

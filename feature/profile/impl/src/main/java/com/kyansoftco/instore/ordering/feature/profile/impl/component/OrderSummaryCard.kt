@@ -36,9 +36,9 @@ import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeTe
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedButton
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
+import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
-import com.kyansoftco.instore.ordering.core.model.OrderStatus
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.core.ui.util.PreviewData.ProfilePreviewOrders
@@ -64,32 +64,42 @@ internal fun OrderSummaryCard(
     val colorScheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(dimens.radiusExtraLarge)
 
-    val isEditable = order.orderStatus == OrderStatus.PENDING_PAYMENT
+    val isEditable = order.customOrderStepType == CustomOrderStepType.BOOKED
     val metaInfo = rememberOrderMetaInfo(order)
 
-    val statusVisuals = when (order.orderStatus) {
-        OrderStatus.PENDING_PAYMENT -> OrderStatusVisuals(
+    val statusVisuals = when (order.customOrderStepType) {
+        CustomOrderStepType.BOOKED -> OrderStatusVisuals(
             badgeContainerColor = colorScheme.secondaryContainer,
             badgeTextColor = colorScheme.onSecondaryContainer,
-            badgeLabel = stringResource(R.string.feature_profile_api_status_pending_payment),
+            badgeLabel = stringResource(R.string.feature_profile_api_status_booked),
             cardBorder = BorderStroke(
                 width = 1.dp,
                 color = colorScheme.secondary,
             ),
         )
 
-        OrderStatus.PAYING -> OrderStatusVisuals(
+        CustomOrderStepType.PAYING -> OrderStatusVisuals(
             badgeContainerColor = Color(0xFF0A74B8),
             badgeTextColor = Color.White,
             badgeLabel = stringResource(R.string.feature_profile_api_status_paying),
             cardBorder = null,
         )
 
-        OrderStatus.PAID -> OrderStatusVisuals(
+        CustomOrderStepType.FULFILLED -> OrderStatusVisuals(
             badgeContainerColor = Color(0xFF0F254A),
             badgeTextColor = Color.White,
-            badgeLabel = stringResource(R.string.feature_profile_api_status_paid),
+            badgeLabel = stringResource(R.string.feature_profile_api_status_fulfilled),
             cardBorder = null,
+        )
+
+        else -> OrderStatusVisuals(
+            badgeContainerColor = colorScheme.error,
+            badgeTextColor = colorScheme.onErrorContainer,
+            badgeLabel = stringResource(R.string.feature_profile_api_status_mismatch),
+            cardBorder = BorderStroke(
+                width = 1.dp,
+                color = colorScheme.error,
+            ),
         )
     }
 
