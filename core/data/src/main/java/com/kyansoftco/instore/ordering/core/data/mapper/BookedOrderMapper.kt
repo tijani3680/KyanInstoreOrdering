@@ -26,6 +26,7 @@ fun BookedOrderResponseDto.asCartItemEntities(
             currentWorkerId = currentWorkerId,
             currentWorkerName = currentWorkerName,
             fallbackServerTimeMillis = fallbackOrderTimeMillis,
+            rowVersion = rowVersion
         )
     }
 }
@@ -35,6 +36,7 @@ private fun BookedOrderItemDto.toCartItemEntity(
     currentWorkerId: Long,
     currentWorkerName: String,
     fallbackServerTimeMillis: Long,
+    rowVersion: String?,
 ): CartItemEntity {
     val isSelfLine = workerId == currentWorkerId
     val resolvedSellerName = workerName.trim().ifBlank { currentWorkerName }
@@ -58,6 +60,7 @@ private fun BookedOrderItemDto.toCartItemEntity(
         source = CartItemSource.SERVER,
         workerId = workerId,
         orderItemId = null,
+        rowVersion = rowVersion,
         workerName = resolvedSellerName,
         serverUpdatedAt = resolvedTimeMillis,
         localUpdatedAt = null,

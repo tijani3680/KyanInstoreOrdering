@@ -29,11 +29,12 @@ internal fun CartItemEntity.asExternalModel(): CartLineItem = CartLineItem(
     quantity = quantity,
     isEditable = isEditable,
     source = source,
-    workerId = workerId,
     orderItemId = orderItemId,
-    workerName = workerName,
     serverUpdatedAt = serverUpdatedAt,
     localUpdatedAt = localUpdatedAt,
+    workerId = workerId,
+    workerName = workerName,
+    rowVersion = rowVersion,
     initialServerQuantity = initialServerQuantity,
     isDeleted = isDeleted,
 )
@@ -70,6 +71,7 @@ internal fun CartLineItem.asEntity(
         barcode = barcode,
         itemName = itemName,
         imageUrl = imageUrl,
+        rowVersion = rowVersion,
         consumerPrice = consumerPrice,
         permanentPrice = permanentPrice,
         onSalePrice = onSalePrice,
@@ -84,3 +86,5 @@ internal fun CartLineItem.asEntity(
         isDeleted = isDeleted,
     )
 }
+
+

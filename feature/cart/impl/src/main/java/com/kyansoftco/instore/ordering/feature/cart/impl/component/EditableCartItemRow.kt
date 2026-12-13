@@ -670,9 +670,9 @@ private fun EditableCartItemRowNewDiscountPreview() {
             quantity = BigDecimal.ONE,
             isEditable = true,
             source = CartItemSource.LOCAL,
+            localUpdatedAt = 1_764_580_000_000L,
             workerId = 1L,
             workerName = "باجه ۱",
-            localUpdatedAt = 1_764_580_000_000L,
         ),
     )
 }

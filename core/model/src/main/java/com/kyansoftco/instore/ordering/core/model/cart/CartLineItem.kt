@@ -26,6 +26,7 @@ data class CartLineItem(
     val initialServerQuantity: BigDecimal? = null,
     /** حذف منطقی: ردیف سروریِ حذف‌شده که تا ثبت نهایی (یا ریست/بازگردانی) در لیست می‌ماند. */
     val isDeleted: Boolean = false,
+    val rowVersion: String? = null,
 ) {
 
     /** زمان مؤثر: در صورت وجود تغییر یا ثبت لوکال، زمان لوکال اولویت دارد. */

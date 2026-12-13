@@ -3,12 +3,14 @@ package com.kyansoftco.instore.ordering.core.network
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -44,11 +46,13 @@ interface CoreNetworkDataSource {
 
     // endregion
 
-    // region Create Customer
+    // region Order
 
-    suspend fun getOrderHistory(): Result<OrderHistoryResponseDto>
+    suspend fun getOrderHistory(): Result<List<OrderHistoryResponseDto>>
 
     suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto>
+
+    suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto>
 
     // endregion
 }

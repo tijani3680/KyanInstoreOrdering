@@ -5,12 +5,14 @@ import com.kyansoftco.instore.ordering.core.network.exeption.runNetworkCatching
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
 import com.kyansoftco.instore.ordering.core.network.retrofit.api.CoreRetrofitApi
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -54,7 +56,7 @@ internal class CoreRetrofitDataSource @Inject constructor(
             coreRetrofitApi.searchCustomer(searchCustomerRequestDto)
         }
 
-    override suspend fun getOrderHistory(): Result<OrderHistoryResponseDto> =
+    override suspend fun getOrderHistory(): Result<List<OrderHistoryResponseDto>> =
         runNetworkCatching(json) {
             coreRetrofitApi.getOrderHistory()
         }
@@ -62,5 +64,10 @@ internal class CoreRetrofitDataSource @Inject constructor(
     override suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto> =
         runNetworkCatching(json) {
             coreRetrofitApi.getCustomerLastBookedOrder(customerId)
+        }
+
+    override suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto> =
+        runNetworkCatching(json) {
+            coreRetrofitApi.submitOrder(createOrderRequestDto)
         }
 }

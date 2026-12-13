@@ -1,24 +1,22 @@
 package com.kyansoftco.instore.ordering.core.model.cart
 
 /**
- * چیزی که ثبت نهایی باید به سرور بفرستد. نوعش مشخص می‌کند کدام API صدا زده شود:
- *  - [CreateOrder]: این اپراتور سفارش قبلی ندارد → API ساخت سفارش.
- *  - [UpdateOrder]: سفارش قبلی دارد → API ویرایش سفارش، فقط با تغییرات.
+ * خروجی محاسبه‌شده برای ثبت نهایی سبد خرید که نوع عملیات سمت سرور را مشخص می‌کند:
+ * - [CreateOrder]: اپراتور سفارش قبلی ندارد و سفارش جدید ساخته می‌شود.
+ * - [UpdateOrder]: سفارش قبلی وجود دارد و فقط تغییرات ارسالی اعمال می‌شوند.
  */
 sealed interface CartCheckoutPlan {
 
-    /** همه‌ی ردیف‌های سفارش جدید (همه لوکال و حذف‌نشده‌اند). */
-    data class CreateOrder(
-        val lines: List<CartLineItem>,
-    ) : CartCheckoutPlan
+    /** ردیف‌های جدید و حذف‌نشده برای ساخت سفارش جدید. */
+    data class CreateOrder(val lines: List<CartLineItem>) : CartCheckoutPlan
 
     /**
-     * @property addedLines کالاهای جدید (لوکال).
-     * @property changedLines کالاهای سفارش قبلی که تعدادشان فرق کرده (تعداد جدید در `quantity`،
-     * تعداد قبلی در `initialServerQuantity`).
-     * @property removedLines کالاهای سفارش قبلی که حذف شده‌اند.
-     * @property isOrderEmptiedOut بعد از اعمال تغییرات هیچ ردیفی از اپراتور نمی‌ماند؛ احتمالاً
-     * باید به‌جای ویرایش، «لغو سفارش» صدا زده شود.
+     * جزئیات تغییرات نسبت به سفارش قبلیِ ثبت‌شده روی سرور.
+     *
+     * @property addedLines ردیف‌های جدید اضافه شده به‌صورت محلی.
+     * @property changedLines ردیف‌های قبلی که تعدادشان تغییر کرده است.
+     * @property removedLines ردیف‌های قبلی که به‌صورت منطقی حذف شده‌اند.
+     * @property isOrderEmptiedOut زمانی که پس از اعمال تغییرات هیچ ردیف فعالی از اپراتور باقی نماند.
      */
     data class UpdateOrder(
         val addedLines: List<CartLineItem>,
@@ -28,17 +26,15 @@ sealed interface CartCheckoutPlan {
     ) : CartCheckoutPlan
 }
 
-/**
- * طرح ثبت نهایی از روی سبد، یا `null` اگر چیزی برای ارسال نیست (تغییر لوکالی وجود ندارد).
- * ردیف‌های باجه‌های دیگر هیچ‌وقت در طرح نیستند.
- */
-fun ShoppingCart.toCheckoutPlan(): CartCheckoutPlan? {
-    if (!hasLocalChanges) return null
-    val ownLines = editableItems
 
+
+fun ShoppingCart.asCheckoutPlan(): CartCheckoutPlan? {
+    if (!hasLocalChanges) return null
+
+    val ownLines = editableItems
     if (!hasPreviousOrder) {
-        val newLines = ownLines.filter { !it.isDeleted }
-        return if (newLines.isEmpty()) null else CartCheckoutPlan.CreateOrder(lines = newLines)
+        val newLines = ownLines.filterNot { it.isDeleted }
+        return newLines.takeIf { it.isNotEmpty() }?.let(CartCheckoutPlan::CreateOrder)
     }
 
     val added = ownLines.filter { it.source == CartItemSource.LOCAL && !it.isDeleted }

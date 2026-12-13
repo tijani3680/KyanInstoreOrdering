@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "6e09a3c1a1e00b5fed031abf69434385",
+    "identityHash": "d0e738afdcc3b75403238588f9909c38",
     "entities": [
       {
         "tableName": "network_logs",
@@ -360,7 +360,7 @@
       },
       {
         "tableName": "cart_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerId` INTEGER NOT NULL, `customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `workerId` INTEGER NOT NULL, `workerName` TEXT NOT NULL, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `addedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, PRIMARY KEY(`customerId`, `itemId`, `lineKey`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`customerId` INTEGER NOT NULL, `customerNationalId` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `lineKey` TEXT NOT NULL, `customerFirstName` TEXT NOT NULL, `customerLastName` TEXT NOT NULL, `customerPhoneNumber` TEXT NOT NULL, `workerId` INTEGER NOT NULL, `workerName` TEXT NOT NULL, `rowVersion` TEXT, `orderItemId` INTEGER, `barcode` TEXT NOT NULL, `itemName` TEXT NOT NULL, `imageUrl` TEXT, `consumerPrice` TEXT NOT NULL, `permanentPrice` TEXT NOT NULL, `onSalePrice` TEXT, `onSalePriceEndDate` TEXT, `initialServerQuantity` TEXT, `quantity` TEXT NOT NULL, `source` TEXT NOT NULL, `serverUpdatedAt` INTEGER, `localUpdatedAt` INTEGER, `addedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, PRIMARY KEY(`customerId`, `itemId`, `lineKey`))",
         "fields": [
           {
             "fieldPath": "customerId",
@@ -415,6 +415,11 @@
             "columnName": "workerName",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "rowVersion",
+            "columnName": "rowVersion",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "orderItemId",
@@ -512,7 +517,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6e09a3c1a1e00b5fed031abf69434385')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd0e738afdcc3b75403238588f9909c38')"
     ]
   }
 }

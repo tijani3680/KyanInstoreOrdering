@@ -44,7 +44,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -104,6 +106,9 @@ internal fun BarcodeScanHubCard(
     modifier: Modifier = Modifier,
     onCameraPermissionDenied: () -> Unit = {},
 ) {
+
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val dimens = KyanTheme.dimens
 
     var isCameraActive by remember { mutableStateOf(false) }
@@ -111,6 +116,8 @@ internal fun BarcodeScanHubCard(
 
     fun startCamera() {
         if (barcodeQuery.isNotEmpty()) onBarcodeQueryChange("")
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
         isCameraActive = true
     }
 

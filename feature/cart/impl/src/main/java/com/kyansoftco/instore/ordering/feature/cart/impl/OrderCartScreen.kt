@@ -10,30 +10,20 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,24 +36,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanTextButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
-import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
-import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.ProductModel
-import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
-import com.kyansoftco.instore.ordering.core.model.cart.toCheckoutPlan
+import com.kyansoftco.instore.ordering.core.model.cart.asCheckoutPlan
 import com.kyansoftco.instore.ordering.core.ui.KyanStepIndicator
 import com.kyansoftco.instore.ordering.core.ui.KyanToolbar
 import com.kyansoftco.instore.ordering.core.ui.RtlContent
@@ -82,8 +66,9 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Restore
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.RetryServerSync
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.NavigateToCheckout
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnOrderSubmitted
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnProductFound
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.BarcodeScanHubCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.CartCheckoutBottomBar
@@ -96,19 +81,15 @@ import kotlinx.coroutines.launch
 private const val ORDER_CART_STEP_INDEX = 1
 private const val MIN_EMPTY_STAGE_RATIO = 0.22f
 
-/**
- * @param onNavigateToCheckout ثبت نهایی زده شد؛ [CartCheckoutPlan] می‌گوید سفارش جدید بسازیم
- * (CreateOrder) یا سفارش قبلی را ویرایش کنیم (UpdateOrder). تا وقتی مرحله‌ی بعد وصل نشده، پیش‌فرض
- * هیچ کاری نمی‌کند.
- */
 @Composable
 fun OrderCartScreen(
     customerInfo: CustomerInfo,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onNavigateToCheckout: (CartCheckoutPlan) -> Unit = {},
     viewModel: OrderCartViewModel = hiltViewModel(),
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val messageHostState = LocalKioskMessageHostState.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -130,7 +111,15 @@ fun OrderCartScreen(
                     viewModel.emitAction(SubmitBarcode(effect.barcode))
                 }
 
-                is NavigateToCheckout -> onNavigateToCheckout(effect.plan)
+                OnProductFound -> {
+                    barcodeQuery = ""
+                    focusManager.clearFocus(force = true)
+                    keyboardController?.hide()
+                }
+
+                is OnOrderSubmitted -> {
+
+                }
             }
         },
         onStart = { emit -> emit(Init(customerInfo)) },
@@ -279,7 +268,7 @@ fun OrderCartContent(
 
     // ثبت نهایی فقط وقتی: تغییری برای ارسال هست، سفارش‌های سرور گرفته شده و کاری در جریان نیست.
     val hasCheckoutPlan = remember(state.shoppingCart) {
-        state.shoppingCart.toCheckoutPlan() != null
+        state.shoppingCart.asCheckoutPlan() != null
     }
     val canCheckout = hasCheckoutPlan && state.canScanOrModifyCart && !isBusy
 

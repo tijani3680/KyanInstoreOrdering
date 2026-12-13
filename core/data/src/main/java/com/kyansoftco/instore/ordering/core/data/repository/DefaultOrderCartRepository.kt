@@ -17,8 +17,11 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.UserSession
+import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan.CreateOrder
+import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan.UpdateOrder
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
+import com.kyansoftco.instore.ordering.core.model.cart.asCheckoutPlan
 import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
 import com.kyansoftco.instore.ordering.core.network.model.BookDetailDto
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderItemDto
@@ -46,6 +49,8 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
     override suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>> =
         withContext(ioDispatcher) {
+//            coreNetworkDataSource.getOrderHistory()
+//                .map { orders -> orders.map { it.asExternalModel() } }.mapToAppException()
             delay(1.seconds)
             Result.success(fakeOrders())
         }
@@ -443,4 +448,15 @@ internal class DefaultOrderCartRepository @Inject constructor(
             }
         }.mapToAppException()
     }
+
+    override suspend fun submitOrder(shoppingCart: ShoppingCart): Result<String> =
+        withContext(ioDispatcher) {
+            val checkoutPlan = shoppingCart.asCheckoutPlan()
+            when (checkoutPlan) {
+                is CreateOrder -> TODO()
+                is UpdateOrder -> TODO()
+                null -> TODO()
+            }
+
+        }
 }

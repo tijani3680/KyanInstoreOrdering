@@ -164,9 +164,9 @@ object PreviewData {
         quantity = BigDecimal(2),
         isEditable = true,
         source = CartItemSource.SERVER,
+        serverUpdatedAt = 1_764_500_000_000L,
         workerId = 1L,
         workerName = "باجه ۱",
-        serverUpdatedAt = 1_764_500_000_000L,
         initialServerQuantity = BigDecimal(2),
     )
 
@@ -191,10 +191,10 @@ object PreviewData {
         quantity = BigDecimal(quantity),
         isEditable = true,
         source = source,
-        workerId = 1L,
-        workerName = "باجه ۱",
         serverUpdatedAt = if (source == CartItemSource.SERVER) 1_764_500_000_000L else null,
         localUpdatedAt = localUpdatedAt,
+        workerId = 1L,
+        workerName = "باجه ۱",
         initialServerQuantity = if (source == CartItemSource.SERVER) BigDecimal(quantity) else null,
     )
 

@@ -52,8 +52,9 @@ internal fun ProductModel.asCartLineItem(
     isEditable = isEditable,
     source = source,
     orderItemId = orderItemId,
-    workerId = workerId,
-    workerName = workerName,
     serverUpdatedAt = serverUpdatedAt,
     localUpdatedAt = localUpdatedAt,
+    workerId = workerId,
+    rowVersion = null,
+    workerName = workerName,
 )

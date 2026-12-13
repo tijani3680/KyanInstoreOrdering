@@ -8,7 +8,6 @@ import com.kyansoftco.instore.ordering.core.domain.api.ProductRepository
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
-import com.kyansoftco.instore.ordering.core.model.cart.toCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
@@ -25,7 +24,6 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Restore
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.RetryServerSync
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.NavigateToCheckout
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.ClearScannedProduct
@@ -39,17 +37,12 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetSy
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartState.ShowOrderCart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
-
-private const val TEST_SYNC_DELAY_SECONDS = 3
-private const val TEST_SYNC_ERROR_MESSAGE = "تست تست تست"
 
 @HiltViewModel
 class OrderCartViewModel @Inject constructor(
@@ -223,11 +216,15 @@ class OrderCartViewModel @Inject constructor(
      * ثبت نهایی: از روی سبدِ فعلی طرح ارسال را می‌سازد؛ نوع طرح مشخص می‌کند API ساخت سفارش
      * صدا زده شود یا ویرایش سفارش. تا همگام‌سازی سرور موفق نشده یا تغییری وجود ندارد، کاری نمی‌کند.
      */
-    private fun handleCheckoutClicked(currentState: OrderCartState) {
+    private suspend fun handleCheckoutClicked(currentState: OrderCartState) {
         val showState = currentState as? ShowOrderCart ?: return
         if (!isServerSyncReady(showState)) return
-        val plan = showState.shoppingCart.toCheckoutPlan() ?: return
-        emitEffect(NavigateToCheckout(plan))
+        val shoppingCart = showState.shoppingCart
+
+        orderCartRepository.submitOrder(shoppingCart).fold(
+            onSuccess = { emitEffect(OrderCartEffect.OnOrderSubmitted(it)) },
+            onFailure = { error -> emitError(error) },
+        )
     }
 
     private fun startHardwareScannerListening() {
@@ -264,7 +261,10 @@ class OrderCartViewModel @Inject constructor(
         changeState(SetLoading(true))
         try {
             productRepository.getProductByBarcode(trimmedBarcode).fold(
-                onSuccess = { product -> changeState(SetProductScanned(product)) },
+                onSuccess = { product ->
+                    changeState(SetProductScanned(product))
+                    emitEffect(OrderCartEffect.OnProductFound)
+                },
                 onFailure = { error -> emitError(error) },
             )
         } finally {

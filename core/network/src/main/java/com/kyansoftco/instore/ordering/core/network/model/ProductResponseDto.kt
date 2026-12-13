@@ -24,6 +24,12 @@ data class ProductResponseDto(
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("quantity") val quantity: BigDecimal = BigDecimal.ZERO,
     @SerialName("itemTraits") val itemTraits: List<GeneralTraitDto> = emptyList(),
+    @Serializable(with = BigDecimalSerializer::class)
+    @SerialName("taxPercent") val taxPercent: BigDecimal = BigDecimal.ZERO,
+    @Serializable(with = BigDecimalSerializer::class)
+    @SerialName("chargePercent") val chargePercent: BigDecimal = BigDecimal.ZERO,
+    @Serializable(with = BigDecimalSerializer::class)
+    @SerialName("overallTaxAmount") val overallTaxAmount: BigDecimal = BigDecimal.ZERO,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
