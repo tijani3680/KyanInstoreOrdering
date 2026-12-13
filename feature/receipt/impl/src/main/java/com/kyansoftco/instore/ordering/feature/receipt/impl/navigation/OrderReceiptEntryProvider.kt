@@ -7,7 +7,12 @@ import com.kyansoftco.instore.ordering.feature.receipt.api.OrderReceiptNavKey
 import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptScreen
 
 fun EntryProviderScope<NavKey>.orderReceiptEntry(navigator: Navigator) {
-    entry<OrderReceiptNavKey> {
-        OrderReceiptScreen()
+    entry<OrderReceiptNavKey> { key ->
+        val orderReceiptArgs = key.orderReceiptArgs
+        OrderReceiptScreen(
+            receipt = orderReceiptArgs,
+            onNewOrderClick = {},
+            onOrdersListClick = {},
+        )
     }
 }

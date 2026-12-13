@@ -1,6 +1,9 @@
 package com.kyansoftco.instore.ordering.core.datastore
 
 import androidx.datastore.core.DataStore
+import com.kyansoftco.instore.ordering.core.datastore.mapper.asExternalModel
+import com.kyansoftco.instore.ordering.core.datastore.mapper.asProto
+import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
 import com.kyansoftco.instore.ordering.core.model.UserData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,6 +18,8 @@ class PreferencesDataSource @Inject constructor(
             serverBaseUrl = preferences.serverBaseUrl.ifEmpty { null },
             accessToken = preferences.accessToken.ifEmpty { null },
             deviceSession = preferences.deviceSession.ifEmpty { null },
+            taxCalculationMethod = preferences.taxCalculationMethod.asExternalModel(),
+
         )
     }
 
@@ -53,6 +58,14 @@ class PreferencesDataSource @Inject constructor(
         dataStore.updateData { currentPreferences ->
             currentPreferences.toBuilder()
                 .clearDeviceSession()
+                .build()
+        }
+    }
+
+    suspend fun saveTaxCalculationMethod(method: TaxCalculationMethod) {
+        dataStore.updateData { currentPreferences ->
+            currentPreferences.toBuilder()
+                .setTaxCalculationMethod(method.asProto())
                 .build()
         }
     }

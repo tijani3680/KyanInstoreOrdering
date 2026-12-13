@@ -6,6 +6,7 @@ import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderItemDto
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -26,7 +27,7 @@ fun BookedOrderResponseDto.asCartItemEntities(
             currentWorkerId = currentWorkerId,
             currentWorkerName = currentWorkerName,
             fallbackServerTimeMillis = fallbackOrderTimeMillis,
-            rowVersion = rowVersion
+            rowVersion = rowVersion,
         )
     }
 }
@@ -66,6 +67,9 @@ private fun BookedOrderItemDto.toCartItemEntity(
         localUpdatedAt = null,
         initialServerQuantity = quantity,
         isDeleted = false,
+        taxPercent = currentTaxPercent,
+        chargePercent = currentChargePercent,
+        overallTaxAmount = BigDecimal.ZERO,
     )
 
     return lineItem.asEntity(

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_receipt_api_header_title">سفارش نهایی شد</string>
+    <string name="feature_receipt_api_header_subtitle">موجودی کالاها رزرو شد. ادامهٔ روند در صندوق کیان انجام می‌شود.</string>
+    <string name="feature_receipt_api_order_number_label">شمارهٔ سفارش</string>
+    <string name="feature_receipt_api_customer_label">مشتری</string>
+    <string name="feature_receipt_api_national_code_label">کد ملی</string>
+    <string name="feature_receipt_api_registrar_label">ثبت‌کننده</string>
+    <string name="feature_receipt_api_items_count_label">تعداد اقلام</string>
+    <string name="feature_receipt_api_items_count_format">%1$d قلم (%2$s عدد)</string>
+    <string name="feature_receipt_api_total_price_label">جمع کل</string>
+    <string name="feature_receipt_api_discount_label">تخفیف‌ها</string>
+    <string name="feature_receipt_api_tax_label">مالیات</string>
+    <string name="feature_receipt_api_payable_amount_label">مبلغ قابل پرداخت</string>
+    <string name="feature_receipt_api_next_steps_title">مراحل بعدی</string>
+    <string name="feature_receipt_api_next_step_1">مشتری با بارکد یا کد ملی خود به صندوق کیان مراجعه می‌کند.</string>
+    <string name="feature_receipt_api_next_step_2">صندوق‌دار سفارش را پیدا می‌کند و تسویه و صدور فاکتور را انجام می‌دهد.</string>
+    <string name="feature_receipt_api_orders_list_button">فهرست سفارش‌ها</string>
+    <string name="feature_receipt_api_new_order_button">سفارش جدید</string>
+    <string name="feature_receipt_api_currency_rial">ریال</string>
+</resources>

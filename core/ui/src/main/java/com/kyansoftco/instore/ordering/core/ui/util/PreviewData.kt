@@ -149,6 +149,9 @@ object PreviewData {
             GeneralTraitModel(name = "رنگ", value = "سفید"),
         ),
         lastUpdateTime = 0L,
+        taxPercent = BigDecimal.ZERO,
+        chargePercent = BigDecimal.ZERO,
+        overallTaxAmount = BigDecimal.ZERO,
     )
 
     val PreviewServerLine = CartLineItem(
@@ -168,6 +171,9 @@ object PreviewData {
         workerId = 1L,
         workerName = "باجه ۱",
         initialServerQuantity = BigDecimal(2),
+        taxPercent = BigDecimal.ZERO,
+        chargePercent = BigDecimal.ZERO,
+        overallTaxAmount = BigDecimal.ZERO,
     )
 
     private fun previewLine(
@@ -196,12 +202,37 @@ object PreviewData {
         workerId = 1L,
         workerName = "باجه ۱",
         initialServerQuantity = if (source == CartItemSource.SERVER) BigDecimal(quantity) else null,
+        taxPercent = BigDecimal.ZERO,
+        chargePercent = BigDecimal.ZERO,
+        overallTaxAmount = BigDecimal.ZERO,
     )
 
     val PreviewLines = listOf(
-        previewLine(2, "آب معدنی دماوند", 2, CartItemSource.LOCAL, "500000", "475000", localUpdatedAt = 1_764_580_000_000L),
-        previewLine(1, "کفش ورزشی پیاده‌روی مدل آرتا", 2, CartItemSource.SERVER, "135000000", "115000000"),
-        previewLine(3, "یخچال فریزر ساید ۳۲ فوت", 1, CartItemSource.SERVER, "640000000", localUpdatedAt = 1_764_590_000_000L)
+        previewLine(
+            2,
+            "آب معدنی دماوند",
+            2,
+            CartItemSource.LOCAL,
+            "500000",
+            "475000",
+            localUpdatedAt = 1_764_580_000_000L,
+        ),
+        previewLine(
+            1,
+            "کفش ورزشی پیاده‌روی مدل آرتا",
+            2,
+            CartItemSource.SERVER,
+            "135000000",
+            "115000000",
+        ),
+        previewLine(
+            3,
+            "یخچال فریزر ساید ۳۲ فوت",
+            1,
+            CartItemSource.SERVER,
+            "640000000",
+            localUpdatedAt = 1_764_590_000_000L,
+        )
             .copy(isDeleted = true),
     )
 

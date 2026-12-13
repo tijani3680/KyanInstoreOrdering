@@ -21,11 +21,11 @@ data class CreateOrderRequestDto(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class CustomerDetailsRequestDto(
-    @SerialName("fullName") val fullName: String?,
-    @SerialName("phoneNumber") val phoneNumber: String?,
-    @SerialName("city") val city: String?,
-    @SerialName("address") val address: String?,
-    @SerialName("socialSecurityNumber") val socialSecurityNumber: String?,
+    @SerialName("fullName") val fullName: String? = null,
+    @SerialName("phoneNumber") val phoneNumber: String? = null,
+    @SerialName("city") val city: String? = null,
+    @SerialName("address") val address: String? = null,
+    @SerialName("socialSecurityNumber") val socialSecurityNumber: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")

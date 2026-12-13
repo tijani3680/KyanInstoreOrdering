@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.kyansoftco.instore.ordering.core.domain.api.BarcodeScannerProvider
 import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.ProductRepository
+import com.kyansoftco.instore.ordering.core.mappers.asNavArgs
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
@@ -221,10 +222,21 @@ class OrderCartViewModel @Inject constructor(
         if (!isServerSyncReady(showState)) return
         val shoppingCart = showState.shoppingCart
 
-        orderCartRepository.submitOrder(shoppingCart).fold(
-            onSuccess = { emitEffect(OrderCartEffect.OnOrderSubmitted(it)) },
-            onFailure = { error -> emitError(error) },
-        )
+        changeState(SetLoading(true))
+        try {
+            orderCartRepository.submitOrder(shoppingCart).fold(
+                onSuccess = { orderNumber ->
+                    val receiptArgs = shoppingCart.asNavArgs(
+                        orderNumber = orderNumber,
+                        customerInfo = activeCustomer ?: shoppingCart.customer,
+                    )
+                    emitEffect(OrderCartEffect.OnOrderSubmitted(receiptArgs))
+                },
+                onFailure = { error -> emitError(error) },
+            )
+        } finally {
+            changeState(SetLoading(false))
+        }
     }
 
     private fun startHardwareScannerListening() {

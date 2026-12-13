@@ -3,8 +3,15 @@ syntax = "proto3";
 option java_package = "com.kyansoftco.instore.ordering.core.datastore";
 option java_multiple_files = true;
 
+enum TaxCalculationMethodProto {
+  TAX_CALCULATION_METHOD_INCLUSIVE = 0;
+  TAX_CALCULATION_METHOD_EXCLUSIVE = 1;
+}
+
 message UserPreferences {
   string server_base_url = 1;
   string access_token = 2;
   string device_session = 3;
+  TaxCalculationMethodProto tax_calculation_method = 4;
+
 }

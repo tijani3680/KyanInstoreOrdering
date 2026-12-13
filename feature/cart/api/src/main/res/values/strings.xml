@@ -59,6 +59,11 @@
     <string name="feature_cart_api_total_price">مجموع قیمت بدون تخفیف</string>
     <string name="feature_cart_api_total_discount">مجموع تخفیف</string>
 
+    <string name="feature_cart_api_total_after_discount">جمع پس از کسر تخفیف</string>
+    <string name="feature_cart_api_total_tax">مالیات و عوارض</string>
+    <string name="feature_cart_api_total_final_price">مبلغ نهایی</string>
+    <string name="feature_cart_api_finalize_order">نهایی کردن سفارش</string>
+
     <string name="feature_cart_api_server_sync_error_title">خطا در دریافت اطلاعات سفارش از سرور</string>
     <string name="feature_cart_api_retry">تلاش مجدد</string>
 

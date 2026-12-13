@@ -47,8 +47,6 @@ import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
-import java.text.NumberFormat
-import java.util.Locale
 
 private const val DISCOUNT_CARD_BG_ALPHA = 0.08f
 private const val DISCOUNT_CARD_BORDER_ALPHA = 0.22f
@@ -58,6 +56,8 @@ private const val DIVIDER_ALPHA = 0.55f
 fun CartCheckoutBottomBar(
     totalPrice: BigDecimal,
     discountAmount: BigDecimal,
+    totalAfterDiscount: BigDecimal,
+    totalTaxPrice: BigDecimal,
     finalPrice: BigDecimal,
     enabled: Boolean,
     onCheckoutClick: () -> Unit,
@@ -82,10 +82,10 @@ fun CartCheckoutBottomBar(
     val safeDiscount = remember(discountAmount) {
         discountAmount.max(BigDecimal.ZERO)
     }
-    val hasDiscount = safeDiscount.signum() > 0
-    val formattedFinal = remember(finalPrice, currencyText) {
-        "${NumberFormat.getNumberInstance(Locale.US).format(finalPrice)} $currencyText"
+    val safeTax = remember(totalTaxPrice) {
+        totalTaxPrice.max(BigDecimal.ZERO)
     }
+    val hasDiscount = safeDiscount.signum() > 0
 
     AnimatedVisibility(
         visible = enabled,
@@ -127,7 +127,7 @@ fun CartCheckoutBottomBar(
                         ),
                     verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
                 ) {
-                    // ردیف جمع کل (بدون تخفیف)
+                    // ۱. جمع کل (بدون تخفیف)
                     KyanLabeledDashedRow(
                         label = stringResource(R.string.feature_cart_api_total_price),
                         modifier = Modifier.fillMaxWidth(),
@@ -143,7 +143,7 @@ fun CartCheckoutBottomBar(
                         )
                     }
 
-                    // کارت/ردیف تخفیف
+                    // ۲. تخفیف
                     val discountAccent = if (hasDiscount) colorScheme.secondary else colorScheme.onSurfaceVariant
                     Box(
                         modifier = Modifier
@@ -186,12 +186,60 @@ fun CartCheckoutBottomBar(
                         }
                     }
 
+                    // ۳. جمع پس از کسر تخفیف
+                    KyanLabeledDashedRow(
+                        label = stringResource(R.string.feature_cart_api_total_after_discount),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        KyanPriceText(
+                            price = totalAfterDiscount,
+                            discountedPrice = null,
+                            currencyText = currencyText,
+                            textStyle = typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            priceColor = colorScheme.onSurface,
+                            currencyColor = colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    // ۴. مالیات
+                    KyanLabeledDashedRow(
+                        label = stringResource(R.string.feature_cart_api_total_tax),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        KyanPriceText(
+                            price = safeTax,
+                            discountedPrice = null,
+                            currencyText = currencyText,
+                            textStyle = typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            priceColor = colorScheme.onSurface,
+                            currencyColor = colorScheme.onSurfaceVariant,
+                        )
+                    }
+
                     HorizontalDivider(
                         thickness = dimens.borderWidth,
                         color = colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA),
                     )
 
-                    // دکمه ثبت سفارش
+                    // ۵. مبلغ نهایی
+                    KyanLabeledDashedRow(
+                        label = stringResource(R.string.feature_cart_api_total_final_price),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        KyanPriceText(
+                            price = finalPrice,
+                            discountedPrice = null,
+                            currencyText = currencyText,
+                            textStyle = typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            priceColor = colorScheme.primary,
+                            currencyColor = colorScheme.primary,
+                        )
+                    }
+
+                    // دکمه نهایی کردن سفارش (بدون قیمت روی دکمه، همراه با آیکون فلش)
                     KyanButton(
                         onClick = onCheckoutClick,
                         enabled = enabled,
@@ -206,10 +254,7 @@ fun CartCheckoutBottomBar(
                                 horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
                             ) {
                                 KyanMarqueeText(
-                                    text = stringResource(
-                                        R.string.feature_cart_api_checkout_with_total,
-                                        formattedFinal,
-                                    ),
+                                    text = stringResource(R.string.feature_cart_api_finalize_order),
                                     style = typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -234,8 +279,10 @@ private fun CartCheckoutBottomBarPreview() {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             CartCheckoutBottomBar(
                 totalPrice = BigDecimal("20000000"),
-                discountAmount = BigDecimal("20000000"),
-                finalPrice = BigDecimal("60000000"),
+                discountAmount = BigDecimal("2000000"),
+                totalAfterDiscount = BigDecimal("18000000"),
+                totalTaxPrice = BigDecimal("1800000"),
+                finalPrice = BigDecimal("19800000"),
                 enabled = true,
                 onCheckoutClick = {},
             )
@@ -250,8 +297,10 @@ private fun CartCheckoutBottomBarLoadingPreview() {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             CartCheckoutBottomBar(
                 totalPrice = BigDecimal("20000000"),
-                discountAmount = BigDecimal("20000000"),
-                finalPrice = BigDecimal("60000000"),
+                discountAmount = BigDecimal("2000000"),
+                totalAfterDiscount = BigDecimal("18000000"),
+                totalTaxPrice = BigDecimal("1800000"),
+                finalPrice = BigDecimal("19800000"),
                 enabled = true,
                 loading = true,
                 onCheckoutClick = {},

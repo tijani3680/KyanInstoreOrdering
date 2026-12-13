@@ -8,18 +8,19 @@ import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.Path
 
 /**
  * Main data source contract for core kiosk network operations.
  */
 
 interface CoreNetworkDataSource {
+
+    suspend fun getProfileConfig(): Result<ProfileConfigResponseDto>
+
     // region Device
 
     suspend fun getDevice(deviceId: String): Result<DeviceInfoResponseDto>

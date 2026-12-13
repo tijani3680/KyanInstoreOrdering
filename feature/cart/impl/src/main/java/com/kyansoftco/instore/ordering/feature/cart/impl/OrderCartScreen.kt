@@ -46,6 +46,7 @@ import com.kyansoftco.instore.ordering.core.designsystem.component.KyanTextButto
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.OrderReceiptArgs
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.cart.asCheckoutPlan
 import com.kyansoftco.instore.ordering.core.ui.KyanStepIndicator
@@ -85,6 +86,7 @@ private const val MIN_EMPTY_STAGE_RATIO = 0.22f
 fun OrderCartScreen(
     customerInfo: CustomerInfo,
     onBackClick: () -> Unit,
+    onNavigateToReceipt: (OrderReceiptArgs) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OrderCartViewModel = hiltViewModel(),
 ) {
@@ -118,7 +120,7 @@ fun OrderCartScreen(
                 }
 
                 is OnOrderSubmitted -> {
-
+                    onNavigateToReceipt(effect.receipt)
                 }
             }
         },
@@ -262,9 +264,11 @@ fun OrderCartContent(
     val editableItems = state.shoppingCart.editableItems
     val otherVendorItems = state.shoppingCart.readOnlyOtherVendorItems
     val isBusy = state.isLoading || state.isCartSyncing
-    val hasSyncError = !state.isCartSyncing && state.syncError != null && !state.hasSyncedServerOrders
+    val hasSyncError =
+        !state.isCartSyncing && state.syncError != null && !state.hasSyncedServerOrders
     val hasVisibleItems = editableItems.isNotEmpty() || otherVendorItems.isNotEmpty()
-    val shouldShowPlaceholder = !isBusy && !hasSyncError && scannedProduct == null && !hasVisibleItems
+    val shouldShowPlaceholder =
+        !isBusy && !hasSyncError && scannedProduct == null && !hasVisibleItems
 
     // ثبت نهایی فقط وقتی: تغییری برای ارسال هست، سفارش‌های سرور گرفته شده و کاری در جریان نیست.
     val hasCheckoutPlan = remember(state.shoppingCart) {
@@ -285,6 +289,8 @@ fun OrderCartContent(
                 CartCheckoutBottomBar(
                     totalPrice = state.shoppingCart.totalPriceWithoutDiscount,
                     discountAmount = state.shoppingCart.totalDiscountPrice,
+                    totalAfterDiscount = state.shoppingCart.totalPriceAfterDiscount,
+                    totalTaxPrice = state.shoppingCart.totalTaxPrice,
                     finalPrice = state.shoppingCart.finalPrice,
                     enabled = canCheckout && hasVisibleItems,
                     onCheckoutClick = onCheckoutClick,

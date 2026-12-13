@@ -673,6 +673,9 @@ private fun EditableCartItemRowNewDiscountPreview() {
             localUpdatedAt = 1_764_580_000_000L,
             workerId = 1L,
             workerName = "باجه ۱",
+            taxPercent = BigDecimal.ZERO,
+            chargePercent = BigDecimal.ZERO,
+            overallTaxAmount = BigDecimal.ZERO,
         ),
     )
 }

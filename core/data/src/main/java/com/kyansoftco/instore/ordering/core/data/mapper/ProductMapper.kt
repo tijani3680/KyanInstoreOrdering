@@ -22,6 +22,9 @@ internal fun ProductResponseDto.asExternalModel(): ProductModel = ProductModel(
     shouldShowPrice = quantity > BigDecimal.ZERO,
     properties = itemTraits.map { it.asExternalModel() },
     lastUpdateTime = System.currentTimeMillis(),
+    taxPercent = taxPercent,
+    chargePercent = chargePercent,
+    overallTaxAmount = overallTaxAmount,
 )
 
 internal fun GeneralTraitDto.asExternalModel(): GeneralTraitModel = GeneralTraitModel(
@@ -57,4 +60,7 @@ internal fun ProductModel.asCartLineItem(
     workerId = workerId,
     rowVersion = null,
     workerName = workerName,
+    taxPercent = taxPercent,
+    chargePercent = chargePercent,
+    overallTaxAmount = overallTaxAmount,
 )

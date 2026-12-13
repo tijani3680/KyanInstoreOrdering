@@ -180,6 +180,12 @@ fun KyanTheme(
  * برای دسترسی سریع به Dimens، Typography و ScreenSize در تمامی اسکرین‌ها
  */
 object KyanTheme {
+
+    val colors: ColorScheme
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme
+
     val dimens: AppDimensions
         @Composable
         @ReadOnlyComposable

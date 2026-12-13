@@ -6,11 +6,18 @@ import com.kyansoftco.instore.ordering.core.mappers.asExternalModel
 import com.kyansoftco.instore.ordering.core.navigation.Navigator
 import com.kyansoftco.instore.ordering.feature.cart.api.OrderCartNavKey
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartScreen
+import com.kyansoftco.instore.ordering.feature.receipt.api.navigateToOrderReceiptScreen
 
 fun EntryProviderScope<NavKey>.orderCartEntry(navigator: Navigator) {
     entry<OrderCartNavKey> { key ->
         val customerInfo = key.customerInfoArgs.asExternalModel()
         val orderId = key.orderId
-        OrderCartScreen(customerInfo, onBackClick = navigator::goBack)
+        OrderCartScreen(
+            customerInfo,
+            onBackClick = navigator::goBack,
+            onNavigateToReceipt = { orderReceiptArgs ->
+                navigator.navigateToOrderReceiptScreen(orderReceiptArgs)
+            },
+        )
     }
 }

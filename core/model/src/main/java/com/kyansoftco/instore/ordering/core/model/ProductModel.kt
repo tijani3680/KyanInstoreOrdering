@@ -17,6 +17,9 @@ data class ProductModel(
     val shouldShowPrice: Boolean,
     val properties: List<GeneralTraitModel>,
     val lastUpdateTime: Long,
+    val taxPercent: BigDecimal,
+    val chargePercent: BigDecimal,
+    val overallTaxAmount: BigDecimal,
 ) {
 
     /** درصد تخفیف نسبت به قیمت فروشگاه؛ null اگر حراج ندارد یا قیمت فروشگاه صفر است. */

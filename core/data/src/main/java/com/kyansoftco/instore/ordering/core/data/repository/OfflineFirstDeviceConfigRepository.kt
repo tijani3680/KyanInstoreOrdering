@@ -5,7 +5,9 @@ import com.kyansoftco.instore.ordering.core.data.exception.mapToAppException
 import com.kyansoftco.instore.ordering.core.data.mapper.asEntity
 import com.kyansoftco.instore.ordering.core.database.dao.DeviceDao
 import com.kyansoftco.instore.ordering.core.database.dao.UserDao
+import com.kyansoftco.instore.ordering.core.datastore.PreferencesDataSource
 import com.kyansoftco.instore.ordering.core.domain.api.DeviceConfigRepository
+import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,7 +20,17 @@ internal class OfflineFirstDeviceConfigRepository @Inject constructor(
     private val userDao: UserDao,
     private val deviceDao: DeviceDao,
     private val coreNetworkDataSource: CoreNetworkDataSource,
+    private val preferencesDataSource: PreferencesDataSource,
 ) : DeviceConfigRepository {
+    override suspend fun syncProfileConfig(): Result<Unit> = withContext(ioDispatcher) {
+        coreNetworkDataSource.getProfileConfig()
+            .mapCatching { response ->
+                val method = TaxCalculationMethod.fromValue(response.taxCalculationMethod)
+                    ?: TaxCalculationMethod.INCLUSIVE
+                preferencesDataSource.saveTaxCalculationMethod(method)
+            }
+            .mapToAppException()
+    }
 
     override suspend fun syncDeviceConfig(): Result<Unit> = withContext(ioDispatcher) {
         runCatching {

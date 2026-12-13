@@ -106,7 +106,6 @@ internal fun BarcodeScanHubCard(
     modifier: Modifier = Modifier,
     onCameraPermissionDenied: () -> Unit = {},
 ) {
-
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val dimens = KyanTheme.dimens

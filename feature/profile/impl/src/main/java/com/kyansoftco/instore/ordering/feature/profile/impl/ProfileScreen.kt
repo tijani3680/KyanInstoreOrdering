@@ -50,6 +50,7 @@ import androidx.compose.ui.util.lerp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanLoadingOverlay
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
@@ -370,8 +371,7 @@ internal fun ProfileContent(
             }
 
             if (showOverlayLoading) {
-                KyanLoadingOverlay(
-                    backgroundColor = MaterialTheme.colorScheme.scrim.copy(alpha = OVERLAY_SCRIM_ALPHA),
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag(TAG_LOADING)
@@ -380,7 +380,10 @@ internal fun ProfileContent(
                             indication = null,
                             onClick = {},
                         ),
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    KyanCircularProgressIndicator()
+                }
             }
         }
     }

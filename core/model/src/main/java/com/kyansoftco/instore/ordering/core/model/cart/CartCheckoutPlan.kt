@@ -26,8 +26,6 @@ sealed interface CartCheckoutPlan {
     ) : CartCheckoutPlan
 }
 
-
-
 fun ShoppingCart.asCheckoutPlan(): CartCheckoutPlan? {
     if (!hasLocalChanges) return null
 

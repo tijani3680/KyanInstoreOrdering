@@ -23,6 +23,8 @@ class LoginInteractor @Inject constructor(
             userDataRepository.saveUserProfile(userSession)
             deviceConfigRepository.syncDeviceConfig()
                 .getOrThrow()
+
+            deviceConfigRepository.syncProfileConfig().getOrThrow()
         }
     }
 }

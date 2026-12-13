@@ -21,6 +21,9 @@ data class CartLineItem(
     val localUpdatedAt: Long? = null,
     val workerId: Long,
     val workerName: String,
+    val taxPercent: BigDecimal,
+    val chargePercent: BigDecimal,
+    val overallTaxAmount: BigDecimal,
 
     /** تعداد ثبت‌شده در سرور؛ فقط برای ردیف‌های سروری. */
     val initialServerQuantity: BigDecimal? = null,

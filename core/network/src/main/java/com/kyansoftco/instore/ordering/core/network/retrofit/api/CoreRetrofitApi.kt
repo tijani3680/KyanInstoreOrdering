@@ -7,6 +7,7 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
@@ -18,6 +19,8 @@ import retrofit2.http.Query
 
 internal interface CoreRetrofitApi {
     // region Device
+    @GET("/api/ems/profile-config/get")
+    suspend fun getProfileConfig(): ProfileConfigResponseDto
 
     @GET("/api/ems/device/get/{deviceId}")
     suspend fun getDevice(@Path("deviceId") deviceId: String): DeviceInfoResponseDto
@@ -36,7 +39,7 @@ internal interface CoreRetrofitApi {
     // region General item (کالای عمومی)
 
     @GET("/api/oms/v1/kyan/get-item-info-by-barcode")
-    suspend fun getItemByBarcode(@Query("barcode") barcode: String,@Query("taxCalculationMethod") taxCalculationMethod: Int=0): ProductResponseDto
+    suspend fun getItemByBarcode(@Query("barcode") barcode: String, @Query("taxCalculationMethod") taxCalculationMethod: Int = 0): ProductResponseDto
 
     // endregion
 

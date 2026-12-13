@@ -5,11 +5,13 @@ import com.kyansoftco.instore.ordering.core.data.exception.mapToAppException
 import com.kyansoftco.instore.ordering.core.data.mapper.asCartItemEntities
 import com.kyansoftco.instore.ordering.core.data.mapper.asCartLineItem
 import com.kyansoftco.instore.ordering.core.data.mapper.asEntity
+import com.kyansoftco.instore.ordering.core.data.mapper.asNetworkDto
 import com.kyansoftco.instore.ordering.core.data.mapper.asShoppingCart
 import com.kyansoftco.instore.ordering.core.data.util.CartSyncMerger
 import com.kyansoftco.instore.ordering.core.database.dao.CartDao
 import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.database.util.DatabaseTransactionRunner
+import com.kyansoftco.instore.ordering.core.datastore.PreferencesDataSource
 import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
@@ -17,8 +19,7 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.UserSession
-import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan.CreateOrder
-import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan.UpdateOrder
+import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import com.kyansoftco.instore.ordering.core.model.cart.asCheckoutPlan
@@ -29,10 +30,10 @@ import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.time.Instant
@@ -45,6 +46,8 @@ internal class DefaultOrderCartRepository @Inject constructor(
     private val transactionRunner: DatabaseTransactionRunner,
     private val cartDao: CartDao,
     private val coreNetworkDataSource: CoreNetworkDataSource,
+    private val preferencesDataSource: PreferencesDataSource,
+
 ) : OrderCartRepository {
 
     override suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>> =
@@ -167,17 +170,18 @@ internal class DefaultOrderCartRepository @Inject constructor(
         ),
     )
 
-    override fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart> =
-        cartDao.observeItems(customer.customerId)
-            .map { entities ->
-                entities.asShoppingCart()?.copy(customer = customer)
-                    ?: ShoppingCart(customer = customer, lineItems = emptyList())
-            }
-            .flowOn(ioDispatcher)
+    override fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart> = combine(
+        cartDao.observeItems(customer.customerId),
+        preferencesDataSource.userData,
+    ) { entities, userData ->
+        entities.asShoppingCart(userData.taxCalculationMethod)?.copy(customer = customer)
+            ?: ShoppingCart(customer = customer, lineItems = emptyList())
+    }.flowOn(ioDispatcher)
 
     override suspend fun getLatestActiveCart(): ShoppingCart? =
         withContext(ioDispatcher) {
-            cartDao.getLatestActiveCartItems().asShoppingCart()
+            val taxCalculationMethod = preferencesDataSource.userData.first().taxCalculationMethod
+            cartDao.getLatestActiveCartItems().asShoppingCart(taxCalculationMethod)
         }
 
     override suspend fun refreshServerOrders(customer: CustomerInfo): Result<Unit> =
@@ -255,83 +259,85 @@ internal class DefaultOrderCartRepository @Inject constructor(
         val otherVendorTwo = "حسین کریمی"
         val isoTimestamp = Instant.ofEpochMilli(nowMillis).toString()
 
-        val items = when (customer.customerId) {
-            4400193994756L -> listOf(
-                BookedOrderItemDto(
-                    itemId = 101L,
-                    itemName = "کفش ورزشی پیاده‌روی مدل آرتا",
-                    itemBarcode = "6260123400101",
-                    grossAmount = BigDecimal(135000000),
-                    extendedAmount = BigDecimal(270000000),
-                    quantity = BigDecimal(2),
-                    unitAmount = BigDecimal(115000000),
-                    workerId = currentWorkerId,
-                ),
-                BookedOrderItemDto(
-                    itemId = 102L,
-                    itemName = "کوله پشتی روزمره ضدآب",
-                    itemBarcode = "6260123400102",
-                    grossAmount = BigDecimal(82500000),
-                    extendedAmount = BigDecimal(82500000),
-                    quantity = BigDecimal(1),
-                    unitAmount = BigDecimal(82500000),
-                    workerId = currentWorkerId,
-                ),
-                BookedOrderItemDto(
-                    itemId = 103L,
-                    itemName = "هودی بافت ضخیم تک‌رنگ",
-                    itemBarcode = "6260123400103",
-                    grossAmount = BigDecimal(8500000),
-                    extendedAmount = BigDecimal(8500000),
-                    quantity = BigDecimal(1),
-                    unitAmount = BigDecimal(7500000),
-                    workerId = otherWorkerOneId,
-                ),
-                BookedOrderItemDto(
-                    itemId = 104L,
-                    itemName = "کاپشن زمستانی کلاه‌دار",
-                    itemBarcode = "6260123400104",
-                    grossAmount = BigDecimal(240000000),
-                    extendedAmount = BigDecimal(240000000),
-                    quantity = BigDecimal(1),
-                    unitAmount = BigDecimal(240000000),
-                    workerId = otherWorkerTwoId,
-                ),
-            )
+//        val items = when (customer.customerId) {
+//            4400193994756L -> listOf(
+//                BookedOrderItemDto(
+//                    itemId = 101L,
+//                    itemName = "کفش ورزشی پیاده‌روی مدل آرتا",
+//                    itemBarcode = "6260123400101",
+//                    grossAmount = BigDecimal(135000000),
+//                    extendedAmount = BigDecimal(270000000),
+//                    quantity = BigDecimal(2),
+//                    unitAmount = BigDecimal(115000000),
+//                    workerId = currentWorkerId,
+//                ),
+//                BookedOrderItemDto(
+//                    itemId = 102L,
+//                    itemName = "کوله پشتی روزمره ضدآب",
+//                    itemBarcode = "6260123400102",
+//                    grossAmount = BigDecimal(82500000),
+//                    extendedAmount = BigDecimal(82500000),
+//                    quantity = BigDecimal(1),
+//                    unitAmount = BigDecimal(82500000),
+//                    workerId = currentWorkerId,
+//                ),
+//                BookedOrderItemDto(
+//                    itemId = 103L,
+//                    itemName = "هودی بافت ضخیم تک‌رنگ",
+//                    itemBarcode = "6260123400103",
+//                    grossAmount = BigDecimal(8500000),
+//                    extendedAmount = BigDecimal(8500000),
+//                    quantity = BigDecimal(1),
+//                    unitAmount = BigDecimal(7500000),
+//                    workerId = otherWorkerOneId,
+//                ),
+//                BookedOrderItemDto(
+//                    itemId = 104L,
+//                    itemName = "کاپشن زمستانی کلاه‌دار",
+//                    itemBarcode = "6260123400104",
+//                    grossAmount = BigDecimal(240000000),
+//                    extendedAmount = BigDecimal(240000000),
+//                    quantity = BigDecimal(1),
+//                    unitAmount = BigDecimal(240000000),
+//                    workerId = otherWorkerTwoId,
+//                ),
+//            )
+//
+//            else -> listOf(
+//                BookedOrderItemDto(
+//                    itemId = 201L,
+//                    itemName = "ست ورزشی باشگاهی مردانه",
+//                    itemBarcode = "6260123400201",
+//                    grossAmount = BigDecimal(45000000),
+//                    extendedAmount = BigDecimal(45000000),
+//                    quantity = BigDecimal(1),
+//                    unitAmount = BigDecimal(39000000),
+//                    workerId = currentWorkerId,
+//                ),
+//                BookedOrderItemDto(
+//                    itemId = 202L,
+//                    itemName = "قمقمه استیل ۶۰۰ میلی‌لیتری",
+//                    itemBarcode = "6260123400202",
+//                    grossAmount = BigDecimal(16500000),
+//                    extendedAmount = BigDecimal(33000000),
+//                    quantity = BigDecimal(2),
+//                    unitAmount = BigDecimal(16500000),
+//                    workerId = otherWorkerOneId,
+//                ),
+//                BookedOrderItemDto(
+//                    itemId = 203L,
+//                    itemName = "جوراب ساق‌بلند ورزشی",
+//                    itemBarcode = "6260123400203",
+//                    grossAmount = BigDecimal(4000000),
+//                    extendedAmount = BigDecimal(4000000),
+//                    quantity = BigDecimal(1),
+//                    unitAmount = BigDecimal(4000000),
+//                    workerId = otherWorkerTwoId,
+//                ),
+//            )
+//        }
 
-            else -> listOf(
-                BookedOrderItemDto(
-                    itemId = 201L,
-                    itemName = "ست ورزشی باشگاهی مردانه",
-                    itemBarcode = "6260123400201",
-                    grossAmount = BigDecimal(45000000),
-                    extendedAmount = BigDecimal(45000000),
-                    quantity = BigDecimal(1),
-                    unitAmount = BigDecimal(39000000),
-                    workerId = currentWorkerId,
-                ),
-                BookedOrderItemDto(
-                    itemId = 202L,
-                    itemName = "قمقمه استیل ۶۰۰ میلی‌لیتری",
-                    itemBarcode = "6260123400202",
-                    grossAmount = BigDecimal(16500000),
-                    extendedAmount = BigDecimal(33000000),
-                    quantity = BigDecimal(2),
-                    unitAmount = BigDecimal(16500000),
-                    workerId = otherWorkerOneId,
-                ),
-                BookedOrderItemDto(
-                    itemId = 203L,
-                    itemName = "جوراب ساق‌بلند ورزشی",
-                    itemBarcode = "6260123400203",
-                    grossAmount = BigDecimal(4000000),
-                    extendedAmount = BigDecimal(4000000),
-                    quantity = BigDecimal(1),
-                    unitAmount = BigDecimal(4000000),
-                    workerId = otherWorkerTwoId,
-                ),
-            )
-        }
+        val items = emptyList<BookedOrderItemDto>()
 
         val sellerLabel = when {
             items.any { it.workerId == currentWorkerId } -> currentWorkerName
@@ -451,12 +457,33 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
     override suspend fun submitOrder(shoppingCart: ShoppingCart): Result<String> =
         withContext(ioDispatcher) {
-            val checkoutPlan = shoppingCart.asCheckoutPlan()
-            when (checkoutPlan) {
-                is CreateOrder -> TODO()
-                is UpdateOrder -> TODO()
-                null -> TODO()
-            }
+            runCatching {
+                val checkoutPlan = shoppingCart.asCheckoutPlan()
+                    ?: error("No local cart changes to submit")
 
+                val customerId = shoppingCart.customer?.customerId
+                    ?: error("Missing customerId for order submission")
+
+                val orderNumber = when (checkoutPlan) {
+                    is CartCheckoutPlan.CreateOrder -> {
+                        val request = shoppingCart.asNetworkDto(plan = checkoutPlan)
+                        // TODO: فراخوانی واقعی API ساخت سفارش و دریافت شماره/شناسه سفارش:
+//                        val request = shoppingCart.asNetworkDto(plan = checkoutPlan)
+//                        val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
+//                        result.orderId
+                        request.externalCode
+                    }
+
+                    is CartCheckoutPlan.UpdateOrder -> {
+                        // TODO: فراخوانی واقعی API ویرایش/لغو سفارش و دریافت شماره سفارش
+                        TODO("UpdateOrder API call")
+                    }
+                }
+
+                // فقط پس از موفقیت کامل ثبت در سرور، سبد مشتری در دیتابیس محلی پاک می‌شود
+                cartDao.clearCustomerCart(customerId)
+
+                orderNumber
+            }.mapToAppException()
         }
 }

@@ -1,5 +1,6 @@
 package com.kyansoftco.instore.ordering.feature.profile.impl
 
+import com.kyansoftco.instore.ordering.core.domain.api.DeviceConfigRepository
 import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.domain.interactor.LogoutInteractor

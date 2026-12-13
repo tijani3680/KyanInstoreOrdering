@@ -2,17 +2,22 @@ package com.kyansoftco.instore.ordering.core.data.mapper
 
 import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
+import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.CustomerDetailsRequestDto
 import java.math.BigDecimal
+import java.util.UUID
 
 /** ترتیب ردیف‌ها همان ترتیب دائو است (جای ثابت)؛ این‌جا دوباره مرتب نمی‌شود. */
-fun List<CartItemEntity>.asShoppingCart(): ShoppingCart? {
+fun List<CartItemEntity>.asShoppingCart(taxCalculationMethod: TaxCalculationMethod): ShoppingCart? {
     val latestEntity = maxByOrNull { it.effectiveUpdatedAt } ?: return null
     return ShoppingCart(
         customer = latestEntity.asCustomerInfo(),
         lineItems = map(CartItemEntity::asExternalModel),
+        taxCalculationMethod = taxCalculationMethod,
     )
 }
 
@@ -25,6 +30,9 @@ internal fun CartItemEntity.asExternalModel(): CartLineItem = CartLineItem(
     permanentPrice = permanentPrice,
     onSalePrice = onSalePrice,
     onSalePriceEndDate = onSalePriceEndDate,
+    taxPercent = taxPercent,
+    chargePercent = chargePercent,
+    overallTaxAmount = overallTaxAmount,
     shouldShowPrice = quantity > BigDecimal.ZERO,
     quantity = quantity,
     isEditable = isEditable,
@@ -76,6 +84,9 @@ internal fun CartLineItem.asEntity(
         permanentPrice = permanentPrice,
         onSalePrice = onSalePrice,
         onSalePriceEndDate = onSalePriceEndDate,
+        taxPercent = taxPercent,
+        chargePercent = chargePercent,
+        overallTaxAmount = overallTaxAmount,
         initialServerQuantity = initialServerQuantity,
         quantity = quantity,
         source = source,
@@ -86,5 +97,3 @@ internal fun CartLineItem.asEntity(
         isDeleted = isDeleted,
     )
 }
-
-
