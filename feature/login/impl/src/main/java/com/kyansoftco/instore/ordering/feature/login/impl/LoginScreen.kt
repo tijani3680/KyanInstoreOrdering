@@ -37,15 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -57,16 +50,17 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanBrandHeader
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanBrandHeaderSubtitle
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanBrandHeaderTitle
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanElevatedCard
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanFilledTextField
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanLogo
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
-import com.kyansoftco.instore.ordering.core.designsystem.component.kyanPrimaryGradientBrush
+import com.kyansoftco.instore.ordering.core.designsystem.component.kyanPullUp
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.ui.LtrContent
@@ -87,36 +81,10 @@ private const val MAX_PORT = 65535
 private const val PROTOCOL_HTTP = "http://"
 private const val PROTOCOL_HTTPS = "https://"
 
-private const val HEADER_SUBTITLE_ALPHA = 0.85f
 private const val HEADER_DIVIDER_ALPHA = 0.15f
 private const val DIVIDER_ALPHA = 0.3f
 private const val ARROW_EXPANDED_ANGLE = 180f
 private const val ARROW_COLLAPSED_ANGLE = 0f
-
-// Decorative glass orbs drawn behind the brand header
-private const val DECORATION_ALPHA = 0.06f
-private const val DECORATION_LARGE_RADIUS_FRACTION = 0.45f
-private const val DECORATION_SMALL_RADIUS_FRACTION = 0.3f
-private const val DECORATION_LARGE_X = 0.9f
-private const val DECORATION_LARGE_Y = 0.05f
-private const val DECORATION_SMALL_X = 0.05f
-private const val DECORATION_SMALL_Y = 0.78f // بالاتر، تا زیر کارت پنهان نشود
-
-// Multipliers applied to DECORATION_ALPHA
-private const val DECORATION_GLOW_STRENGTH = 1.6f
-private const val DECORATION_FILL_STRENGTH = 1.8f
-private const val DECORATION_RIM_STRENGTH = 5f
-private const val DECORATION_RING_STRENGTH = 1.5f
-private const val DECORATION_DOT_STRENGTH = 6f
-
-private const val DECORATION_GLOW_SCALE = 1.7f
-private const val DECORATION_RING_SCALE = 1.3f
-private const val DIAGONAL = 0.7071f
-private const val SIN_60 = 0.866f
-private const val COS_60 = 0.5f
-
-private val DECORATION_STROKE_WIDTH = 1.dp
-private val DECORATION_DOT_RADIUS = 3.dp
 
 private const val TAG_HOST = "server_host_field"
 private const val TAG_PORT = "server_port_field"
@@ -136,93 +104,6 @@ private fun buildFullHost(host: String, isHttps: Boolean): String {
     val cleanHost = host.removePrefix(PROTOCOL_HTTP).removePrefix(PROTOCOL_HTTPS)
     return "$protocol$cleanHost"
 }
-
-/**
- * Lays the element out as if it were [amount] shorter and draws it [amount] higher,
- * so it overlaps the previous sibling (used for the card overlapping the header).
- */
-private fun Modifier.pullUp(amount: Dp): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val pull = amount.roundToPx().coerceIn(0, placeable.height)
-    layout(placeable.width, placeable.height - pull) {
-        placeable.place(0, -pull)
-    }
-}
-
-/** Soft glass orbs over the brand gradient; clipped to the element's bounds. */
-private fun Modifier.brandDecoration(color: Color): Modifier = this
-    .clipToBounds()
-    .drawWithCache {
-        val base = size.minDimension
-        val stroke = Stroke(width = DECORATION_STROKE_WIDTH.toPx())
-        val dotRadius = DECORATION_DOT_RADIUS.toPx()
-        val dotColor = color.scaleAlpha(DECORATION_DOT_STRENGTH)
-
-        val largeOrb = DecorationOrb(
-            color = color,
-            center = Offset(size.width * DECORATION_LARGE_X, size.height * DECORATION_LARGE_Y),
-            radius = base * DECORATION_LARGE_RADIUS_FRACTION,
-            lightDirection = Offset(-DIAGONAL, DIAGONAL),
-        )
-        val smallOrb = DecorationOrb(
-            color = color,
-            center = Offset(size.width * DECORATION_SMALL_X, size.height * DECORATION_SMALL_Y),
-            radius = base * DECORATION_SMALL_RADIUS_FRACTION,
-            lightDirection = Offset(DIAGONAL, -DIAGONAL),
-        )
-
-        // نقطه‌های تأکیدی روی حلقه‌ی بیرونی
-        val largeDot = largeOrb.center + Offset(-COS_60, SIN_60) * largeOrb.ringRadius
-        val smallDot = smallOrb.center + Offset(SIN_60, -COS_60) * smallOrb.ringRadius
-
-        onDrawBehind {
-            drawOrb(largeOrb, stroke)
-            drawOrb(smallOrb, stroke)
-            drawCircle(color = dotColor, radius = dotRadius, center = largeDot)
-            drawCircle(color = dotColor, radius = dotRadius, center = smallDot)
-        }
-    }
-
-/** Geometry and brushes of one orb, created once per size change. */
-private class DecorationOrb(
-    color: Color,
-    val center: Offset,
-    val radius: Float,
-    lightDirection: Offset,
-) {
-    val glowRadius = radius * DECORATION_GLOW_SCALE
-    val ringRadius = radius * DECORATION_RING_SCALE
-    val ringColor = color.scaleAlpha(DECORATION_RING_STRENGTH)
-
-    private val shadeStart = center - lightDirection * radius
-    private val lightEnd = center + lightDirection * radius
-
-    val glow = Brush.radialGradient(
-        colors = listOf(color.scaleAlpha(DECORATION_GLOW_STRENGTH), color.scaleAlpha(0f)),
-        center = center,
-        radius = glowRadius,
-    )
-    val fill = Brush.linearGradient(
-        colors = listOf(color.scaleAlpha(0f), color.scaleAlpha(DECORATION_FILL_STRENGTH)),
-        start = shadeStart,
-        end = lightEnd,
-    )
-    val rim = Brush.linearGradient(
-        colors = listOf(color.scaleAlpha(0f), color.scaleAlpha(DECORATION_RIM_STRENGTH)),
-        start = shadeStart,
-        end = lightEnd,
-    )
-}
-
-private fun DrawScope.drawOrb(orb: DecorationOrb, stroke: Stroke) {
-    drawCircle(brush = orb.glow, radius = orb.glowRadius, center = orb.center)
-    drawCircle(brush = orb.fill, radius = orb.radius, center = orb.center)
-    drawCircle(brush = orb.rim, radius = orb.radius, center = orb.center, style = stroke)
-    drawCircle(color = orb.ringColor, radius = orb.ringRadius, center = orb.center, style = stroke)
-}
-
-private fun Color.scaleAlpha(factor: Float): Color =
-    copy(alpha = (alpha * factor).coerceAtMost(1f))
 
 // =============================================================================
 // SCREEN
@@ -347,7 +228,7 @@ internal fun LoginContent(
             // Card container (overlaps the header)
             Column(
                 modifier = Modifier
-                    .pullUp(cardOverlap)
+                    .kyanPullUp(cardOverlap)
                     .widthIn(max = dimens.maxContentWidth)
                     .fillMaxWidth()
                     .padding(horizontal = dimens.paddingMedium)
@@ -379,8 +260,8 @@ internal fun LoginContent(
 // =============================================================================
 
 /**
- * هدر برند: گرادیانت با گوشه‌های گرد پایین، دایره‌های تزئینی، لوگو، تیتر با خط تأکید نارنجی و زیرعنوان.
- * محتوا هم‌عرض کارت فرم ([formMaxWidth]) می‌ماند تا روی صفحه‌های بزرگ هم هم‌تراز باشد.
+ * هدر برند: لوگو، تیتر و زیرعنوان روی [KyanBrandHeader] (گرادیانت، دایره‌های تزئینی و محتوای
+ * وسط‌چین هم‌عرض کارت فرم).
  */
 @Composable
 private fun LoginHeader(
@@ -388,63 +269,25 @@ private fun LoginHeader(
     modifier: Modifier = Modifier,
 ) {
     val dimens = KyanTheme.dimens
-    val colorScheme = MaterialTheme.colorScheme
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(kyanPrimaryGradientBrush())
-            .brandDecoration(colorScheme.onPrimary.copy(alpha = DECORATION_ALPHA)),
-        contentAlignment = Alignment.TopCenter,
+    KyanBrandHeader(
+        modifier = modifier,
+        cardOverlap = cardOverlap,
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = dimens.formMaxWidth)
-                .fillMaxWidth()
-                .padding(horizontal = dimens.paddingLarge)
-                .padding(
-                    top = dimens.paddingExtraLarge,
-                    bottom = cardOverlap + dimens.paddingLarge,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally, // ← وسط‌چین افقی
-            verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
+        // لوگو دقیقاً وسط
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            // لوگو دقیقاً وسط
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                KyanLogo()
-            }
-
-            Spacer(Modifier.height(dimens.paddingSmall))
-
-            // تیتر: بدون fillMaxWidth روی خود متن؛ Box وسطش می‌گذارد.
-            // اگر متن بلندتر از عرض بود، marquee خودش اسکرول می‌کند.
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                KyanMarqueeText(
-                    text = stringResource(R.string.feature_login_api_headline),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = colorScheme.onPrimary,
-                )
-            }
-
-            // زیرعنوان
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                KyanMarqueeText(
-                    text = stringResource(R.string.feature_login_api_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onPrimary.copy(alpha = HEADER_SUBTITLE_ALPHA),
-                )
-            }
+            KyanLogo()
         }
+
+        Spacer(Modifier.height(dimens.paddingSmall))
+
+        KyanBrandHeaderTitle(text = stringResource(R.string.feature_login_api_headline))
+
+        KyanBrandHeaderSubtitle(text = stringResource(R.string.feature_login_api_subtitle))
     }
 }
 

@@ -6,10 +6,15 @@ import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptState.Sh
 
 sealed interface OrderReceiptMutation : Mutation<OrderReceiptState> {
     data class SetReceipt(val receipt: OrderReceiptArgs) : OrderReceiptMutation
+    data class UpdateRemainingTime(val seconds: Int) : OrderReceiptMutation
 
     override fun reduce(state: OrderReceiptState): OrderReceiptState = when (this) {
         is SetReceipt -> when (state) {
             is ShowOrderReceipt -> state.copy(receipt = receipt)
+        }
+
+        is UpdateRemainingTime -> when (state) {
+            is ShowOrderReceipt -> state.copy(remainingSeconds = seconds)
         }
     }
 }

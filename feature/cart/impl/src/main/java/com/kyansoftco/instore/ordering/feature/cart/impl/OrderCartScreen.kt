@@ -6,6 +6,9 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -21,24 +24,33 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
@@ -77,10 +89,18 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScan
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.ScannedProductCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.ServerSyncErrorStage
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.cartCardSection
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val ORDER_CART_STEP_INDEX = 1
 private const val MIN_EMPTY_STAGE_RATIO = 0.22f
+
+private const val BAR_ANIMATION_DURATION_MS = 300
+private const val BAR_SHOW_DELAY_MS = 250L
 
 @Composable
 fun OrderCartScreen(
@@ -255,6 +275,7 @@ fun OrderCartContent(
 ) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
+    val density = LocalDensity.current
 
     val canInteractWithProduct = state.canScanOrModifyCart
     val scannedProduct = if (canInteractWithProduct) state.productModel else null
@@ -275,6 +296,22 @@ fun OrderCartContent(
         state.shoppingCart.asCheckoutPlan() != null
     }
     val canCheckout = hasCheckoutPlan && state.canScanOrModifyCart && !isBusy
+    val showCheckoutBar = canCheckout && hasVisibleItems
+
+    // --- رفتار مخفی‌شدن نوار پایین هنگام اسکرول (مثل دکمه‌ی شروع در پروفایل) ---
+    val listState = rememberLazyListState()
+    val isBarScrollVisible = rememberIsIdleAfterScroll(listState)
+    val barProgress = animateFloatAsState(
+        targetValue = if (isBarScrollVisible.value) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = BAR_ANIMATION_DURATION_MS,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "checkoutBarProgress",
+    )
+    // وقتی کاملاً محو شد از composition خارج می‌شود تا لمس‌ها را نگیرد.
+    val isBarComposed by remember { derivedStateOf { barProgress.value > 0f } }
+    var barHeightPx by remember { mutableIntStateOf(0) }
 
     RtlContent {
         Scaffold(
@@ -285,139 +322,184 @@ fun OrderCartContent(
                     onBackClick = onBackClick,
                 )
             },
-            bottomBar = {
-                CartCheckoutBottomBar(
-                    totalPrice = state.shoppingCart.totalPriceWithoutDiscount,
-                    discountAmount = state.shoppingCart.totalDiscountPrice,
-                    totalAfterDiscount = state.shoppingCart.totalPriceAfterDiscount,
-                    totalTaxPrice = state.shoppingCart.totalTaxPrice,
-                    finalPrice = state.shoppingCart.finalPrice,
-                    enabled = canCheckout && hasVisibleItems,
-                    onCheckoutClick = onCheckoutClick,
-                )
-            },
             containerColor = colorScheme.background,
             modifier = modifier.fillMaxSize(),
         ) { paddingValues ->
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                val minStageHeight = maxHeight * MIN_EMPTY_STAGE_RATIO
+            // نوار دیگر در bottomBar اسکفولد نیست (تا با مخفی‌شدن، ابعاد محتوا تغییر نکند)،
+            // بلکه روی محتوا قرار می‌گیرد و فضای آن پایین لیست رزرو می‌شود.
+            // ارتفاع نوار شامل پدینگ navigation bar است؛ پدینگ پایین اسکفولد را کم می‌کنیم تا دوبار حساب نشود.
+            val barReservedHeight = if (showCheckoutBar) {
+                with(density) { barHeightPx.toDp() }
+            } else {
+                0.dp
+            }
+            val bottomReserve =
+                (barReservedHeight - paddingValues.calculateBottomPadding()).coerceAtLeast(0.dp)
 
-                Box(
+            Box(modifier = Modifier.fillMaxSize()) {
+                BoxWithConstraints(
                     modifier = Modifier
-                        .widthIn(max = dimens.maxContentWidth)
-                        .fillMaxSize(),
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.TopCenter,
                 ) {
-                    Column(
+                    val minStageHeight = maxHeight * MIN_EMPTY_STAGE_RATIO
+
+                    Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(
-                                horizontal = dimens.paddingMedium,
-                                vertical = dimens.paddingSmall,
-                            ),
-                        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                            .widthIn(max = dimens.maxContentWidth)
+                            .fillMaxSize(),
                     ) {
-                        KyanStepIndicator(
-                            steps = StepIndicatorDefaults.steps,
-                            currentStepIndex = ORDER_CART_STEP_INDEX,
-                        )
-
-                        if (canInteractWithProduct) {
-                            BarcodeScanHubCard(
-                                barcodeQuery = barcodeQuery,
-                                onBarcodeQueryChange = onBarcodeQueryChange,
-                                onSearchClick = onSearchClick,
-                                isLoading = state.isLoading,
-                                hasCamera = hasCamera,
-                                onBindCameraPreview = onBindCameraPreview,
-                                onUnbindCameraPreview = onUnbindCameraPreview,
-                                onCameraPermissionDenied = onCameraPermissionDenied,
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    horizontal = dimens.paddingMedium,
+                                    vertical = dimens.paddingSmall,
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                        ) {
+                            KyanStepIndicator(
+                                steps = StepIndicatorDefaults.steps,
+                                currentStepIndex = ORDER_CART_STEP_INDEX,
                             )
-                        }
 
-                        when {
-                            isBusy && !hasVisibleItems -> {
-                                CartLoadingStage(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
-                                        .heightIn(min = minStageHeight),
+                            if (canInteractWithProduct) {
+                                BarcodeScanHubCard(
+                                    barcodeQuery = barcodeQuery,
+                                    onBarcodeQueryChange = onBarcodeQueryChange,
+                                    onSearchClick = onSearchClick,
+                                    isLoading = state.isLoading,
+                                    hasCamera = hasCamera,
+                                    onBindCameraPreview = onBindCameraPreview,
+                                    onUnbindCameraPreview = onUnbindCameraPreview,
+                                    onCameraPermissionDenied = onCameraPermissionDenied,
                                 )
                             }
 
-                            hasSyncError -> {
-                                ServerSyncErrorStage(
-                                    message = state.syncError,
-                                    onRetryClick = onRetrySyncClick,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
-                                        .heightIn(min = minStageHeight),
-                                )
-                            }
-
-                            shouldShowPlaceholder -> {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
-                                        .heightIn(min = minStageHeight),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    EmptyCartScanPlaceholder()
-                                }
-                            }
-
-                            else -> {
-                                // No verticalArrangement: the header, the editable rows, the
-                                // "other vendors" sub-header and its rows are segments of ONE card
-                                // and must touch (see cartCardSection).
-                                LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = dimens.paddingMedium)
-                                        .weight(1f),
-                                    contentPadding = PaddingValues(bottom = dimens.paddingMedium),
-                                ) {
-                                    cartCardSection(
-                                        editableItems = editableItems,
-                                        otherVendorItems = otherVendorItems,
-                                        itemCount = state.shoppingCart.totalItemCount,
-                                        canReset = state.shoppingCart.hasLocalChanges,
-                                        onResetClick = onResetLocalChanges,
-                                        onIncrement = onIncrementItem,
-                                        onDecrement = onDecrementItem,
-                                        onDelete = onDeleteItem,
-                                        onRestore = onRestoreItem,
+                            when {
+                                isBusy && !hasVisibleItems -> {
+                                    CartLoadingStage(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .weight(1f)
+                                            .heightIn(min = minStageHeight),
                                     )
                                 }
+
+                                hasSyncError -> {
+                                    ServerSyncErrorStage(
+                                        message = state.syncError,
+                                        onRetryClick = onRetrySyncClick,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .weight(1f)
+                                            .heightIn(min = minStageHeight),
+                                    )
+                                }
+
+                                shouldShowPlaceholder -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .weight(1f)
+                                            .heightIn(min = minStageHeight),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        EmptyCartScanPlaceholder()
+                                    }
+                                }
+
+                                else -> {
+                                    // No verticalArrangement: the header, the editable rows, the
+                                    // "other vendors" sub-header and its rows are segments of ONE card
+                                    // and must touch (see cartCardSection).
+                                    LazyColumn(
+                                        state = listState,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = dimens.paddingMedium)
+                                            .weight(1f),
+                                        contentPadding = PaddingValues(
+                                            bottom = dimens.paddingMedium + bottomReserve,
+                                        ),
+                                    ) {
+                                        cartCardSection(
+                                            editableItems = editableItems,
+                                            otherVendorItems = otherVendorItems,
+                                            itemCount = state.shoppingCart.totalItemCount,
+                                            canReset = state.shoppingCart.hasLocalChanges,
+                                            onResetClick = onResetLocalChanges,
+                                            onIncrement = onIncrementItem,
+                                            onDecrement = onDecrementItem,
+                                            onDelete = onDeleteItem,
+                                            onRestore = onRestoreItem,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // کارت محصول اسکن‌شده مثل قبل بالای نوار پایین تمام می‌شود.
+                        AnimatedVisibility(
+                            visible = scannedProduct != null,
+                            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(bottom = bottomReserve),
+                        ) {
+                            shownProduct?.let { product ->
+                                ScannedProductCard(
+                                    product = product,
+                                    onAddToCart = onAddScannedProductToCart,
+                                    onClose = onCloseScannedProduct,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                             }
                         }
                     }
+                }
 
-                    AnimatedVisibility(
-                        visible = scannedProduct != null,
-                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        shownProduct?.let { product ->
-                            ScannedProductCard(
-                                product = product,
-                                onAddToCart = onAddScannedProductToCart,
-                                onClose = onCloseScannedProduct,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
+                if (isBarComposed) {
+                    CartCheckoutBottomBar(
+                        totalPrice = state.shoppingCart.totalPriceWithoutDiscount,
+                        discountAmount = state.shoppingCart.totalDiscountPrice,
+                        totalAfterDiscount = state.shoppingCart.totalPriceAfterDiscount,
+                        totalTaxPrice = state.shoppingCart.totalTaxPrice,
+                        finalPrice = state.shoppingCart.finalPrice,
+                        enabled = showCheckoutBar,
+                        onCheckoutClick = onCheckoutClick,
+                        visibilityProgress = { barProgress.value },
+                        interactive = isBarScrollVisible.value,
+                        onHeightChanged = { barHeightPx = it },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                 }
             }
         }
     }
+}
+
+/**
+ * false از لحظه‌ی شروع اسکرول تا [BAR_SHOW_DELAY_MS] پس از توقف آن؛ بقیه‌ی وقت‌ها true.
+ */
+@Composable
+private fun rememberIsIdleAfterScroll(listState: LazyListState): State<Boolean> {
+    val isVisible = remember { mutableStateOf(true) }
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+            .drop(1)
+            .collectLatest {
+                isVisible.value = false
+                snapshotFlow { listState.isScrollInProgress }.first { !it }
+                delay(BAR_SHOW_DELAY_MS.milliseconds)
+                isVisible.value = true
+            }
+    }
+
+    return isVisible
 }
 
 @Composable

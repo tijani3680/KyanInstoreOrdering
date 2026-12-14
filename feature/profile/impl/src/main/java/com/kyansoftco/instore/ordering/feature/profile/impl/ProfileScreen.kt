@@ -51,7 +51,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanLoadingOverlay
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
@@ -90,7 +89,6 @@ private const val BUTTON_ANIMATION_DURATION_MS = 300
 private const val BUTTON_SHOW_DELAY_MS = 250L
 private const val BUTTON_HIDDEN_SCALE = 0.92f
 private const val EMPTY_CARD_MAX_HEIGHT_FACTOR = 6f
-private const val OVERLAY_SCRIM_ALPHA = 0.28f
 
 private const val TAG_START_BUTTON = "profile_start_order_button"
 private const val TAG_ORDERS_LIST = "profile_orders_list"
@@ -133,7 +131,7 @@ fun ProfileScreen(
                 }
 
                 ShowSessionFinishedDialog -> {
-                    sessionDialogState = KyanOperatorSessionDialogState.SessionFinished(
+                    sessionDialogState = SessionFinished(
                         onLoginClick = {
                             messageHostState.dismiss()
                             isReLoginLoading = true
@@ -143,7 +141,7 @@ fun ProfileScreen(
                 }
 
                 ShowSessionAlreadyEndedDialog -> {
-                    sessionDialogState = KyanOperatorSessionDialogState.SessionAlreadyClosed(
+                    sessionDialogState = SessionAlreadyClosed(
                         onExitClick = {
                             messageHostState.dismiss()
                         },

@@ -4,9 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.kyansoftco.instore.ordering.MainActivityEvent.NavigateToLogin
+import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
+import com.kyansoftco.instore.ordering.core.mappers.asNavArgs
+import com.kyansoftco.instore.ordering.core.model.CustomerInfoArgs
 import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.ui.KioskFooterUserSession
+import com.kyansoftco.instore.ordering.feature.cart.api.OrderCartNavKey
 import com.kyansoftco.instore.ordering.feature.login.api.LoginNavKey
 import com.kyansoftco.instore.ordering.feature.profile.api.ProfileNavKey
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     private val userDataRepository: UserDataRepository,
+    private val orderCartRepository: OrderCartRepository,
 ) : ViewModel() {
 
     private val _events = MutableSharedFlow<MainActivityEvent>()
@@ -47,21 +52,35 @@ class MainActivityViewModel @Inject constructor(
         observeTokenExpiry()
     }
 
-    /** Determines the first screen the app should show, based on current login/server state. */
+    /** Determines the first screen the app should show, based on current login/server or active cart state. */
     private fun determineStartDestination() {
         viewModelScope.launch {
             val userData = userDataRepository.getUserData().firstOrNull()
-            val isServerIpSaved = !userData?.serverBaseUrl.isNullOrEmpty()
-            val isLoggedIn = !userData?.accessToken.isNullOrEmpty()
+            val isServerIpSaved = !userData?.serverBaseUrl.isNullOrBlank()
+            val isLoggedIn = !userData?.accessToken.isNullOrBlank()
 
             val destination = when {
                 !isServerIpSaved || !isLoggedIn -> LoginNavKey
+
+                orderCartRepository.hasActiveCart() -> {
+                    resolveActiveCustomerArgs()?.let { customerArgs ->
+                        OrderCartNavKey(
+                            customerInfoArgs = customerArgs,
+                            orderId = null,
+                            isFromStartApp = true,
+                        )
+                    } ?: ProfileNavKey
+                }
+
                 else -> ProfileNavKey
             }
 
             _startDestination.value = destination
         }
     }
+
+    private suspend fun resolveActiveCustomerArgs(): CustomerInfoArgs? =
+        orderCartRepository.getLatestActiveCart()?.customer?.asNavArgs()
 
     private fun observeTokenExpiry() {
         viewModelScope.launch {

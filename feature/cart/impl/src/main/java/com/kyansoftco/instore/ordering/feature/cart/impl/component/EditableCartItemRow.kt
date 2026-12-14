@@ -70,8 +70,7 @@ private const val DIVIDER_ALPHA = 0.55f
 private const val STATUS_ACCENT_ALPHA = 0.55f
 private const val STATUS_ACCENT_WIDTH_FACTOR = 3
 
-// Row & badge proportions, all relative to the theme's dimens.
-private const val ROW_VERTICAL_PADDING_FACTOR = 1.5f
+// Badge proportions, relative to the theme's dimens.
 private const val BADGE_DOT_FACTOR = 1.5f
 
 // Delete & Restore buttons
@@ -97,16 +96,17 @@ private class StatusStyle(
 )
 
 /**
- * One editable line of the cart.
+ * One editable line of the cart, laid out compactly in just two blocks (plus optional dates):
  *
- * Layout (top to bottom):
- * 1. status badge (start) and delete button — or icon-only restore button in the exact same slot when deleted — (end),
- * 2. the item name on its own full-width line (scrolls if it is too long), and barcode tag when available,
- * 3. quantity selector (when active) and the price, side by side; if the price doesn't fit next
- *    to the selector it drops below it, aligned to the end,
- * 4. optional created / updated dates.
+ * 1. Header: a text column (item name on top; status badge and barcode tag on one line below it)
+ *    with the delete button — or the icon-only restore button in the exact same slot when
+ *    deleted — centered at the end. The badge and barcode wrap onto two lines only if they
+ *    don't fit side by side (very narrow screens).
+ * 2. Controls: quantity selector (when active) and the price, side by side; if the price doesn't
+ *    fit next to the selector it drops below it, aligned to the end.
+ * 3. Optional created / updated dates.
  *
- * A deleted line dims its name, barcode and price together (one layer).
+ * A deleted line dims its name, barcode and price.
  */
 @Composable
 fun EditableCartItemRow(
@@ -135,35 +135,26 @@ fun EditableCartItemRow(
             )
             .padding(
                 horizontal = dimens.paddingMedium,
-                vertical = dimens.paddingSmall * ROW_VERTICAL_PADDING_FACTOR,
+                vertical = dimens.paddingSmall,
             ),
         verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
     ) {
         CartItemHeader(
+            name = item.itemName,
+            barcode = item.barcode,
             style = style,
             isDeleted = isDeleted,
             onDeleteClick = { onDelete(item.itemId) },
             onRestoreClick = { onRestore(item.itemId) },
         )
 
-        // A deleted line is dimmed as one group: a single layer instead of one per child.
-        Column(
+        CartItemControls(
+            item = item,
+            isDeleted = isDeleted,
+            onIncrement = { onIncrement(item.itemId) },
+            onDecrement = { onDecrement(item.itemId) },
             modifier = if (isDeleted) Modifier.alpha(DELETED_CONTENT_ALPHA) else Modifier,
-            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
-        ) {
-            CartItemIdentity(
-                name = item.itemName,
-                barcode = item.barcode,
-                isDeleted = isDeleted,
-            )
-
-            CartItemControls(
-                item = item,
-                isDeleted = isDeleted,
-                onIncrement = { onIncrement(item.itemId) },
-                onDecrement = { onDecrement(item.itemId) },
-            )
-        }
+        )
 
         CartItemDates(
             createdDateLabel = createdDateLabel,
@@ -253,27 +244,39 @@ private fun Modifier.statusDecoration(
 // ROW PARTS
 // =============================================================================
 
-/** Status badge at the start; delete button at the end, replaced in-place by the icon-only restore button when deleted. */
+/**
+ * Name (full width of the text column, marquee when too long; struck through when deleted) with the
+ * status badge and barcode tag on one line below it; the action button sits at the end, centered.
+ */
 @Composable
 private fun CartItemHeader(
+    name: String,
+    barcode: String?,
     style: StatusStyle,
     isDeleted: Boolean,
     onDeleteClick: () -> Unit,
     onRestoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val dimens = LocalAppDimensions.current
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
     ) {
-        StatusBadge(
-            text = stringResource(style.labelRes),
-            containerColor = style.badgeContainer,
-            contentColor = style.badgeContent,
-            // A long badge text may shrink, but it can never push the action button out of the row.
-            modifier = Modifier.weight(1f, fill = false),
-        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
+        ) {
+            CartItemName(name = name, isDeleted = isDeleted)
+
+            CartItemMeta(
+                style = style,
+                barcode = barcode,
+                isDeleted = isDeleted,
+            )
+        }
 
         if (isDeleted) {
             RestoreItemButton(onClick = onRestoreClick)
@@ -283,11 +286,9 @@ private fun CartItemHeader(
     }
 }
 
-/** The name gets the whole width of the row along with barcode tag; a deleted line is struck through. */
 @Composable
-private fun CartItemIdentity(
+private fun CartItemName(
     name: String,
-    barcode: String?,
     isDeleted: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -297,27 +298,51 @@ private fun CartItemIdentity(
         if (isDeleted) baseStyle.copy(textDecoration = TextDecoration.LineThrough) else baseStyle
     }
 
-    Column(
+    KyanMarqueeText(
+        text = name,
+        style = nameStyle,
+        fontWeight = FontWeight.Bold,
+        color = if (isDeleted) colorScheme.onSurfaceVariant else colorScheme.onSurface,
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(LocalAppDimensions.current.paddingExtraSmall),
-    ) {
-        KyanMarqueeText(
-            text = name,
-            style = nameStyle,
-            fontWeight = FontWeight.Bold,
-            color = if (isDeleted) colorScheme.onSurfaceVariant else colorScheme.onSurface,
-            modifier = Modifier.fillMaxWidth(),
-        )
+    )
+}
 
-        if (!barcode.isNullOrBlank()) {
-            KyanBarcodeTag(barcode = barcode)
-        }
+/** Status badge with the barcode tag next to it; wraps below the badge only when there is no room. */
+@Composable
+private fun CartItemMeta(
+    style: StatusStyle,
+    barcode: String?,
+    isDeleted: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val badge = @Composable {
+        StatusBadge(
+            text = stringResource(style.labelRes),
+            containerColor = style.badgeContainer,
+            contentColor = style.badgeContent,
+        )
+    }
+
+    if (barcode.isNullOrBlank()) {
+        Box(modifier = modifier) { badge() }
+    } else {
+        AdaptiveTwoSlotLayout(
+            spacing = LocalAppDimensions.current.paddingSmall,
+            trailingAtEnd = false,
+            modifier = modifier,
+            leading = badge,
+            trailing = {
+                Box(modifier = if (isDeleted) Modifier.alpha(DELETED_CONTENT_ALPHA) else Modifier) {
+                    KyanBarcodeTag(barcode = barcode)
+                }
+            },
+        )
     }
 }
 
 /**
  * Quantity selector (hidden when the line is deleted) at the start and the price at the end.
- * If the price doesn't fit beside the selector, it moves below it (see [AdaptiveControlsLayout]).
+ * If the price doesn't fit beside the selector, it moves below it (see [AdaptiveTwoSlotLayout]).
  */
 @Composable
 private fun CartItemControls(
@@ -327,7 +352,7 @@ private fun CartItemControls(
     onDecrement: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AdaptiveControlsLayout(
+    AdaptiveTwoSlotLayout(
         spacing = LocalAppDimensions.current.paddingSmall,
         hasLeading = !isDeleted,
         modifier = modifier,
@@ -343,19 +368,21 @@ private fun CartItemControls(
 }
 
 /**
- * Two-slot layout: [leading] at the start and [trailing] at the end of the same line when both fit;
- * otherwise [trailing] drops to its own line below, still aligned to the end.
+ * Two-slot layout: [leading] at the start and [trailing] on the same line when both fit
+ * (at the end of the line, or right after [leading] when [trailingAtEnd] is false);
+ * otherwise [trailing] drops to its own line below.
  *
  * Both slots are measured once at their natural size (no intrinsics, no subcomposition), which makes
  * this much cheaper than BoxWithConstraints inside a list. [leading] is optional ([hasLeading]).
  */
 @Composable
-private fun AdaptiveControlsLayout(
+private fun AdaptiveTwoSlotLayout(
     spacing: Dp,
-    hasLeading: Boolean,
     leading: @Composable () -> Unit,
     trailing: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    hasLeading: Boolean = true,
+    trailingAtEnd: Boolean = true,
 ) {
     Layout(
         modifier = modifier.fillMaxWidth(),
@@ -384,13 +411,14 @@ private fun AdaptiveControlsLayout(
 
         layout(containerWidth, height) {
             // placeRelative mirrors automatically in RTL.
-            val trailingX = containerWidth - trailingPlaceable.width
+            val endX = containerWidth - trailingPlaceable.width
             if (sideBySide) {
                 leadingPlaceable?.placeRelative(0, (height - leadingHeight) / 2)
+                val trailingX = if (trailingAtEnd) endX else leadingWidth + gap
                 trailingPlaceable.placeRelative(trailingX, (height - trailingPlaceable.height) / 2)
             } else {
                 leadingPlaceable.placeRelative(0, 0)
-                trailingPlaceable.placeRelative(trailingX, leadingHeight + gap)
+                trailingPlaceable.placeRelative(if (trailingAtEnd) endX else 0, leadingHeight + gap)
             }
         }
     }
@@ -410,7 +438,7 @@ private fun CartItemDates(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
     ) {
         CartSoftDivider()
         Row(
@@ -475,7 +503,7 @@ private fun ActionIconButton(
     }
 }
 
-/** Soft-red round trash button in the corner of the row, as big as the touch target. */
+/** Soft-red round trash button at the end of the header, as big as the touch target. */
 @Composable
 private fun DeleteItemButton(
     onClick: () -> Unit,
@@ -716,7 +744,7 @@ private fun EditableCartItemRowLongContentPreview() {
     )
 }
 
-/** Very narrow width: the price drops below the quantity selector, aligned to the end. */
+/** Very narrow width: badge/barcode and price wrap onto their own lines instead of overflowing. */
 @DevicePreviews
 @Composable
 private fun EditableCartItemRowNarrowPreview() {

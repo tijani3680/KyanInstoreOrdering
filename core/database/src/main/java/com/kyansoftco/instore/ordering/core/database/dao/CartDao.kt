@@ -139,6 +139,10 @@ interface CartDao {
     @Query("DELETE FROM cart_items WHERE customerId = :customerId")
     suspend fun clearCustomerCart(customerId: Long)
 
+    /** حذف سبد خرید تمام مشتری‌ها به جز مشتری فعلی. */
+    @Query("DELETE FROM cart_items WHERE customerId != :activeCustomerId")
+    suspend fun clearOtherCustomersCarts(activeCustomerId: Long)
+
     /**
      * افزودن ردیف جدید لوکال یا افزایش تعداد ردیف موجودِ خودِ اپراتور به‌صورت اتمیک.
      *
@@ -152,6 +156,8 @@ interface CartDao {
     ): CartItemEntity {
         require(newItem.isEditable) { "Only the operator's own line can be added or incremented" }
         require(newItem.quantity.signum() > 0) { "The quantity to add must be positive" }
+
+        clearOtherCustomersCarts(activeCustomerId = newItem.customerId)
 
         val existing = findEditableItem(newItem.customerId, newItem.itemId)
         val result = when {

@@ -7,6 +7,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 object ProfileNavKey : NavKey
 
-fun Navigator.navigateToProfileScreen() {
+fun Navigator.navigateAndReplaceTopToProfileScreen() {
     navigateAndReplaceTop(ProfileNavKey)
+}
+
+fun Navigator.resetToProfileScreen() {
+    resetTo(ProfileNavKey)
 }

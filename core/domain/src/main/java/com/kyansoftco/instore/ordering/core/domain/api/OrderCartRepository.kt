@@ -15,6 +15,7 @@ interface OrderCartRepository {
     fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart>
 
     suspend fun getLatestActiveCart(): ShoppingCart?
+    suspend fun hasActiveCart(): Boolean
 
     suspend fun refreshServerOrders(customer: CustomerInfo): Result<Unit>
 

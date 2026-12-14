@@ -2,12 +2,13 @@ package com.kyansoftco.instore.ordering.feature.receipt.impl
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,38 +37,43 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kyansoftco.instore.ordering.core.designsystem.component.DashedDivider
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanBrandHeader
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanBrandHeaderSubtitle
+import com.kyansoftco.instore.ordering.core.designsystem.component.KyanBrandHeaderTitle
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanButtonDefaults
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanElevatedCard
-import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanOutlinedButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
-import com.kyansoftco.instore.ordering.core.designsystem.component.kyanPrimaryGradientBrush
+import com.kyansoftco.instore.ordering.core.designsystem.component.kyanPullUp
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.model.OrderReceiptArgs
@@ -93,12 +99,11 @@ import java.util.Locale
 // CONSTANTS & HELPERS
 // =============================================================================
 
-private const val HEADER_SUBTITLE_ALPHA = 0.85f
+private const val TOTAL_AUTO_RETURN_SECONDS = 20
 private const val STATUS_PILL_BG_ALPHA = 0.14f
 private const val PAYABLE_BOX_GRADIENT_START_ALPHA = 0.10f
 private const val PAYABLE_BOX_GRADIENT_END_ALPHA = 0.03f
 private const val PAYABLE_BOX_BORDER_ALPHA = 0.14f
-private const val DASHED_DIVIDER_ALPHA = 0.35f
 private const val BOTTOM_BAR_DIVIDER_ALPHA = 0.5f
 private const val STEP_BADGE_GLOW_ALPHA = 0.20f
 private const val STEP_CONNECTOR_ALPHA = 0.25f
@@ -107,122 +112,26 @@ private const val SUCCESS_BADGE_GLOW_ALPHA = 0.28f
 private const val SUCCESS_RING_ALPHA = 0.45f
 private const val SUCCESS_RING_MAX_SCALE = 1.5f
 private const val SUCCESS_RING_DURATION_MS = 900
+private const val SUCCESS_BADGE_INITIAL_SCALE = 0.6f
+private const val COUNTDOWN_PILL_BG_ALPHA = 0.07f
+private const val COUNTDOWN_PILL_BORDER_ALPHA = 0.16f
+private const val COUNTDOWN_TRACK_ALPHA = 0.18f
+private const val COUNTDOWN_ANIMATION_MS = 900
 
-// Decorative glass orbs drawn behind the header (matching LoginScreen)
-private const val DECORATION_ALPHA = 0.06f
-private const val DECORATION_LARGE_RADIUS_FRACTION = 0.45f
-private const val DECORATION_SMALL_RADIUS_FRACTION = 0.3f
-private const val DECORATION_LARGE_X = 0.9f
-private const val DECORATION_LARGE_Y = 0.05f
-private const val DECORATION_SMALL_X = 0.05f
-private const val DECORATION_SMALL_Y = 0.78f
-
-private const val DECORATION_GLOW_STRENGTH = 1.6f
-private const val DECORATION_FILL_STRENGTH = 1.8f
-private const val DECORATION_RIM_STRENGTH = 5f
-private const val DECORATION_RING_STRENGTH = 1.5f
-private const val DECORATION_DOT_STRENGTH = 6f
-
-private const val DECORATION_GLOW_SCALE = 1.7f
-private const val DECORATION_RING_SCALE = 1.3f
-private const val DIAGONAL = 0.7071f
-private const val SIN_60 = 0.866f
-private const val COS_60 = 0.5f
+private const val FIT_SHRINK_FACTOR = 0.9f
+private val MIN_FIT_FONT_SIZE = 12.sp
 
 private const val PERSIAN_ZERO = '۰'
 
-private val DECORATION_STROKE_WIDTH = 1.dp
-private val DECORATION_DOT_RADIUS = 3.dp
-private val DASH_ON_WIDTH = 5.dp
-private val DASH_OFF_WIDTH = 4.dp
-private val TICKET_NOTCH_RADIUS = 10.dp
 private val SUCCESS_RING_STROKE_WIDTH = 2.dp
 private val STATUS_DOT_SIZE = 6.dp
-
-private fun Modifier.pullUp(amount: Dp): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val pull = amount.roundToPx().coerceIn(0, placeable.height)
-    layout(placeable.width, placeable.height - pull) {
-        placeable.place(0, -pull)
-    }
-}
-
-private fun Modifier.brandDecoration(color: Color): Modifier = this
-    .clipToBounds()
-    .drawWithCache {
-        val base = size.minDimension
-        val stroke = Stroke(width = DECORATION_STROKE_WIDTH.toPx())
-        val dotRadius = DECORATION_DOT_RADIUS.toPx()
-        val dotColor = color.scaleAlpha(DECORATION_DOT_STRENGTH)
-
-        val largeOrb = DecorationOrb(
-            color = color,
-            center = Offset(size.width * DECORATION_LARGE_X, size.height * DECORATION_LARGE_Y),
-            radius = base * DECORATION_LARGE_RADIUS_FRACTION,
-            lightDirection = Offset(-DIAGONAL, DIAGONAL),
-        )
-        val smallOrb = DecorationOrb(
-            color = color,
-            center = Offset(size.width * DECORATION_SMALL_X, size.height * DECORATION_SMALL_Y),
-            radius = base * DECORATION_SMALL_RADIUS_FRACTION,
-            lightDirection = Offset(DIAGONAL, -DIAGONAL),
-        )
-
-        val largeDot = largeOrb.center + Offset(-COS_60, SIN_60) * largeOrb.ringRadius
-        val smallDot = smallOrb.center + Offset(SIN_60, -COS_60) * smallOrb.ringRadius
-
-        onDrawBehind {
-            drawOrb(largeOrb, stroke)
-            drawOrb(smallOrb, stroke)
-            drawCircle(color = dotColor, radius = dotRadius, center = largeDot)
-            drawCircle(color = dotColor, radius = dotRadius, center = smallDot)
-        }
-    }
-
-private class DecorationOrb(
-    color: Color,
-    val center: Offset,
-    val radius: Float,
-    lightDirection: Offset,
-) {
-    val glowRadius = radius * DECORATION_GLOW_SCALE
-    val ringRadius = radius * DECORATION_RING_SCALE
-    val ringColor = color.scaleAlpha(DECORATION_RING_STRENGTH)
-
-    private val shadeStart = center - lightDirection * radius
-    private val lightEnd = center + lightDirection * radius
-
-    val glow = Brush.radialGradient(
-        colors = listOf(color.scaleAlpha(DECORATION_GLOW_STRENGTH), color.scaleAlpha(0f)),
-        center = center,
-        radius = glowRadius,
-    )
-    val fill = Brush.linearGradient(
-        colors = listOf(color.scaleAlpha(0f), color.scaleAlpha(DECORATION_FILL_STRENGTH)),
-        start = shadeStart,
-        end = lightEnd,
-    )
-    val rim = Brush.linearGradient(
-        colors = listOf(color.scaleAlpha(0f), color.scaleAlpha(DECORATION_RIM_STRENGTH)),
-        start = shadeStart,
-        end = lightEnd,
-    )
-}
-
-private fun DrawScope.drawOrb(orb: DecorationOrb, stroke: Stroke) {
-    drawCircle(brush = orb.glow, radius = orb.glowRadius, center = orb.center)
-    drawCircle(brush = orb.fill, radius = orb.radius, center = orb.center)
-    drawCircle(brush = orb.rim, radius = orb.radius, center = orb.center, style = stroke)
-    drawCircle(color = orb.ringColor, radius = orb.ringRadius, center = orb.center, style = stroke)
-}
-
-private fun Color.scaleAlpha(factor: Float): Color =
-    copy(alpha = (alpha * factor).coerceAtMost(1f))
+private val COUNTDOWN_RING_SIZE = 20.dp
+private val COUNTDOWN_RING_STROKE = 2.5.dp
 
 private fun formatAmount(value: BigDecimal): String =
     NumberFormat.getNumberInstance(Locale.US).format(value)
 
-/** ۱ -> «۱»، ۲ -> «۲» ... */
+/** 1 -> ۱، 2 -> ۲ ... */
 private fun Int.toPersianDigits(): String =
     toString().map { PERSIAN_ZERO + (it - '0') }.joinToString(separator = "")
 
@@ -245,25 +154,21 @@ fun OrderReceiptScreen(
         viewModel = viewModel,
         handleEffect = { effect ->
             when (effect) {
-                is ShowError -> {
-                    scope.launch { messageHostState.showError(effect.message) }
-                }
-
+                is ShowError -> scope.launch { messageHostState.showError(effect.message) }
                 NavigateToNewOrder -> onNewOrderClick()
-
                 NavigateToOrdersList -> onOrdersListClick()
             }
         },
         onStart = { emit -> emit(Init(receipt)) },
     ) { state, emit, _ ->
         val uiState = state as? OrderReceiptState.ShowOrderReceipt ?: return@BaseScreen
-        val activeReceipt = uiState.receipt ?: receipt
 
         val handleNewOrder = remember(emit) { { emit(NewOrderClicked) } }
         val handleOrdersList = remember(emit) { { emit(OrdersListClicked) } }
 
         OrderReceiptContent(
-            receipt = activeReceipt,
+            receipt = uiState.receipt ?: receipt,
+            remainingSeconds = uiState.remainingSeconds,
             onNewOrderClick = handleNewOrder,
             onOrdersListClick = handleOrdersList,
             modifier = modifier,
@@ -278,6 +183,7 @@ fun OrderReceiptScreen(
 @Composable
 internal fun OrderReceiptContent(
     receipt: OrderReceiptArgs,
+    remainingSeconds: Int,
     onNewOrderClick: () -> Unit,
     onOrdersListClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -285,15 +191,13 @@ internal fun OrderReceiptContent(
     val dimens = KyanTheme.dimens
     val cardOverlap = dimens.paddingExtraLarge
 
-    // شروع انیمیشن ورود بدون recomposition اضافه (جایگزین LaunchedEffect + state).
     val contentVisibleState = remember { MutableTransitionState(false).apply { targetState = true } }
-
-    SetKyanFooter(includeUser = false, includeStore = false)
 
     RtlContent {
         Scaffold(
             bottomBar = {
                 ReceiptBottomActions(
+                    remainingSeconds = remainingSeconds,
                     onNewOrderClick = onNewOrderClick,
                     onOrdersListClick = onOrdersListClick,
                 )
@@ -312,17 +216,11 @@ internal fun OrderReceiptContent(
 
                 AnimatedVisibility(
                     visibleState = contentVisibleState,
-                    enter = slideInVertically(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
-                        initialOffsetY = { it / 6 },
-                    ) + fadeIn(animationSpec = tween(durationMillis = 300)),
+                    modifier = Modifier.kyanPullUp(cardOverlap),
+                    enter = fadeIn(animationSpec = tween(durationMillis = 350)),
                 ) {
                     Column(
                         modifier = Modifier
-                            .pullUp(cardOverlap)
                             .widthIn(max = dimens.maxContentWidth)
                             .fillMaxWidth()
                             .padding(horizontal = dimens.paddingMedium)
@@ -347,56 +245,16 @@ private fun ReceiptHeader(
     cardOverlap: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val dimens = KyanTheme.dimens
-    val typography = KyanTheme.typography
-    val colors = KyanTheme.colors
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(kyanPrimaryGradientBrush())
-            .brandDecoration(colors.onPrimary.copy(alpha = DECORATION_ALPHA)),
-        contentAlignment = Alignment.TopCenter,
+    KyanBrandHeader(
+        modifier = modifier,
+        cardOverlap = cardOverlap,
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = dimens.formMaxWidth)
-                .fillMaxWidth()
-                .padding(horizontal = dimens.paddingLarge)
-                .padding(
-                    top = dimens.paddingExtraLarge,
-                    bottom = cardOverlap + dimens.paddingLarge,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
-        ) {
-            SuccessCheckBadge()
+        SuccessCheckBadge()
 
-            Spacer(Modifier.height(dimens.paddingExtraSmall))
+        Spacer(Modifier.height(KyanTheme.dimens.paddingExtraSmall))
 
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                KyanMarqueeText(
-                    text = stringResource(R.string.feature_receipt_api_header_title),
-                    style = typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onPrimary,
-                )
-            }
-
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                KyanMarqueeText(
-                    text = stringResource(R.string.feature_receipt_api_header_subtitle),
-                    style = typography.bodyMedium,
-                    color = colors.onPrimary.copy(alpha = HEADER_SUBTITLE_ALPHA),
-                )
-            }
-        }
+        KyanBrandHeaderTitle(text = stringResource(R.string.feature_receipt_api_header_title))
+        KyanBrandHeaderSubtitle(text = stringResource(R.string.feature_receipt_api_header_subtitle))
     }
 }
 
@@ -404,11 +262,11 @@ private fun ReceiptHeader(
 private fun SuccessCheckBadge(modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colors = KyanTheme.colors
-    val outerSize = dimens.iconTileSize + dimens.paddingSmall
     val ringColor = colors.onPrimary.copy(alpha = SUCCESS_RING_ALPHA)
 
-    val scale = remember { Animatable(0.6f) }
+    val scale = remember { Animatable(SUCCESS_BADGE_INITIAL_SCALE) }
     val ringProgress = remember { Animatable(0f) }
+
     LaunchedEffect(Unit) {
         launch {
             scale.animateTo(
@@ -427,8 +285,7 @@ private fun SuccessCheckBadge(modifier: Modifier = Modifier) {
 
     Box(
         modifier = modifier
-            .size(outerSize)
-            // حلقه‌ی موجی یک‌باره؛ فقط در فاز draw خوانده می‌شود (بدون recomposition).
+            .size(dimens.iconTileSize + dimens.paddingSmall)
             .drawBehind {
                 val progress = ringProgress.value
                 if (progress > 0f && progress < 1f) {
@@ -485,41 +342,26 @@ private fun ReceiptSummaryCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = dimens.paddingLarge),
+                .padding(dimens.paddingLarge),
             verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
         ) {
-            // ۱. شماره سفارش + وضعیت سفارش
             OrderNumberHeader(
                 orderNumber = receipt.orderNumber,
                 statusText = receipt.statusText,
-                modifier = Modifier.padding(horizontal = dimens.paddingLarge),
             )
 
-            // خط‌چین با برش نیم‌دایره‌ای بلیت در دو طرف
-            TicketDivider(notchColor = KyanTheme.colors.background)
+            ReceiptCustomerInfo(receipt = receipt)
 
-            // ۲. مشخصات مشتری، ثبت‌کننده و تعداد اقلام
-            ReceiptCustomerInfo(
-                receipt = receipt,
-                modifier = Modifier.padding(horizontal = dimens.paddingLarge),
-            )
+            DashedDivider()
 
-            DashedDivider(
-                modifier = Modifier.padding(horizontal = dimens.paddingLarge),
-            )
-
-            // ۳. جزئیات مالی
             ReceiptFinancials(
                 receipt = receipt,
                 currencyText = currencyText,
-                modifier = Modifier.padding(horizontal = dimens.paddingLarge),
             )
 
-            // ۴. کادر برجسته مبلغ قابل پرداخت
             PayableAmountBox(
                 finalPrice = receipt.finalPrice,
                 currencyText = currencyText,
-                modifier = Modifier.padding(horizontal = dimens.paddingLarge),
             )
         }
     }
@@ -531,32 +373,65 @@ private fun OrderNumberHeader(
     statusText: String,
     modifier: Modifier = Modifier,
 ) {
-    val dimens = KyanTheme.dimens
     val typography = KyanTheme.typography
     val colors = KyanTheme.colors
 
-    Row(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(KyanTheme.dimens.paddingExtraSmall / 2),
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall / 2),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(KyanTheme.dimens.paddingSmall),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.feature_receipt_api_order_number_label),
                 style = typography.labelMedium,
                 color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
-            Text(
-                text = orderNumber,
-                style = typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                color = colors.primary,
-            )
+            StatusChip(text = statusText)
         }
 
-        StatusChip(text = statusText)
+        FitSingleLineText(
+            text = orderNumber,
+            style = typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = colors.primary,
+        )
     }
+}
+
+@Composable
+private fun FitSingleLineText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    var fontSize by remember(text, style) { mutableStateOf(style.fontSize) }
+    var readyToDraw by remember(text, style) { mutableStateOf(false) }
+
+    Text(
+        text = text,
+        style = style,
+        color = color,
+        fontSize = fontSize,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier
+            .fillMaxWidth()
+            .drawWithContent { if (readyToDraw) drawContent() },
+        onTextLayout = { result ->
+            if (result.didOverflowWidth && fontSize.isSpecified && fontSize > MIN_FIT_FONT_SIZE) {
+                fontSize *= FIT_SHRINK_FACTOR
+            } else {
+                readyToDraw = true
+            }
+        },
+    )
 }
 
 @Composable
@@ -564,8 +439,6 @@ private fun ReceiptCustomerInfo(
     receipt: OrderReceiptArgs,
     modifier: Modifier = Modifier,
 ) {
-    val dimens = KyanTheme.dimens
-
     val quantityFormatted = remember(receipt.totalQuantity) { formatAmount(receipt.totalQuantity) }
     val itemsCountText = stringResource(
         R.string.feature_receipt_api_items_count_format,
@@ -575,7 +448,7 @@ private fun ReceiptCustomerInfo(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        verticalArrangement = Arrangement.spacedBy(KyanTheme.dimens.paddingSmall),
     ) {
         ReceiptInfoRow(
             label = stringResource(R.string.feature_receipt_api_customer_label),
@@ -583,8 +456,6 @@ private fun ReceiptCustomerInfo(
         )
 
         receipt.nationalCode?.takeIf { it.isNotBlank() }?.let { code ->
-            // کد ملی ماسک‌شده (مثل ۰۰۱۲۳*****۹) در زمینه‌ی RTL جابه‌جا نمایش داده می‌شد؛
-            // با جهت LTR ترتیب منطقی رشته‌ی سرور حفظ می‌شود.
             ReceiptInfoRow(
                 label = stringResource(R.string.feature_receipt_api_national_code_label),
                 value = code,
@@ -610,12 +481,11 @@ private fun ReceiptFinancials(
     currencyText: String,
     modifier: Modifier = Modifier,
 ) {
-    val dimens = KyanTheme.dimens
     val primary = KyanTheme.colors.primary
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        verticalArrangement = Arrangement.spacedBy(KyanTheme.dimens.paddingSmall),
     ) {
         ReceiptAmountRow(
             label = stringResource(R.string.feature_receipt_api_total_price_label),
@@ -755,8 +625,9 @@ private fun ReceiptDiscountRow(
     currencyText: String,
     modifier: Modifier = Modifier,
 ) {
-    val formattedNumber = remember(discountAmount) { formatAmount(discountAmount) }
-    val discountText = "- $formattedNumber $currencyText"
+    val discountText = remember(discountAmount, currencyText) {
+        "- ${formatAmount(discountAmount)} $currencyText"
+    }
 
     KyanLabeledDashedRow(
         label = label,
@@ -776,7 +647,6 @@ private fun StatusChip(
     modifier: Modifier = Modifier,
 ) {
     val dimens = KyanTheme.dimens
-    val typography = KyanTheme.typography
     val colors = KyanTheme.colors
 
     Surface(
@@ -799,49 +669,13 @@ private fun StatusChip(
             )
             Text(
                 text = text,
-                style = typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                style = KyanTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
-    }
-}
-
-@Composable
-private fun TicketDivider(
-    notchColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    val dimens = KyanTheme.dimens
-    val lineColor = KyanTheme.colors.outlineVariant.copy(alpha = DASHED_DIVIDER_ALPHA)
-
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(TICKET_NOTCH_RADIUS * 2),
-    ) {
-        val notchRadiusPx = TICKET_NOTCH_RADIUS.toPx()
-        val centerY = size.height / 2f
-
-        drawLine(
-            color = lineColor,
-            start = Offset(notchRadiusPx, centerY),
-            end = Offset(size.width - notchRadiusPx, centerY),
-            strokeWidth = dimens.borderWidth.toPx(),
-            pathEffect = PathEffect.dashPathEffect(
-                intervals = floatArrayOf(DASH_ON_WIDTH.toPx(), DASH_OFF_WIDTH.toPx()),
-            ),
-        )
-
-        drawCircle(
-            color = notchColor,
-            radius = notchRadiusPx,
-            center = Offset(0f, centerY),
-        )
-        drawCircle(
-            color = notchColor,
-            radius = notchRadiusPx,
-            center = Offset(size.width, centerY),
-        )
     }
 }
 
@@ -852,7 +686,6 @@ private fun TicketDivider(
 @Composable
 private fun NextStepsSection(modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
-    val typography = KyanTheme.typography
     val colors = KyanTheme.colors
 
     val steps = listOf(
@@ -866,7 +699,7 @@ private fun NextStepsSection(modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(R.string.feature_receipt_api_next_steps_title),
-            style = typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = KyanTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = colors.primary,
         )
 
@@ -962,11 +795,12 @@ private fun NextStepItem(
 }
 
 // =============================================================================
-// BOTTOM ACTIONS
+// BOTTOM ACTIONS & AUTO-RETURN COUNTDOWN
 // =============================================================================
 
 @Composable
 private fun ReceiptBottomActions(
+    remainingSeconds: Int,
     onNewOrderClick: () -> Unit,
     onOrdersListClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -975,23 +809,30 @@ private fun ReceiptBottomActions(
     val typography = KyanTheme.typography
     val colors = KyanTheme.colors
     val dividerColor = colors.outlineVariant.copy(alpha = BOTTOM_BAR_DIVIDER_ALPHA)
+    val buttonShape = RoundedCornerShape(dimens.radiusLarge)
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.background)
             .drawBehind {
                 drawLine(
                     color = dividerColor,
-                    start = Offset(0f, 0f),
+                    start = Offset.Zero,
                     end = Offset(size.width, 0f),
                     strokeWidth = dimens.borderWidth.toPx(),
                 )
             }
             .navigationBarsPadding()
-            .padding(dimens.paddingMedium),
-        contentAlignment = Alignment.Center,
+            .padding(
+                horizontal = dimens.paddingMedium,
+                vertical = dimens.paddingSmall * 1.5f,
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
     ) {
+        AutoReturnCountdownPill(remainingSeconds = remainingSeconds)
+
         Row(
             modifier = Modifier
                 .widthIn(max = dimens.maxContentWidth)
@@ -1001,7 +842,7 @@ private fun ReceiptBottomActions(
         ) {
             KyanOutlinedButton(
                 onClick = onOrdersListClick,
-                shape = RoundedCornerShape(dimens.radiusLarge),
+                shape = buttonShape,
                 modifier = Modifier
                     .weight(1f)
                     .height(dimens.defaultButtonHeight),
@@ -1018,7 +859,7 @@ private fun ReceiptBottomActions(
             KyanButton(
                 onClick = onNewOrderClick,
                 container = KyanButtonDefaults.orangeGradient(),
-                shape = RoundedCornerShape(dimens.radiusLarge),
+                shape = buttonShape,
                 modifier = Modifier
                     .weight(1f)
                     .height(dimens.defaultButtonHeight),
@@ -1034,6 +875,89 @@ private fun ReceiptBottomActions(
         }
     }
 }
+
+@Composable
+private fun AutoReturnCountdownPill(
+    remainingSeconds: Int,
+    modifier: Modifier = Modifier,
+) {
+    val dimens = KyanTheme.dimens
+    val colors = KyanTheme.colors
+    val safeSeconds = remainingSeconds.coerceIn(0, TOTAL_AUTO_RETURN_SECONDS)
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = safeSeconds / TOTAL_AUTO_RETURN_SECONDS.toFloat(),
+        animationSpec = tween(durationMillis = COUNTDOWN_ANIMATION_MS, easing = LinearEasing),
+        label = "autoReturnProgress",
+    )
+
+    val isUrgent = safeSeconds <= 5
+    val accentColor = if (isUrgent) colors.secondary else colors.primary
+
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = accentColor.copy(alpha = COUNTDOWN_PILL_BG_ALPHA),
+    ) {
+        Row(
+            modifier = Modifier
+                .border(
+                    width = dimens.borderWidth,
+                    color = accentColor.copy(alpha = COUNTDOWN_PILL_BORDER_ALPHA),
+                    shape = CircleShape,
+                )
+                .padding(
+                    horizontal = dimens.paddingMedium,
+                    vertical = dimens.paddingExtraSmall * 1.25f,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+        ) {
+            CountdownProgressRing(
+                progress = animatedProgress,
+                accentColor = accentColor,
+            )
+
+            Text(
+                text = stringResource(
+                    R.string.feature_receipt_api_auto_return_seconds,
+                    safeSeconds,
+                ),
+                style = KyanTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = accentColor,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CountdownProgressRing(
+    progress: Float,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val trackColor = accentColor.copy(alpha = COUNTDOWN_TRACK_ALPHA)
+
+    Canvas(modifier = modifier.size(COUNTDOWN_RING_SIZE)) {
+        val strokeWidthPx = COUNTDOWN_RING_STROKE.toPx()
+        val stroke = Stroke(width = strokeWidthPx, cap = StrokeCap.Round)
+
+        drawCircle(
+            color = trackColor,
+            style = stroke,
+        )
+
+        drawArc(
+            color = accentColor,
+            startAngle = -90f,
+            sweepAngle = 360f * progress,
+            useCenter = false,
+            style = stroke,
+        )
+    }
+}
+
 // =============================================================================
 // PREVIEW
 // =============================================================================
@@ -1056,31 +980,7 @@ private fun OrderReceiptScreenPreview() {
                 taxAmount = BigDecimal.ZERO,
                 finalPrice = BigDecimal("869200000"),
             ),
-            onNewOrderClick = {},
-            onOrdersListClick = {},
-        )
-    }
-}
-
-/** بدون کد ملی و تخفیف، با مالیات. */
-@DevicePreviews
-@Composable
-private fun OrderReceiptScreenTaxOnlyPreview() {
-    KyanTheme {
-        OrderReceiptContent(
-            receipt = OrderReceiptArgs(
-                orderNumber = "۱۴۰۵-۰۲۴۲",
-                statusText = "پرداخت شده",
-                customerName = "مشتری با نام خیلی طولانی برای تست سرریز متن",
-                nationalCode = null,
-                registrarName = "رضا نوری",
-                distinctItemCount = 1,
-                totalQuantity = BigDecimal(1),
-                totalPrice = BigDecimal("120000000"),
-                discountAmount = BigDecimal.ZERO,
-                taxAmount = BigDecimal("10800000"),
-                finalPrice = BigDecimal("130800000"),
-            ),
+            remainingSeconds = 14,
             onNewOrderClick = {},
             onOrdersListClick = {},
         )

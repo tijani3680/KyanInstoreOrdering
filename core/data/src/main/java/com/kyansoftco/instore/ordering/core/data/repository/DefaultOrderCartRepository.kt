@@ -184,6 +184,10 @@ internal class DefaultOrderCartRepository @Inject constructor(
             cartDao.getLatestActiveCartItems().asShoppingCart(taxCalculationMethod)
         }
 
+    override suspend fun hasActiveCart(): Boolean = withContext(ioDispatcher) {
+        cartDao.hasActiveCart()
+    }
+
     override suspend fun refreshServerOrders(customer: CustomerInfo): Result<Unit> =
         withContext(ioDispatcher) {
             runCatching {
