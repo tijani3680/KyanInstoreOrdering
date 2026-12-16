@@ -58,6 +58,7 @@ class OrderCartViewModel @Inject constructor(
     private var scannerJob: Job? = null
     private var cartObserveJob: Job? = null
     private var activeCustomer: CustomerInfo? = null
+    private var activeOrderId: String? = null
 
     override fun initialState(): OrderCartState = ShowOrderCart()
 
@@ -66,7 +67,7 @@ class OrderCartViewModel @Inject constructor(
         currentState: OrderCartState,
     ): Flow<OrderCartMutation> = flow {
         when (action) {
-            is Init -> handleInit(action.customerInfo)
+            is Init -> handleInit(action.orderId, action.customerInfo)
 
             RetryServerSync -> handleRetryServerSync()
 
@@ -104,22 +105,23 @@ class OrderCartViewModel @Inject constructor(
         }
     }
 
-    private suspend fun handleInit(customerInfo: CustomerInfo) {
+    private suspend fun handleInit(orderId: String?, customerInfo: CustomerInfo) {
         activeCustomer = customerInfo
+        activeOrderId = orderId
         changeState(SetCustomerInfo(customerInfo))
-        syncServerOrders(customerInfo = customerInfo)
+        syncServerOrders(orderId = orderId, customerInfo = customerInfo)
     }
 
     private suspend fun handleRetryServerSync() {
         val customer = activeCustomer ?: return
-        syncServerOrders(customerInfo = customer)
+        syncServerOrders(orderId = activeOrderId, customerInfo = customer)
     }
 
     /**
      * همگام‌سازی سفارش‌ها از سرور.
      * تنها پس از موفقیت، شنونده دیتای لوکال و اسکنر فعال و `hasSyncedServerOrders = true` می‌شوند.
      */
-    private suspend fun syncServerOrders(customerInfo: CustomerInfo) {
+    private suspend fun syncServerOrders(orderId: String?, customerInfo: CustomerInfo) {
         cartObserveJob?.cancel()
         stopHardwareScannerListening()
         changeState(SetSyncError(null))
@@ -133,13 +135,14 @@ class OrderCartViewModel @Inject constructor(
 
         changeState(SetCartSyncing(true))
         try {
-            orderCartRepository.refreshServerOrders(customer = customerInfo).fold(
-                onSuccess = { onServerSyncSucceeded(customerInfo) },
-                onFailure = { error ->
-                    changeState(SetServerOrdersSynced(false))
-                    changeState(SetSyncError(error.toUiMessage()))
-                },
-            )
+            orderCartRepository.syncCartWithServerOrder(orderId = orderId, customer = customerInfo)
+                .fold(
+                    onSuccess = { onServerSyncSucceeded(customerInfo) },
+                    onFailure = { error ->
+                        changeState(SetServerOrdersSynced(false))
+                        changeState(SetSyncError(error.toUiMessage()))
+                    },
+                )
         } finally {
             changeState(SetCartSyncing(false))
         }

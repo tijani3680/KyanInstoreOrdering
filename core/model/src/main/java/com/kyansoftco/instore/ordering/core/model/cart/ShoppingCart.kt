@@ -2,6 +2,8 @@ package com.kyansoftco.instore.ordering.core.model.cart
 
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
+import com.kyansoftco.instore.ordering.core.model.util.MONEY_SCALE
+import com.kyansoftco.kiosk.ordering.core.model.util.TaxCalculator
 import java.math.BigDecimal
 
 data class ShoppingCart(
@@ -48,12 +50,50 @@ data class ShoppingCart(
     val totalPriceAfterDiscount: BigDecimal
         get() = activeLineItems.fold(BigDecimal.ZERO) { acc, item -> acc.add(item.totalPrice) }
 
+    /**
+     * Tax + charge for the whole cart (active lines only).
+     *
+     * Lines are grouped by their (taxPercent, chargePercent) pair, the after-discount
+     * amounts of each group are summed, and the tax is calculated once per group
+     * using the server formula. This avoids accumulating one truncation error per line.
+     * With a single rate it equals tax on the whole cart.
+     */
     val totalTaxPrice: BigDecimal
-        get() = activeLineItems.fold(BigDecimal.ZERO) { acc, item -> acc.add(item.overallTaxAmount) }
+        get() {
+            val includedInSale = taxCalculationMethod == TaxCalculationMethod.INCLUSIVE
+            return activeLineItems
+                .groupBy { TaxRateKey.of(it.taxPercent, it.chargePercent) }
+                .map { (rate, lines) ->
+                    TaxCalculator.getOverallTaxAmount(
+                        grossAmount = lines.fold(BigDecimal.ZERO) { acc, line -> acc.add(line.totalPrice) },
+                        taxIncludedInSale = includedInSale,
+                        localCurrencyDecimalDigits = MONEY_SCALE,
+                        taxPercent = rate.taxPercent,
+                        chargePercent = rate.chargePercent,
+                    )
+                }
+                .fold(BigDecimal.ZERO) { acc, tax -> acc.add(tax) }
+        }
 
     val finalPrice: BigDecimal
         get() = when (taxCalculationMethod) {
             TaxCalculationMethod.INCLUSIVE -> totalPriceAfterDiscount
             TaxCalculationMethod.EXCLUSIVE -> totalPriceAfterDiscount.add(totalTaxPrice)
         }
+}
+
+/** Grouping key; percents are normalized so that 9 and 9.0 are the same rate. */
+private data class TaxRateKey(
+    val taxPercent: BigDecimal,
+    val chargePercent: BigDecimal,
+) {
+    companion object {
+        fun of(taxPercent: BigDecimal, chargePercent: BigDecimal) = TaxRateKey(
+            taxPercent = taxPercent.normalized(),
+            chargePercent = chargePercent.normalized(),
+        )
+
+        private fun BigDecimal.normalized(): BigDecimal =
+            if (signum() == 0) BigDecimal.ZERO else stripTrailingZeros()
+    }
 }

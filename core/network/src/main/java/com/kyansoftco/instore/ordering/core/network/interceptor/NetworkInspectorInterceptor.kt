@@ -102,7 +102,7 @@ private fun RequestBody.readForLog(): String? {
  * At most [MAX_BODY_BYTES] are read, and non-text or streaming bodies are skipped.
  */
 private fun Response.readBodyForLog(): String {
-    val responseBody = body ?: return ""
+    val responseBody = body
 
     val type = responseBody.contentType()
     if (!type.isTextual()) return omitted(type.toString())

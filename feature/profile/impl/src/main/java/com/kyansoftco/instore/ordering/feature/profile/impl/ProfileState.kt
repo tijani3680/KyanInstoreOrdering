@@ -1,6 +1,6 @@
 package com.kyansoftco.instore.ordering.feature.profile.impl
 
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.ui.base.State
 
 sealed interface ProfileState : State {
@@ -10,6 +10,6 @@ sealed interface ProfileState : State {
         val isLoggingOut: Boolean = false,
         val isCheckingDeviceValidation: Boolean = false,
         val operatorUserName: String = "",
-        val orders: List<OrderHistoryModel> = emptyList(),
+        val orders: List<WorkerDailyOrder> = emptyList(),
     ) : ProfileState
 }

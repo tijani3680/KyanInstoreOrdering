@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header -->
+    <string name="feature_profile_orderdetail_impl_title">جزئیات سفارش</string>
+    <string name="feature_profile_orderdetail_impl_close">بستن</string>
+
+    <!-- Currency & amounts -->
+    <string name="feature_profile_orderdetail_impl_currency_rial">ریال</string>
+    <string name="feature_profile_orderdetail_impl_amount_with_currency">%1$s %2$s</string>
+    <string name="feature_profile_orderdetail_impl_discount_amount_format">- %1$s %2$s</string>
+
+    <!-- Status descriptions -->
+    <string name="feature_profile_orderdetail_impl_status_pending_description">موجودی کالاها رزرو شده و سفارش منتظر مراجعه مشتری به صندوق کیان است.</string>
+    <string name="feature_profile_orderdetail_impl_status_processing_description">صندوق‌دار در حال تسویه این سفارش در صندوق کیان است. تا پایان پرداخت، سفارش قابل تغییر نیست.</string>
+    <string name="feature_profile_orderdetail_impl_status_paid_description">این سفارش در صندوق کیان تسویه و فاکتور آن صادر شده است. فقط نمایش.</string>
+
+    <!-- Customer card -->
+    <string name="feature_profile_orderdetail_impl_customer_label">مشتری</string>
+    <string name="feature_profile_orderdetail_impl_national_code_label">کد ملی</string>
+    <string name="feature_profile_orderdetail_impl_registrar_label">ثبت‌کننده</string>
+    <string name="feature_profile_orderdetail_impl_created_at_label">ثبت</string>
+    <string name="feature_profile_orderdetail_impl_paid_at_label">پرداخت در صندوق</string>
+    <string name="feature_profile_orderdetail_impl_last_change_label">آخرین تغییر</string>
+
+    <!-- Items -->
+    <string name="feature_profile_orderdetail_impl_my_items_title">اقلام شما</string>
+    <string name="feature_profile_orderdetail_impl_other_items_title">ثبت‌شده توسط فروشنده‌های دیگر</string>
+    <string name="feature_profile_orderdetail_impl_badge_editable">قابل ویرایش</string>
+    <string name="feature_profile_orderdetail_impl_badge_read_only">فقط نمایش</string>
+    <string name="feature_profile_orderdetail_impl_other_items_note">اقلام فروشنده‌های دیگر فقط نمایش داده می‌شود و در مبلغ این سفارش نیست.</string>
+    <string name="feature_profile_orderdetail_impl_item_quantity_price_format">تعداد %1$s × %2$s %3$s</string>
+    <string name="feature_profile_orderdetail_impl_item_registered_by_format">ثبت‌شده توسط %1$s</string>
+    <string name="feature_profile_orderdetail_impl_item_created_format">ثبت: %1$s</string>
+    <string name="feature_profile_orderdetail_impl_item_updated_format">آخرین تغییر: %1$s</string>
+
+    <!-- Financial summary -->
+    <string name="feature_profile_orderdetail_impl_total_label">جمع کل</string>
+    <string name="feature_profile_orderdetail_impl_discount_label">تخفیف‌ها</string>
+    <string name="feature_profile_orderdetail_impl_payable_label">مبلغ قابل پرداخت</string>
+    <string name="feature_profile_orderdetail_impl_order_amount_label">مبلغ سفارش</string>
+    <string name="feature_profile_orderdetail_impl_paid_amount_label">مبلغ پرداخت‌شده</string>
+
+
+
+
+
+
+
+
+
+
+
+        <string name="feature_profile_orderdetail_impl_status_booked">ثبت‌شده</string>
+        <string name="feature_profile_orderdetail_impl_status_fulfilled">تکمیل شده</string>
+        <string name="feature_profile_orderdetail_impl_status_paying">در حال پرداخت</string>
+        <string name="feature_profile_orderdetail_impl_status_editable_description">اقلام خودتان قابل ویرایش است.</string>
+        <string name="feature_profile_orderdetail_impl_status_read_only_description">این سفارش فقط قابل مشاهده است.</string>
+        <string name="feature_profile_orderdetail_impl_description_label">توضیحات</string>
+        <string name="feature_profile_orderdetail_impl_item_discount_format">تخفیف: %1$s %2$s</string>
+
+</resources>

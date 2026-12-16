@@ -15,6 +15,7 @@ fun EntryProviderScope<NavKey>.orderCartEntry(navigator: Navigator) {
         val orderId = key.orderId
         val fromStartApp = key.isFromStartApp
         OrderCartScreen(
+            orderId,
             customerInfo,
             onBackClick = {
                 if (fromStartApp) navigator.navigateAndReplaceTopToProfileScreen() else navigator.goBack()

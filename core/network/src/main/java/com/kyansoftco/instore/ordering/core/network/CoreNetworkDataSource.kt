@@ -6,12 +6,12 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponse
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
-import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.WorkerDailyOrderResponseDto
 
 /**
  * Main data source contract for core kiosk network operations.
@@ -49,9 +49,10 @@ interface CoreNetworkDataSource {
 
     // region Order
 
-    suspend fun getOrderHistory(): Result<List<OrderHistoryResponseDto>>
-
+    suspend fun getWorkerDailyOrders(): Result<List<WorkerDailyOrderResponseDto>>
+    suspend fun getWorkerOrderDetails(orderId: String): Result<BookedOrderResponseDto>
     suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto>
+    suspend fun getWorkerOrderForEdit(orderId: String): Result<BookedOrderResponseDto>
 
     suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto>
 

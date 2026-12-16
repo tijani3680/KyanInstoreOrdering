@@ -3,8 +3,8 @@ package com.kyansoftco.instore.ordering.core.ui.util
 import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.GeneralTraitModel
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
 import com.kyansoftco.instore.ordering.core.model.ProductModel
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import java.math.BigDecimal
@@ -13,8 +13,8 @@ import kotlin.Long
 object PreviewData {
 
     /** داده‌ی نمونه فقط برای Previewها. */
-    val ProfilePreviewOrders: List<OrderHistoryModel> = listOf(
-        OrderHistoryModel(
+    val ProfilePreviewOrders: List<WorkerDailyOrder> = listOf(
+        WorkerDailyOrder(
             orderId = "fake-1",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
@@ -32,7 +32,7 @@ object PreviewData {
             chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(395000000),
         ),
-        OrderHistoryModel(
+        WorkerDailyOrder(
             orderId = "fake-2",
             orderDate = "2026-12-01T18:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
@@ -50,7 +50,7 @@ object PreviewData {
             chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(8500000),
         ),
-        OrderHistoryModel(
+        WorkerDailyOrder(
             orderId = "fake-3",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
@@ -68,7 +68,7 @@ object PreviewData {
             chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(95000000000),
         ),
-        OrderHistoryModel(
+        WorkerDailyOrder(
             orderId = "fake-4",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
@@ -86,7 +86,7 @@ object PreviewData {
             chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(788500000),
         ),
-        OrderHistoryModel(
+        WorkerDailyOrder(
             orderId = "fake-5",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(
@@ -104,7 +104,7 @@ object PreviewData {
             chargeAmount = BigDecimal.ZERO,
             totalPrice = BigDecimal(900800000),
         ),
-        OrderHistoryModel(
+        WorkerDailyOrder(
             orderId = "fake-6",
             orderDate = "2026-12-01T13:20:12.5611699+03:30",
             customerInfo = CustomerInfo(

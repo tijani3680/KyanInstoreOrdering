@@ -3,10 +3,10 @@ package com.kyansoftco.instore.ordering.core.data.mapper
 import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.Gender
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
-import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
+import com.kyansoftco.instore.ordering.core.network.model.WorkerDailyOrderResponseDto
 
-internal fun OrderHistoryResponseDto.asExternalModel(): OrderHistoryModel = OrderHistoryModel(
+internal fun WorkerDailyOrderResponseDto.asExternalModel(): WorkerDailyOrder = WorkerDailyOrder(
     orderId = orderId,
     orderDate = orderDate,
     customerInfo = CustomerInfo(

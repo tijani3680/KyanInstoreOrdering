@@ -3,7 +3,7 @@ package com.kyansoftco.instore.ordering.feature.profile.impl.component
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.ui.util.JalaliCalendarConverter
 import com.kyansoftco.instore.ordering.core.ui.util.toHourMinuteString
 import com.kyansoftco.instore.ordering.core.ui.util.toLocalZonedDateTimeOrNull
@@ -21,7 +21,7 @@ private const val META_SEPARATOR = " - "
  * اگر تاریخ سفارش قابل پارس نباشد، بخش‌های «روز» و «ساعت» حذف می‌شوند و بقیه نمایش داده می‌شود.
  */
 @Composable
-internal fun rememberOrderMetaInfo(order: OrderHistoryModel): String {
+internal fun rememberOrderMetaInfo(order: WorkerDailyOrder): String {
     val orderNumberText = stringResource(
         R.string.feature_profile_api_meta_order_number,
         order.orderId,

@@ -5,7 +5,7 @@ import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.ui.base.Action
 
 sealed interface OrderCartAction : Action<OrderCartState> {
-    data class Init(val customerInfo: CustomerInfo) : OrderCartAction
+    data class Init(val orderId: String?, val customerInfo: CustomerInfo) : OrderCartAction
     data class SubmitBarcode(val barcode: String) : OrderCartAction
     data class AddScannedProductToCart(val productModel: ProductModel) : OrderCartAction
     data class IncrementItemQuantity(val itemId: Long) : OrderCartAction

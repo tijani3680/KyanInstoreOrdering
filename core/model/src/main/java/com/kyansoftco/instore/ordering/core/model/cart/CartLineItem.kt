@@ -48,7 +48,7 @@ data class CartLineItem(
         get() = if (isEditable) {
             SELF_LINE_KEY
         } else {
-            "$OTHER_LINE_KEY_PREFIX${workerId ?: orderItemId ?: workerName}"
+            "$OTHER_LINE_KEY_PREFIX$workerId"
         }
 
     /** درصد تخفیف نسبت به قیمت فروشگاه؛ null اگر حراج ندارد یا قیمت فروشگاه صفر است. */

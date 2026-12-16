@@ -2,7 +2,7 @@ package com.kyansoftco.instore.ordering.core.model
 
 import java.math.BigDecimal
 
-data class OrderHistoryModel(
+data class WorkerDailyOrder(
     val orderId: String,
     val orderDate: String,
     val customerInfo: CustomerInfo,

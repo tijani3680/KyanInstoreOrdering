@@ -29,6 +29,7 @@ data class AppDimensions(
     val defaultButtonHeight: Dp = 48.dp,
     val isScrollableByDefault: Boolean = false,
     val maxContentWidth: Dp = 580.dp,
+    val maxBottomSheetWidth: Dp = 580.dp,
     val maxImageSliderWidth: Dp = 580.dp,
     // نسبت عرض به ارتفاع اسلایدر تصویر محصول (عرض / ارتفاع). عدد بزرگ‌تر یعنی
     // اسلایدر کوتاه‌تر و عریض‌تر؛ نزدیک به ۱ یعنی تقریباً مربع.
@@ -92,6 +93,7 @@ val CompactDimensions = AppDimensions(
     isScrollableByDefault = true,
 
     maxContentWidth = 580.dp,
+    maxBottomSheetWidth = 580.dp,
     maxImageSliderWidth = 580.dp,
     // صفحه کوچیک → اسلایدر عریض‌تر و کوتاه‌تر تا ارتفاع کمتری از صفحه بگیره
     imageSliderAspectRatio = 1.6f,
@@ -147,6 +149,7 @@ val MediumDimensions = AppDimensions(
     isScrollableByDefault = true,
 
     maxContentWidth = 650.dp,
+    maxBottomSheetWidth = 650.dp,
     maxImageSliderWidth = 650.dp,
     imageSliderAspectRatio = 1.5f,
 
@@ -202,6 +205,7 @@ val ExpandedDimensions = AppDimensions(
     isScrollableByDefault = true,
 
     maxContentWidth = 1100.dp,
+    maxBottomSheetWidth = 1300.dp,
     maxImageSliderWidth = 1100.dp,
     imageSliderAspectRatio = 1.1f,
 
@@ -254,6 +258,7 @@ val LargeFormatDimensions = AppDimensions(
     isScrollableByDefault = false,
 
     maxContentWidth = 1000.dp,
+    maxBottomSheetWidth = 1100.dp,
     maxImageSliderWidth = 1000.dp,
     imageSliderAspectRatio = 1.3f,
 

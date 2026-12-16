@@ -1,6 +1,6 @@
 package com.kyansoftco.instore.ordering.feature.profile.impl
 
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.ui.base.Mutation
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileState.ShowProfile
 
@@ -11,7 +11,7 @@ sealed interface ProfileMutation : Mutation<ProfileState> {
     data class SetCheckingValidation(val isChecking: Boolean) : ProfileMutation
 
     data class SetProfileName(val userName: String) : ProfileMutation
-    data class SetProfileOrderHistory(val orders: List<OrderHistoryModel>) : ProfileMutation
+    data class SetProfileOrderHistory(val orders: List<WorkerDailyOrder>) : ProfileMutation
 
     override fun reduce(state: ProfileState): ProfileState = when (this) {
         is SetLoading -> when (state) {

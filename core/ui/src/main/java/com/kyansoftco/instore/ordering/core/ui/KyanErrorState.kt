@@ -108,6 +108,7 @@ fun KyanErrorState(
     retryIcon: ImageVector? = AppIcons.Refresh,
     isRetrying: Boolean = false,
     isDisabled: Boolean = false,
+    scrollable: Boolean = true,
 ) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
@@ -133,13 +134,17 @@ fun KyanErrorState(
         }
     }
 
-    // fillMaxSize + verticalScroll + Arrangement.Center:
-    // short content stays centered, tall content scrolls.
+    val scrollModifier = if (scrollable) {
+        Modifier.verticalScroll(rememberScrollState())
+    } else {
+        Modifier
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer { alpha = contentAlpha.value }
-            .verticalScroll(rememberScrollState())
+            .then(scrollModifier)
             .padding(dimens.paddingLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

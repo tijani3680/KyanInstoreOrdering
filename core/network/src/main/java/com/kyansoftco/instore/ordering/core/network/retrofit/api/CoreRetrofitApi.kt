@@ -5,12 +5,12 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestD
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
-import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.WorkerDailyOrderResponseDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -38,7 +38,7 @@ internal interface CoreRetrofitApi {
 
     // region General item (کالای عمومی)
 
-    @GET("/api/oms/v1/kyan/get-item-info-by-barcode")
+    @GET("/api/oms/v1/sales-mate/get-item-info-by-barcode")
     suspend fun getItemByBarcode(@Query("barcode") barcode: String, @Query("taxCalculationMethod") taxCalculationMethod: Int = 0): ProductResponseDto
 
     // endregion
@@ -58,11 +58,21 @@ internal interface CoreRetrofitApi {
     // region Order
 
     @GET("/api/oms/custom-order/in-store/get-worker-daily-orders")
-    suspend fun getOrderHistory(): List<OrderHistoryResponseDto>
+    suspend fun getWorkerDailyOrders(): List<WorkerDailyOrderResponseDto>
 
-    @GET("api/oms/custom-order/in-store/get-customer-last-booked-order/{customerId}")
+    @GET("/api/oms/custom-order/in-store/get-customer-last-booked-order/{customerId}")
     suspend fun getCustomerLastBookedOrder(
         @Path("customerId") customerId: Long,
+    ): BookedOrderResponseDto
+
+    @GET("/api/oms/custom-order/in-store/get-worker-order-to-edit/{orderId}")
+    suspend fun getWorkerOrderForEdit(
+        @Path("orderId") orderId: String,
+    ): BookedOrderResponseDto
+
+    @GET("/api/oms/custom-order/in-store/get-worker-order-details/{orderId}")
+    suspend fun getWorkerOrderDetails(
+        @Path("orderId") orderId: String,
     ): BookedOrderResponseDto
 
     @POST("/api/oms/custom-order/in-store/create")

@@ -1,28 +1,25 @@
 package com.kyansoftco.instore.ordering.core.domain.api
 
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
+import com.kyansoftco.instore.ordering.core.model.OrderDetails
 import com.kyansoftco.instore.ordering.core.model.ProductModel
-import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 
 interface OrderCartRepository {
 
-    suspend fun getProfileOrderHistory(): Result<List<OrderHistoryModel>>
+    suspend fun getWorkerDailyOrders(): Result<List<WorkerDailyOrder>>
+    suspend fun getWorkerOrderDetails(orderId: String): Result<OrderDetails>
+    suspend fun syncCartWithServerOrder(orderId: String?, customer: CustomerInfo): Result<Unit>
 
     fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart>
 
     suspend fun getLatestActiveCart(): ShoppingCart?
     suspend fun hasActiveCart(): Boolean
 
-    suspend fun refreshServerOrders(customer: CustomerInfo): Result<Unit>
-
-    suspend fun addScannedProduct(
-        customer: CustomerInfo,
-        product: ProductModel,
-    ): Result<Unit>
+    suspend fun addScannedProduct(customer: CustomerInfo, product: ProductModel): Result<Unit>
 
     suspend fun adjustItemQuantity(
         customer: CustomerInfo,

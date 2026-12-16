@@ -17,10 +17,11 @@ data class BookedOrderResponseDto(
     @SerialName("rowVersion") val rowVersion: String? = null,
     @SerialName("bookDetail") val bookDetail: BookDetailDto? = null,
     @SerialName("taxCalculationMethod") val taxCalculationMethod: Int = 0,
+    @SerialName("stepType") val stepType: Int? = null,
     @SerialName("orderDate") val orderDate: String? = null,
     @SerialName("externalCode") val externalCode: String? = null,
     @Serializable(with = BigDecimalSerializer::class)
-    @SerialName("total") val total: BigDecimal = BigDecimal.ZERO,
+    @SerialName("totalAmount") val totalAmount: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("totalDiscount") val totalDiscount: BigDecimal = BigDecimal.ZERO,
     @SerialName("localCurrencyDecimalDigits") val localCurrencyDecimalDigits: Int = 0,
@@ -64,7 +65,7 @@ data class BookedOrderItemDto(
     @SerialName("lineAmount") val lineAmount: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("unitAmount") val unitAmount: BigDecimal = BigDecimal.ZERO,
-    @SerialName("workerId") val workerId: Long,
+    @SerialName("workerId") val workerId: Long = 0L,
     @SerialName("workerName") val workerName: String = "",
     @SerialName("workerLastUpdateDate") val workerLastUpdateDate: String = "",
 )

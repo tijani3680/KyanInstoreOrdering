@@ -78,6 +78,7 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.component.EmptyOrder
 import com.kyansoftco.instore.ordering.feature.profile.impl.component.OrderSummaryCard
 import com.kyansoftco.instore.ordering.feature.profile.impl.component.OrdersSectionHeader
 import com.kyansoftco.instore.ordering.feature.profile.impl.component.ProfileHeader
+import com.kyansoftco.instore.ordering.feature.profile.orderdetail.impl.OrderDetailScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -99,7 +100,6 @@ private const val TAG_ERROR_STATE = "profile_error_state"
 @Composable
 fun ProfileScreen(
     navigateToCustomerScreen: () -> Unit,
-    onOrderClick: (String) -> Unit,
     onOrderEditClick: (CustomerInfo, String) -> Unit,
     onLogoutSuccess: () -> Unit,
     modifier: Modifier = Modifier,
@@ -110,6 +110,7 @@ fun ProfileScreen(
 
     var sessionDialogState by remember { mutableStateOf<KyanOperatorSessionDialogState?>(null) }
     var isReLoginLoading by remember { mutableStateOf(false) }
+    var selectedOrderId by rememberSaveable { mutableStateOf<String?>(null) }
 
     BaseScreen(
         viewModel = viewModel,
@@ -117,12 +118,15 @@ fun ProfileScreen(
             when (effect) {
                 is NavigateToCustomer -> navigateToCustomerScreen()
 
-                is NavigateToOrderDetail -> onOrderClick(effect.orderId)
+                is NavigateToOrderDetail -> {
+                    selectedOrderId = effect.orderId
+                }
 
                 is NavigateToOrderEdit -> onOrderEditClick(effect.customerInfo, effect.orderId)
 
                 is NavigateToLogin -> {
                     sessionDialogState = null
+                    selectedOrderId = null
                     onLogoutSuccess()
                 }
 
@@ -176,6 +180,7 @@ fun ProfileScreen(
             },
             onOrderClick = { orderId ->
                 messageHostState.dismiss()
+                selectedOrderId = orderId
                 emit(ProfileAction.ShowOrder(orderId))
             },
             onOrderEditClick = { customerInfo, orderId ->
@@ -192,6 +197,13 @@ fun ProfileScreen(
             },
             modifier = modifier,
         )
+
+        selectedOrderId?.let { orderId ->
+            OrderDetailScreen(
+                orderId = orderId,
+                onDismiss = { selectedOrderId = null },
+            )
+        }
 
         sessionDialogState?.let { dialogState ->
             val resolvedState = when (dialogState) {
@@ -298,12 +310,13 @@ internal fun ProfileContent(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(min = availableHeight * 0.55f),
+                                            .height(availableHeight * 0.55f),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         KyanErrorState(
                                             onRetryClick = onRetryClick,
                                             isDisabled = uiState.isLoggingOut,
+                                            scrollable = false,
                                             modifier = Modifier.testTag(TAG_ERROR_STATE),
                                         )
                                     }

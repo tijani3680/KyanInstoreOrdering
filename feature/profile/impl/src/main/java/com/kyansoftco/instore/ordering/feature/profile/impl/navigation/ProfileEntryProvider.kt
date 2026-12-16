@@ -14,7 +14,6 @@ fun EntryProviderScope<NavKey>.profileEntry(navigator: Navigator) {
     entry<ProfileNavKey> {
         ProfileScreen(
             navigateToCustomerScreen = { navigator.navigateToCustomerScreen() },
-            onOrderClick = {},
             onOrderEditClick = { customerInfo, orderId ->
                 navigator.navigateToOrderCartScreen(customerInfo.asNavArgs(), orderId)
             },

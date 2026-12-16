@@ -1,6 +1,5 @@
 package com.kyansoftco.instore.ordering.feature.profile.impl
 
-import com.kyansoftco.instore.ordering.core.domain.api.DeviceConfigRepository
 import com.kyansoftco.instore.ordering.core.domain.api.OrderCartRepository
 import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.domain.interactor.LogoutInteractor
@@ -83,7 +82,7 @@ class ProfileViewModel @Inject constructor(
 
     private suspend fun loadOrderHistory() {
         changeState(SetLoading(isLoading = true))
-        orderCartRepository.getProfileOrderHistory().fold(
+        orderCartRepository.getWorkerDailyOrders().fold(
             onSuccess = { orders -> changeState(SetProfileOrderHistory(orders)) },
             onFailure = ::handleOrderHistoryFailure,
         )

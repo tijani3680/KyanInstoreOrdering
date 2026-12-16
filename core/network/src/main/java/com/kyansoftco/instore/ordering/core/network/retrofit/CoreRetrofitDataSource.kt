@@ -9,12 +9,12 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponse
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
-import com.kyansoftco.instore.ordering.core.network.model.OrderHistoryResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SubmitOrderResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.WorkerDailyOrderResponseDto
 import com.kyansoftco.instore.ordering.core.network.retrofit.api.CoreRetrofitApi
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -64,14 +64,24 @@ internal class CoreRetrofitDataSource @Inject constructor(
             coreRetrofitApi.searchCustomer(searchCustomerRequestDto)
         }.onFailure { logCallback?.onApiExceptionCaptured(it) }
 
-    override suspend fun getOrderHistory(): Result<List<OrderHistoryResponseDto>> =
+    override suspend fun getWorkerDailyOrders(): Result<List<WorkerDailyOrderResponseDto>> =
         runNetworkCatching(json) {
-            coreRetrofitApi.getOrderHistory()
+            coreRetrofitApi.getWorkerDailyOrders()
+        }.onFailure { logCallback?.onApiExceptionCaptured(it) }
+
+    override suspend fun getWorkerOrderDetails(orderId: String): Result<BookedOrderResponseDto> =
+        runNetworkCatching(json) {
+            coreRetrofitApi.getWorkerOrderDetails(orderId)
         }.onFailure { logCallback?.onApiExceptionCaptured(it) }
 
     override suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto> =
         runNetworkCatching(json) {
             coreRetrofitApi.getCustomerLastBookedOrder(customerId)
+        }.onFailure { logCallback?.onApiExceptionCaptured(it) }
+
+    override suspend fun getWorkerOrderForEdit(orderId: String): Result<BookedOrderResponseDto> =
+        runNetworkCatching(json) {
+            coreRetrofitApi.getWorkerOrderForEdit(orderId)
         }.onFailure { logCallback?.onApiExceptionCaptured(it) }
 
     override suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto> =

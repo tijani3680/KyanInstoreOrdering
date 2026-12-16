@@ -8,7 +8,7 @@ import java.math.BigDecimal
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class OrderHistoryResponseDto(
+data class WorkerDailyOrderResponseDto(
     @SerialName("orderId") val orderId: String,
     @SerialName("orderDate") val orderDate: String,
     @SerialName("customerId") val customerId: Long,

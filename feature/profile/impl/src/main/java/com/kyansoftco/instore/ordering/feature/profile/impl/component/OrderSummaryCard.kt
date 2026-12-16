@@ -38,7 +38,7 @@ import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
-import com.kyansoftco.instore.ordering.core.model.OrderHistoryModel
+import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.core.ui.util.PreviewData.ProfilePreviewOrders
@@ -53,7 +53,7 @@ private data class OrderStatusVisuals(
 
 @Composable
 internal fun OrderSummaryCard(
-    order: OrderHistoryModel,
+    order: WorkerDailyOrder,
     expanded: Boolean,
     onExpandToggle: () -> Unit,
     onClick: () -> Unit,

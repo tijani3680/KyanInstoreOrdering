@@ -104,6 +104,7 @@ private const val BAR_SHOW_DELAY_MS = 250L
 
 @Composable
 fun OrderCartScreen(
+    orderId: String?,
     customerInfo: CustomerInfo,
     onBackClick: () -> Unit,
     onNavigateToReceipt: (OrderReceiptArgs) -> Unit,
@@ -144,7 +145,7 @@ fun OrderCartScreen(
                 }
             }
         },
-        onStart = { emit -> emit(Init(customerInfo)) },
+        onStart = { emit -> emit(Init(orderId, customerInfo)) },
         onStop = { emit -> emit(StopHardwareScannerJob) },
     ) { state, emit, _ ->
         val uiState = state as? OrderCartState.ShowOrderCart ?: return@BaseScreen

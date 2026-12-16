@@ -96,6 +96,7 @@ dependencies {
 
     implementation(projects.feature.profile.api)
     implementation(projects.feature.profile.impl)
+    implementation(projects.feature.profile.orderdetail.impl)
 
     implementation(projects.feature.cart.api)
     implementation(projects.feature.cart.impl)
