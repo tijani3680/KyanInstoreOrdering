@@ -22,11 +22,19 @@ graph TB
     :core:model[model]:::jvm-library
     :core:network[network]:::android-library
   end
+  subgraph :core
+    direction TB
+    subgraph :core:hardware
+      direction TB
+      :core:hardware:scanner[scanner]:::android-library
+    end
+  end
 
   :core:data --> :core:common
   :core:data --> :core:database
   :core:data --> :core:datastore
   :core:data -.-> :core:domain
+  :core:data --> :core:hardware:scanner
   :core:data --> :core:network
   :core:database --> :core:model
   :core:datastore -.-> :core:common
@@ -34,6 +42,8 @@ graph TB
   :core:datastore --> :core:model
   :core:domain -.-> :core:common
   :core:domain --> :core:model
+  :core:hardware:scanner --> :core:common
+  :core:hardware:scanner --> :core:model
   :core:network --> :core:common
   :core:network --> :core:model
 

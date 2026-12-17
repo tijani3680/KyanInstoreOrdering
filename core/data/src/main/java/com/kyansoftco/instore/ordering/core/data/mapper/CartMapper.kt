@@ -6,18 +6,20 @@ import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
-import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
-import com.kyansoftco.instore.ordering.core.network.model.CustomerDetailsRequestDto
+import com.kyansoftco.instore.ordering.core.model.util.MONEY_SCALE
 import java.math.BigDecimal
-import java.util.UUID
 
 /** ترتیب ردیف‌ها همان ترتیب دائو است (جای ثابت)؛ این‌جا دوباره مرتب نمی‌شود. */
-fun List<CartItemEntity>.asShoppingCart(taxCalculationMethod: TaxCalculationMethod): ShoppingCart? {
+internal fun List<CartItemEntity>.asShoppingCart(
+    taxCalculationMethod: TaxCalculationMethod,
+    localCurrencyDecimalDigits: Int = MONEY_SCALE,
+): ShoppingCart? {
     val latestEntity = maxByOrNull { it.effectiveUpdatedAt } ?: return null
     return ShoppingCart(
         customer = latestEntity.asCustomerInfo(),
         lineItems = map(CartItemEntity::asExternalModel),
         taxCalculationMethod = taxCalculationMethod,
+        localCurrencyDecimalDigits = localCurrencyDecimalDigits,
     )
 }
 

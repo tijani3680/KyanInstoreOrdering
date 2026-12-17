@@ -19,7 +19,6 @@ import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderDetails
 import com.kyansoftco.instore.ordering.core.model.ProductModel
-import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
@@ -27,11 +26,8 @@ import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import com.kyansoftco.instore.ordering.core.model.cart.asCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
-import com.kyansoftco.instore.ordering.core.network.model.BookDetailDto
-import com.kyansoftco.instore.ordering.core.network.model.BookedOrderItemDto
-import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -39,9 +35,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
-import java.time.Instant
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
+
+/**
+ * مثل runCatching ولی CancellationException را دوباره پرتاب می‌کند،
+ * تا لغو شدن coroutine (مثلاً بستن صفحه) به‌عنوان خطا بلعیده نشود.
+ */
+private inline fun <T> runCatchingCancellable(block: () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
 
 internal class DefaultOrderCartRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -50,13 +57,13 @@ internal class DefaultOrderCartRepository @Inject constructor(
     private val cartDao: CartDao,
     private val coreNetworkDataSource: CoreNetworkDataSource,
     private val preferencesDataSource: PreferencesDataSource,
-
 ) : OrderCartRepository {
 
     override suspend fun getWorkerDailyOrders(): Result<List<WorkerDailyOrder>> =
         withContext(ioDispatcher) {
             coreNetworkDataSource.getWorkerDailyOrders()
-                .map { orders -> orders.map { it.asExternalModel() } }.mapToAppException()
+                .map { orders -> orders.map { it.asExternalModel() } }
+                .mapToAppException()
         }
 
     override suspend fun getWorkerOrderDetails(orderId: String): Result<OrderDetails> =
@@ -64,12 +71,13 @@ internal class DefaultOrderCartRepository @Inject constructor(
             val userSession = userDataRepository.getUserProfile().filterNotNull().first()
             val currentWorkerId = userSession.workerId
             coreNetworkDataSource.getWorkerOrderDetails(orderId)
-                .map { it.asExternalModel(currentWorkerId) }.mapToAppException()
+                .map { it.asExternalModel(currentWorkerId) }
+                .mapToAppException()
         }
 
     override suspend fun syncCartWithServerOrder(orderId: String?, customer: CustomerInfo): Result<Unit> =
         withContext(ioDispatcher) {
-            runCatching {
+            runCatchingCancellable {
                 val userSession = userDataRepository.getUserProfile().filterNotNull().first()
                 val currentWorkerName = userSession.workerFullName
                 val currentWorkerId = userSession.workerId
@@ -100,6 +108,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
                     },
                 )
 
+                // خواندن سبد فعلی و نوشتن plan در یک تراکنش، تا تغییر همزمان کاربر گم نشود
                 transactionRunner {
                     val plan = CartSyncMerger.merge(
                         existing = cartDao.getItems(customer.customerId),
@@ -137,17 +146,15 @@ internal class DefaultOrderCartRepository @Inject constructor(
         customer: CustomerInfo,
         product: ProductModel,
     ): Result<Unit> = withContext(ioDispatcher) {
-        runCatching {
+        runCatchingCancellable {
             val userSession = userDataRepository.getUserProfile().filterNotNull().first()
-            val currentWorkerName = userSession.workerFullName
-            val currentWorkerId = userSession.workerId
             val now = System.currentTimeMillis()
             val line = product.asCartLineItem(
                 quantity = BigDecimal.ONE,
                 isEditable = true,
                 source = CartItemSource.LOCAL,
-                workerId = currentWorkerId,
-                workerName = currentWorkerName,
+                workerId = userSession.workerId,
+                workerName = userSession.workerFullName,
                 localUpdatedAt = now,
             )
             transactionRunner {
@@ -166,7 +173,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
         customer: CustomerInfo,
         itemId: Long,
     ): Result<Unit> = withContext(ioDispatcher) {
-        runCatching {
+        runCatchingCancellable {
             val now = System.currentTimeMillis()
             transactionRunner {
                 cartDao.deleteEditableItem(
@@ -182,7 +189,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
         customer: CustomerInfo,
         itemId: Long,
     ): Result<Unit> = withContext(ioDispatcher) {
-        runCatching {
+        runCatchingCancellable {
             val now = System.currentTimeMillis()
             transactionRunner {
                 cartDao.restoreDeletedItem(
@@ -196,7 +203,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
     override suspend fun resetLocalChanges(customerId: Long): Result<Unit> =
         withContext(ioDispatcher) {
-            runCatching {
+            runCatchingCancellable {
                 transactionRunner {
                     cartDao.resetLocalChanges(customerId = customerId)
                 }
@@ -208,7 +215,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
         itemId: Long,
         delta: BigDecimal,
     ): Result<Unit> = withContext(ioDispatcher) {
-        runCatching {
+        runCatchingCancellable {
             val now = System.currentTimeMillis()
             transactionRunner {
                 cartDao.adjustEditableQuantity(
@@ -221,41 +228,60 @@ internal class DefaultOrderCartRepository @Inject constructor(
         }.mapToAppException()
     }
 
-    override suspend fun clearCart(customerId: Long): Result<Unit> = withContext(ioDispatcher) {
-        runCatching {
+    override suspend fun clearCustomerCart(customerId: Long): Result<Unit> = withContext(ioDispatcher) {
+        runCatchingCancellable {
             transactionRunner {
                 cartDao.clearCustomerCart(customerId = customerId)
             }
         }.mapToAppException()
     }
 
+    override suspend fun clearCart() = withContext(ioDispatcher) {
+        cartDao.clearCart()
+    }
+
     override suspend fun submitOrder(shoppingCart: ShoppingCart): Result<String> =
         withContext(ioDispatcher) {
-            runCatching {
-                val checkoutPlan = shoppingCart.asCheckoutPlan()
-                    ?: error("No local cart changes to submit")
+            runCatchingCancellable {
+                val customer = shoppingCart.customer
+                    ?: error("Missing customer for order submission")
+                val customerId = customer.customerId
 
-                val customerId = shoppingCart.customer?.customerId
-                    ?: error("Missing customerId for order submission")
+                // وضعیت تازه از دیتابیس؛ نسخه‌ی پاس‌داده‌شده از UI ممکن است کهنه باشد
+                val taxCalculationMethod = preferencesDataSource.userData.first().taxCalculationMethod
+                val freshCart = cartDao.getItems(customerId)
+                    .asShoppingCart(taxCalculationMethod)
+                    ?.copy(customer = customer)
+                    ?: error("Cart is empty")
+
+                val checkoutPlan = freshCart.asCheckoutPlan()
+                    ?: error("No local cart changes to submit")
 
                 val orderNumber = when (checkoutPlan) {
                     is CartCheckoutPlan.CreateOrder -> {
-                        val request = shoppingCart.asNetworkDto(plan = checkoutPlan)
-                        // TODO: فراخوانی واقعی API ساخت سفارش و دریافت شماره/شناسه سفارش:
-//                        val request = shoppingCart.asNetworkDto(plan = checkoutPlan)
-//                        val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
-//                        result.orderId
+                        val request = freshCart.asNetworkDto()
+                        // TODO: val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
+                        //       result.orderId
+                        // هشدار: تا وقتی API وصل نشده، سبد بدون ارسال به سرور پاک می‌شود.
                         request.externalCode
                     }
 
                     is CartCheckoutPlan.UpdateOrder -> {
-                        // TODO: فراخوانی واقعی API ویرایش/لغو سفارش و دریافت شماره سفارش
-                        TODO("UpdateOrder API call")
+                        if (checkoutPlan.isOrderEmptiedOut) {
+                            // TODO: API لغو سفارش (بادی خالی به API ویرایش ارسال نشود)
+                            error("Cancel order API is not implemented")
+                        } else {
+                            // TODO: asNetworkDto(externalCode = <externalCode سفارش قبلی>)
+                            //       + orderId و rowVersion سفارش در API ویرایش
+                            error("Update order API is not implemented")
+                        }
                     }
                 }
 
-                // فقط پس از موفقیت کامل ثبت در سرور، سبد مشتری در دیتابیس محلی پاک می‌شود
-                cartDao.clearCustomerCart(customerId)
+                // فقط پس از موفقیت کامل ثبت در سرور، سبد مشتری پاک می‌شود
+                transactionRunner {
+                    cartDao.clearCustomerCart(customerId)
+                }
 
                 orderNumber
             }.mapToAppException()

@@ -14,5 +14,5 @@ data class LoginRequestDto(
     @SerialName("deviceSession") val deviceSession: String?,
     @SerialName("localDateTime") val localDateTime: String,
     @SerialName("deviceApplication")
-    val deviceApplication: Int = 3, // / for SelfOrdering always is 3 for SalesMate? not needed
+    val deviceApplication: Int = 3, // / for SelfOrdering always is 3 for InstoreOrdering? not needed
 )

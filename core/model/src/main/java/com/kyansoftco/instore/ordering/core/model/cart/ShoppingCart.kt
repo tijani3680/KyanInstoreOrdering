@@ -10,6 +10,8 @@ data class ShoppingCart(
     val customer: CustomerInfo? = null,
     val lineItems: List<CartLineItem> = emptyList(),
     val taxCalculationMethod: TaxCalculationMethod = TaxCalculationMethod.EXCLUSIVE,
+    /** تعداد رقم اعشار ارز؛ در صورت وجود باید از پاسخ سرور (localCurrencyDecimalDigits) بیاید. */
+    val localCurrencyDecimalDigits: Int = MONEY_SCALE,
 ) {
     val isEmpty: Boolean
         get() = lineItems.isEmpty()
@@ -67,7 +69,7 @@ data class ShoppingCart(
                     TaxCalculator.getOverallTaxAmount(
                         grossAmount = lines.fold(BigDecimal.ZERO) { acc, line -> acc.add(line.totalPrice) },
                         taxIncludedInSale = includedInSale,
-                        localCurrencyDecimalDigits = MONEY_SCALE,
+                        localCurrencyDecimalDigits = localCurrencyDecimalDigits,
                         taxPercent = rate.taxPercent,
                         chargePercent = rate.chargePercent,
                     )

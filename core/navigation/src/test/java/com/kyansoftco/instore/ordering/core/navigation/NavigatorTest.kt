@@ -3,9 +3,6 @@ package com.kyansoftco.instore.ordering.core.navigation
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.google.common.truth.Truth.assertThat
-import com.kyansoftco.instore.ordering.core.navigation.FullScreenNavKey
-import com.kyansoftco.instore.ordering.core.navigation.NavigationState
-import com.kyansoftco.instore.ordering.core.navigation.Navigator
 import org.junit.Before
 import org.junit.Test
 

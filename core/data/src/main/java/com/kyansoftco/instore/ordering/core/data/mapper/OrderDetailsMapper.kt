@@ -1,5 +1,6 @@
 package com.kyansoftco.instore.ordering.core.data.mapper
 
+import com.kyansoftco.instore.ordering.core.data.util.parseIsoToMillisOrNull
 import com.kyansoftco.instore.ordering.core.model.CustomOrderStepType
 import com.kyansoftco.instore.ordering.core.model.OrderDetails
 import com.kyansoftco.instore.ordering.core.model.OrderDetailsLine
@@ -49,13 +50,3 @@ private fun BookedOrderItemDto.asOrderDetailsLine(currentWorkerId: Long): OrderD
         isOwnLine = workerId == currentWorkerId,
         lastUpdatedAt = parseIsoToMillisOrNull(workerLastUpdateDate),
     )
-
-private fun parseIsoToMillisOrNull(iso: String?): Long? {
-    val trimmed = iso?.trim().orEmpty()
-    if (trimmed.isEmpty()) return null
-    return runCatching { Instant.parse(trimmed).toEpochMilli() }.getOrNull()
-        ?: runCatching { OffsetDateTime.parse(trimmed).toInstant().toEpochMilli() }.getOrNull()
-        ?: runCatching {
-            LocalDateTime.parse(trimmed).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        }.getOrNull()
-}

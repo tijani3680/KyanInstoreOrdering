@@ -2,7 +2,6 @@ package com.kyansoftco.instore.ordering.core.data.mapper
 
 import com.kyansoftco.instore.ordering.core.data.util.getCurrentIsoDateTime
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
-import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
@@ -11,24 +10,36 @@ import com.kyansoftco.instore.ordering.core.network.model.OrderItemRequestDto
 import java.math.BigDecimal
 import java.util.UUID
 
+/** ردیف‌های خودیِ اپراتور که باید در سفارش بمانند (وضعیت نهایی، نه تغییرات). */
+private val ShoppingCart.submittableLines: List<CartLineItem>
+    get() = editableItems.filter { !it.isDeleted && it.quantity.signum() > 0 }
+
+/**
+ * بادی واحد برای ساخت و ویرایش سفارش: وضعیت نهایی ردیف‌های اپراتور.
+ *
+ * - برای ساخت سفارش، [externalCode] پیش‌فرض ساخته می‌شود؛ برای تلاش مجدد همان کد را پاس بده.
+ * - برای ویرایش، [externalCode] سفارش قبلی را پاس بده.
+ * - سبدِ بدون ردیف فعال به این تابع نمی‌رسد؛ آن حالت باید لغو سفارش باشد.
+ */
 internal fun ShoppingCart.asNetworkDto(
-    plan: CartCheckoutPlan.CreateOrder,
+    externalCode: String = generateExternalCode(),
+    orderDate: String = getCurrentIsoDateTime(),
     customerInfo: CustomerInfo? = customer,
 ): CreateOrderRequestDto {
-    val resolvedCustomerId = customerInfo?.customerId
-        ?.takeIf { it > 0L }
-        ?: plan.lines.firstOrNull()?.itemId?.let { customer?.customerId }
-        ?: customer?.customerId
-        ?: 0L
+    val resolvedCustomer = requireNotNull(customerInfo) { "Missing customer for order submission" }
+    require(resolvedCustomer.customerId > 0L) { "Invalid customerId" }
+
+    val lines = submittableLines
+    require(lines.isNotEmpty()) { "Order has no active lines; cancel the order instead of submitting" }
 
     return CreateOrderRequestDto(
-        customerId = resolvedCustomerId,
-        customerDetails = customerInfo?.toCustomerDetailsRequestDto(),
-        externalCode = generateExternalCode(),
+        customerId = resolvedCustomer.customerId,
+        customerDetails = resolvedCustomer.toCustomerDetailsRequestDto(),
+        externalCode = externalCode,
         description = "",
-        orderDate = getCurrentIsoDateTime(),
+        orderDate = orderDate,
         taxCalculationMethod = taxCalculationMethod.value,
-        items = plan.lines.map(CartLineItem::asNetworkDto),
+        items = lines.map(CartLineItem::asNetworkDto),
     )
 }
 
@@ -41,6 +52,7 @@ internal fun CustomerInfo.toCustomerDetailsRequestDto(): CustomerDetailsRequestD
         socialSecurityNumber = null,
     )
 
+/** discount در اینجا «به ازای هر واحد» است؛ با معنی discount پاسخ سرور هماهنگ شود. */
 internal fun CartLineItem.asNetworkDto(): OrderItemRequestDto {
     val unitDiscount = onSalePrice
         ?.takeIf { it.signum() > 0 }
@@ -57,5 +69,5 @@ internal fun CartLineItem.asNetworkDto(): OrderItemRequestDto {
     )
 }
 
-private fun generateExternalCode(): String =
+internal fun generateExternalCode(): String =
     "ORD-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}"

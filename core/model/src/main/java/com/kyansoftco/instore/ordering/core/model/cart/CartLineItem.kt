@@ -51,22 +51,19 @@ data class CartLineItem(
             "$OTHER_LINE_KEY_PREFIX$workerId"
         }
 
+    /** قیمت واحد پس از اعمال تخفیف؛ فقط وقتی قیمت حراج معتبر و بزرگ‌تر از صفر باشد. */
+    private val discountedUnitPrice: BigDecimal?
+        get() = onSalePrice?.takeIf { it.signum() > 0 }
+
     /** درصد تخفیف نسبت به قیمت فروشگاه؛ null اگر حراج ندارد یا قیمت فروشگاه صفر است. */
     val discountPercent: BigDecimal?
         get() {
-            val clearance = onSalePrice ?: return null
-            if (permanentPrice.signum() <= 0 || clearance.signum() <= 0) return null
+            val clearance = discountedUnitPrice ?: return null
+            if (permanentPrice.signum() <= 0) return null
             return permanentPrice.subtract(clearance)
                 .multiply(BigDecimal(100))
                 .divide(permanentPrice, 1, RoundingMode.DOWN)
         }
-
-    /** قیمت واحد پس از اعمال تخفیف، فقط وقتی قیمت حراج معتبر و بزرگ‌تر از صفر باشد. */
-    private val discountedUnitPrice: BigDecimal?
-        get() = productSalePriceOrNull()
-
-    private fun productSalePriceOrNull(): BigDecimal? =
-        onSalePrice?.takeIf { it.signum() > 0 }
 
     /** جمع ناخالص این ردیف قبل از تخفیف (قیمت فروشگاه × تعداد). */
     val grossTotal: BigDecimal

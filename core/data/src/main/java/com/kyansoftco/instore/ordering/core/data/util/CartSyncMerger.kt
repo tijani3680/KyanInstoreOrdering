@@ -4,24 +4,15 @@ import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import java.math.BigDecimal
 
-/** نتیجه‌ی ادغام: چه ردیف‌هایی نوشته و چه ردیف‌هایی حذف شوند. */
+/** نتیجه‌ی ادغام: ردیف‌هایی که باید نوشته شوند و ردیف‌هایی که باید پاک شوند. */
 internal data class CartSyncPlan(
     val upserts: List<CartItemEntity>,
     val deletions: List<CartItemEntity>,
 )
 
 /**
- * ادغام ردیف‌های تازه‌ی سرور با سبد فعلی، بدون از بین بردن تغییرات لوکال.
- *
- * قواعد:
- *  - ردیف‌های لوکالِ جدید (کالایی که سرور نمی‌شناسد) دست‌نخورده می‌مانند.
- *  - ردیف‌های فقط‌نمایشیِ باجه‌های دیگر: سرور منبع حقیقت است (جایگزین می‌شوند).
- *  - ردیف خودیِ سروری: تعداد جدید سرور + «تغییر لوکال» اپراتور؛ زمان لوکال و جای ردیف حفظ می‌شود.
- *  - ردیف خودیِ حذف‌منطقی‌شده که هنوز در سرور هست: حذف‌شده می‌ماند (نیتِ کاربر)، با تعداد تازه‌ی سرور.
- *  - ردیف خودیِ لوکال که حالا سرور هم آن کالا را دارد: تعدادِ لوکال روی تعداد سرور اضافه می‌شود.
- *  - ردیف سروریِ قدیمی که دیگر در پاسخ سرور نیست: حذف می‌شود؛ مگر اینکه اپراتور رویش افزایش
- *    لوکال داشته باشد، که آن‌وقت به یک ردیف LOCAL تبدیل می‌شود تا اسکن‌هایش گم نشود.
- *  - چند ردیف خودیِ سرور برای یک کالا قبل از ادغام جمع می‌شوند.
+ * ادغام پاسخ تازه‌ی سرور با سبد فعلی، بدون از بین بردن تغییرات لوکال.
+ * هر ردیف با `customerId + itemId + lineKey` شناخته می‌شود.
  */
 internal object CartSyncMerger {
 
@@ -29,80 +20,90 @@ internal object CartSyncMerger {
         existing: List<CartItemEntity>,
         incoming: List<CartItemEntity>,
     ): CartSyncPlan {
-        val freshServerLines = incoming.aggregateServerLines()
-        val existingById = existing.associateBy { it.id }
-        val freshIds = freshServerLines.mapTo(HashSet()) { it.id }
+        val serverLines = incoming.mergeSameLine()
+        val currentById = existing.associateBy { it.lineId }
 
-        val upserts = freshServerLines.map { fresh ->
-            val current = existingById[fresh.id]
-            if (current != null && fresh.isEditable) fresh.rebasedOnto(current) else fresh
-        }.toMutableList()
-        val deletions = mutableListOf<CartItemEntity>()
-
-        existing
-            .filter { it.source == CartItemSource.SERVER && it.id !in freshIds }
-            .forEach { stale ->
-                val delta = stale.localDelta()
-                if (stale.isEditable && !stale.isDeleted && delta.signum() > 0) {
-                    upserts += stale.copy(
-                        source = CartItemSource.LOCAL,
-                        initialServerQuantity = null,
-                        serverUpdatedAt = null,
-                        quantity = delta,
-                        addedAt = stale.localUpdatedAt ?: stale.addedAt,
-                    )
-                } else {
-                    deletions += stale
-                }
+        val upserts = ArrayList<CartItemEntity>(serverLines.size)
+        for (fresh in serverLines) {
+            val current = currentById[fresh.lineId]
+            upserts += if (current != null && fresh.isEditable) {
+                fresh.withLocalChangesOf(current)
+            } else {
+                fresh
             }
+        }
+
+        val serverIds = serverLines.mapTo(HashSet(serverLines.size)) { it.lineId }
+        val deletions = ArrayList<CartItemEntity>()
+
+        for (old in existing) {
+            if (old.source != CartItemSource.SERVER || old.lineId in serverIds) continue
+
+            val localIncrease = if (old.isEditable && !old.isDeleted) old.localDelta() else BigDecimal.ZERO
+            if (localIncrease.signum() > 0) {
+                upserts += old.asLocalLine(localQuantity = localIncrease)
+            } else {
+                deletions += old
+            }
+        }
 
         return CartSyncPlan(upserts = upserts, deletions = deletions)
     }
 
     /** ردیف‌های هم‌کلید را جمع می‌کند و همه را «سروریِ دست‌نخورده» نرمال می‌کند. */
-    private fun List<CartItemEntity>.aggregateServerLines(): List<CartItemEntity> =
-        groupBy { it.id }.map { (_, group) ->
-            val latest = group.maxBy { it.serverUpdatedAt ?: 0L }
-            val total = group.fold(BigDecimal.ZERO) { acc, line -> acc.add(line.quantity) }
+    private fun List<CartItemEntity>.mergeSameLine(): List<CartItemEntity> =
+        groupBy { it.lineId }.values.map { lines ->
+            val latest = lines.maxBy { it.serverUpdatedAt ?: 0L }
+            val total = lines.fold(BigDecimal.ZERO) { sum, line -> sum.add(line.quantity) }
+            val maxServerUpdatedAt = lines.maxOf { it.serverUpdatedAt ?: 0L }.takeIf { it > 0L }
+
             latest.copy(
                 quantity = total,
                 initialServerQuantity = total,
                 source = CartItemSource.SERVER,
-                serverUpdatedAt = group.maxOf { it.serverUpdatedAt ?: 0L }.takeIf { it > 0L },
+                serverUpdatedAt = maxServerUpdatedAt,
                 localUpdatedAt = null,
-                addedAt = group.minOf { it.addedAt },
+                addedAt = lines.minOf { it.addedAt },
                 isDeleted = false,
             )
         }
 
     /**
-     * مقدار تازه‌ی سرور + تغییر لوکالِ [current]. جای ردیف در لیست حفظ می‌شود، مگر اینکه ردیف
-     * قبلاً LOCAL بوده (ساعت دستگاه) و حالا سروری شده، که جایش را از زمان سرور می‌گیرد.
+     * ردیف تازه‌ی سرور + تغییرات اپراتور روی [current].
+     * اگر جمع جدید صفر یا کمتر شود، مقدار روی [BigDecimal.ZERO] clamp می‌شود (مشابه نسخه اولیه).
      */
-    private fun CartItemEntity.rebasedOnto(current: CartItemEntity): CartItemEntity {
-        val keptPosition = if (current.source == CartItemSource.SERVER) current.addedAt else addedAt
+    private fun CartItemEntity.withLocalChangesOf(current: CartItemEntity): CartItemEntity {
+        val position = if (current.source == CartItemSource.SERVER) current.addedAt else addedAt
 
         if (current.isDeleted) {
             return copy(
                 isDeleted = true,
                 localUpdatedAt = current.localUpdatedAt,
-                addedAt = keptPosition,
+                addedAt = position,
             )
         }
 
         val delta = current.localDelta()
-        return if (delta.signum() == 0) {
-            this
-        } else {
-            copy(
-                quantity = quantity.add(delta).max(BigDecimal.ZERO),
-                localUpdatedAt = current.localUpdatedAt,
-                addedAt = keptPosition,
-            )
-        }
+        if (delta.signum() == 0) return this
+
+        return copy(
+            quantity = quantity.add(delta).max(BigDecimal.ZERO),
+            localUpdatedAt = current.localUpdatedAt,
+            addedAt = position,
+        )
     }
 
-    /** چقدر اپراتور نسبت به مقدار سرور کم یا زیاد کرده (منفی = کاهش). */
+    /** ردیف سروریِ کهنه را به ردیف لوکال با تعداد [localQuantity] تبدیل می‌کند. */
+    private fun CartItemEntity.asLocalLine(localQuantity: BigDecimal): CartItemEntity = copy(
+        source = CartItemSource.LOCAL,
+        quantity = localQuantity,
+        initialServerQuantity = null,
+        serverUpdatedAt = null,
+        orderItemId = null,
+        addedAt = localUpdatedAt ?: addedAt,
+    )
+
+    /** اپراتور نسبت به مقدار سرور چقدر کم یا زیاد کرده (منفی = کاهش). */
     private fun CartItemEntity.localDelta(): BigDecimal = when {
         source == CartItemSource.LOCAL -> quantity
         localUpdatedAt == null -> BigDecimal.ZERO
@@ -115,6 +116,6 @@ internal object CartSyncMerger {
         val lineKey: String,
     )
 
-    private val CartItemEntity.id: LineId
+    private val CartItemEntity.lineId: LineId
         get() = LineId(customerId, itemId, lineKey)
 }

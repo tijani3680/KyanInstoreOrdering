@@ -143,6 +143,10 @@ interface CartDao {
     @Query("DELETE FROM cart_items WHERE customerId != :activeCustomerId")
     suspend fun clearOtherCustomersCarts(activeCustomerId: Long)
 
+    /** حذف کامل سبد . */
+    @Query("DELETE FROM cart_items")
+    suspend fun clearCart()
+
     /**
      * افزودن ردیف جدید لوکال یا افزایش تعداد ردیف موجودِ خودِ اپراتور به‌صورت اتمیک.
      *

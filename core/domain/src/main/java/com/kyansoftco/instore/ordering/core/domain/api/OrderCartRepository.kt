@@ -33,7 +33,8 @@ interface OrderCartRepository {
 
     suspend fun resetLocalChanges(customerId: Long): Result<Unit>
 
-    suspend fun clearCart(customerId: Long): Result<Unit>
+    suspend fun clearCustomerCart(customerId: Long): Result<Unit>
+    suspend fun clearCart()
 
     suspend fun submitOrder(shoppingCart: ShoppingCart): Result<String>
 }

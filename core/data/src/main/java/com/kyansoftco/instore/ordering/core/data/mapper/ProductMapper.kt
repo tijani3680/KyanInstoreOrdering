@@ -8,20 +8,22 @@ import com.kyansoftco.instore.ordering.core.network.model.GeneralTraitDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import java.math.BigDecimal
 
-internal fun ProductResponseDto.asExternalModel(): ProductModel = ProductModel(
+internal fun ProductResponseDto.asExternalModel(
+    nowMillis: Long = System.currentTimeMillis(),
+): ProductModel = ProductModel(
     itemId = itemId,
     barcode = barcode,
     itemName = name,
-    images = images ?: emptyList(),
+    images = images.orEmpty(),
     description = description,
-    consumerPrice = consumerPrice,
-    permanentPrice = permanentPrice,
-    onSalePrice = onSalePrice,
+    consumerPrice = consumerPrice.max(BigDecimal.ZERO),
+    permanentPrice = permanentPrice.max(BigDecimal.ZERO),
+    onSalePrice = onSalePrice?.takeIf { it.signum() > 0 },
     onSalePriceEndDate = onSalePriceEndDate,
     quantity = quantity,
     shouldShowPrice = quantity > BigDecimal.ZERO,
     properties = itemTraits.map { it.asExternalModel() },
-    lastUpdateTime = System.currentTimeMillis(),
+    lastUpdateTime = nowMillis,
     taxPercent = taxPercent,
     chargePercent = chargePercent,
     overallTaxAmount = overallTaxAmount,

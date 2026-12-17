@@ -1,5 +1,6 @@
 package com.kyansoftco.instore.ordering.core.data.mapper
 
+import com.kyansoftco.instore.ordering.core.data.util.parseIsoToMillisOrNull
 import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
@@ -7,23 +8,22 @@ import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderItemDto
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
 import java.math.BigDecimal
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.OffsetDateTime
-import java.time.ZoneId
+import java.math.RoundingMode
 
-fun BookedOrderResponseDto.asCartItemEntities(
+private const val PRICE_SCALE = 6
+
+internal fun BookedOrderResponseDto.asCartItemEntities(
     customer: CustomerInfo,
     currentWorkerId: Long,
     currentWorkerName: String,
     fallbackServerTimeMillis: Long,
 ): List<CartItemEntity> {
-    val effectiveCustomerId = customerId ?: customer.customerId
+    val effectiveCustomer = customer.copy(customerId = customerId ?: customer.customerId)
     val fallbackOrderTimeMillis = parseIsoToMillisOrNull(orderDate) ?: fallbackServerTimeMillis
 
     return items.map { item ->
         item.toCartItemEntity(
-            customer = customer.copy(customerId = effectiveCustomerId),
+            customer = effectiveCustomer,
             currentWorkerId = currentWorkerId,
             currentWorkerName = currentWorkerName,
             fallbackServerTimeMillis = fallbackOrderTimeMillis,
@@ -44,16 +44,17 @@ private fun BookedOrderItemDto.toCartItemEntity(
     val resolvedTimeMillis = parseIsoToMillisOrNull(workerLastUpdateDate)
         ?: fallbackServerTimeMillis
 
-    val effectiveGrossPrice = if (grossAmount.signum() > 0) grossAmount else unitAmount
+    val unitPrice = resolveUnitPrice()
+    val salePrice = resolveSalePrice(unitPrice)
 
     val lineItem = CartLineItem(
         itemId = itemId,
         barcode = itemBarcode,
         itemName = itemName,
         imageUrl = null,
-        consumerPrice = effectiveGrossPrice,
-        permanentPrice = effectiveGrossPrice,
-        onSalePrice = null,
+        consumerPrice = unitPrice,
+        permanentPrice = unitPrice,
+        onSalePrice = salePrice,
         onSalePriceEndDate = null,
         shouldShowPrice = quantity.signum() > 0,
         quantity = quantity,
@@ -69,7 +70,7 @@ private fun BookedOrderItemDto.toCartItemEntity(
         isDeleted = false,
         taxPercent = currentTaxPercent,
         chargePercent = currentChargePercent,
-        overallTaxAmount = BigDecimal.ZERO,
+        overallTaxAmount = overallTaxAmount,
     )
 
     return lineItem.asEntity(
@@ -79,12 +80,22 @@ private fun BookedOrderItemDto.toCartItemEntity(
     )
 }
 
-private fun parseIsoToMillisOrNull(iso: String?): Long? {
-    val trimmed = iso?.trim().orEmpty()
-    if (trimmed.isEmpty()) return null
-    return runCatching { Instant.parse(trimmed).toEpochMilli() }.getOrNull()
-        ?: runCatching { OffsetDateTime.parse(trimmed).toInstant().toEpochMilli() }.getOrNull()
-        ?: runCatching {
-            LocalDateTime.parse(trimmed).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        }.getOrNull()
+/** قیمت واحد (نه جمع ردیف). اگر unitAmount نبود، از grossAmount ÷ quantity به‌دست می‌آید. */
+private fun BookedOrderItemDto.resolveUnitPrice(): BigDecimal = when {
+    unitAmount.signum() > 0 -> unitAmount
+
+    grossAmount.signum() > 0 && quantity.signum() > 0 ->
+        grossAmount.divide(quantity, PRICE_SCALE, RoundingMode.HALF_UP)
+
+    else -> BigDecimal.ZERO
+}
+
+/**
+ * تخفیف سرور (جمع تخفیف ردیف) را به قیمت واحدِ حراج تبدیل می‌کند تا
+ * [CartLineItem.discountAmount] همان مقدار سرور را بدهد. بدون تخفیف: null.
+ */
+private fun BookedOrderItemDto.resolveSalePrice(unitPrice: BigDecimal): BigDecimal? {
+    if (discount.signum() <= 0 || quantity.signum() <= 0 || unitPrice.signum() <= 0) return null
+    val discountPerUnit = discount.divide(quantity, PRICE_SCALE, RoundingMode.HALF_UP)
+    return unitPrice.subtract(discountPerUnit).max(BigDecimal.ZERO)
 }

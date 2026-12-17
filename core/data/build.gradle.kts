@@ -33,4 +33,7 @@ dependencies {
 
     // Google ML Kit Barcode Scanning
     implementation(libs.barcode.scanning)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.truth)
 }
