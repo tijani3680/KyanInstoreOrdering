@@ -16,8 +16,8 @@ ktlint = "1.8.0"
 spotless = "8.8.0"
 
 # Kotlin / KSP / Coroutines / Serialization
-kotlin = "2.3.0"
-ksp = "2.3.4"
+kotlin = "2.5.0"
+ksp = "2.3.16"
 kotlinxCoroutines = "1.11.0"
 kotlinxDatetime = "0.8.0"
 kotlinxSerializationJson = "1.11.0"
