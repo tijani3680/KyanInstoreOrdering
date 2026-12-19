@@ -260,10 +260,9 @@ internal class DefaultOrderCartRepository @Inject constructor(
                 val orderNumber = when (checkoutPlan) {
                     is CartCheckoutPlan.CreateOrder -> {
                         val request = freshCart.asNetworkDto()
-                        // TODO: val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
-                        //       result.orderId
-                        // هشدار: تا وقتی API وصل نشده، سبد بدون ارسال به سرور پاک می‌شود.
-                        request.externalCode
+
+                        val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
+                        result.orderId
                     }
 
                     is CartCheckoutPlan.UpdateOrder -> {

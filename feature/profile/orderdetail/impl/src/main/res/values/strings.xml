@@ -3,6 +3,7 @@
     <!-- Header -->
     <string name="feature_profile_orderdetail_impl_title">جزئیات سفارش</string>
     <string name="feature_profile_orderdetail_impl_close">بستن</string>
+    <string name="feature_profile_orderdetail_impl_item_quantity_unit">عدد</string>
 
     <!-- Currency & amounts -->
     <string name="feature_profile_orderdetail_impl_currency_rial">ریال</string>
@@ -40,22 +41,12 @@
     <string name="feature_profile_orderdetail_impl_order_amount_label">مبلغ سفارش</string>
     <string name="feature_profile_orderdetail_impl_paid_amount_label">مبلغ پرداخت‌شده</string>
 
-
-
-
-
-
-
-
-
-
-
-        <string name="feature_profile_orderdetail_impl_status_booked">ثبت‌شده</string>
-        <string name="feature_profile_orderdetail_impl_status_fulfilled">تکمیل شده</string>
-        <string name="feature_profile_orderdetail_impl_status_paying">در حال پرداخت</string>
-        <string name="feature_profile_orderdetail_impl_status_editable_description">اقلام خودتان قابل ویرایش است.</string>
-        <string name="feature_profile_orderdetail_impl_status_read_only_description">این سفارش فقط قابل مشاهده است.</string>
-        <string name="feature_profile_orderdetail_impl_description_label">توضیحات</string>
-        <string name="feature_profile_orderdetail_impl_item_discount_format">تخفیف: %1$s %2$s</string>
+    <string name="feature_profile_orderdetail_impl_status_booked">ثبت‌شده</string>
+    <string name="feature_profile_orderdetail_impl_status_fulfilled">تکمیل شده</string>
+    <string name="feature_profile_orderdetail_impl_status_paying">در حال پرداخت</string>
+    <string name="feature_profile_orderdetail_impl_status_editable_description">اقلام خودتان قابل ویرایش است.</string>
+    <string name="feature_profile_orderdetail_impl_status_read_only_description">این سفارش فقط قابل مشاهده است.</string>
+    <string name="feature_profile_orderdetail_impl_description_label">توضیحات</string>
+    <string name="feature_profile_orderdetail_impl_item_discount_format">تخفیف: %1$s %2$s</string>
 
 </resources>

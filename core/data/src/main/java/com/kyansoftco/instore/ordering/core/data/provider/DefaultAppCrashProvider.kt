@@ -64,7 +64,7 @@ internal class DefaultAppCrashProvider @Inject constructor(
                 val cutoff = System.currentTimeMillis() - RETENTION_MS
                 crashLogDao.deleteCrashesOlderThan(cutoff)
             }
-        }.onFailure {  }
+        }.onFailure { }
     }
 
     private fun Throwable.toCrashLogEntity(): CrashLogEntity = CrashLogEntity(

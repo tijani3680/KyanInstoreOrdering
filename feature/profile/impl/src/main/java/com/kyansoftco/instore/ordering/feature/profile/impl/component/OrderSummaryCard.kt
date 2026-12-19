@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +42,7 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
+import com.kyansoftco.instore.ordering.core.ui.util.JalaliCalendarConverter
 import com.kyansoftco.instore.ordering.core.ui.util.PreviewData.ProfilePreviewOrders
 import com.kyansoftco.instore.ordering.feature.profile.api.R
 
@@ -66,6 +68,12 @@ internal fun OrderSummaryCard(
 
     val isEditable = order.customOrderStepType == CustomOrderStepType.BOOKED
     val metaInfo = rememberOrderMetaInfo(order)
+    val lastChangeDate = remember(order.lastWorkerChangeDateTime, order.orderDate) {
+        resolveOrderDateText(
+            lastWorkerChangeDateTime = order.lastWorkerChangeDateTime,
+            fallbackOrderDate = order.orderDate,
+        )
+    }
 
     val statusVisuals = when (order.customOrderStepType) {
         CustomOrderStepType.BOOKED -> OrderStatusVisuals(
@@ -144,6 +152,14 @@ internal fun OrderSummaryCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = colorScheme.onSurfaceVariant,
                     )
+
+                    if (lastChangeDate.isNotBlank()) {
+                        KyanMarqueeText(
+                            text = lastChangeDate,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
 
                 Column(
@@ -205,6 +221,19 @@ internal fun OrderSummaryCard(
             }
         }
     }
+}
+
+private fun resolveOrderDateText(
+    lastWorkerChangeDateTime: String,
+    fallbackOrderDate: String,
+): String {
+    val primary = JalaliCalendarConverter.formatIsoToJalaliDateTime(lastWorkerChangeDateTime)
+    if (primary.isNotBlank()) return primary
+
+    val fallback = JalaliCalendarConverter.formatIsoToJalaliDateTime(fallbackOrderDate)
+    if (fallback.isNotBlank()) return fallback
+
+    return lastWorkerChangeDateTime.ifBlank { fallbackOrderDate }
 }
 
 @Composable

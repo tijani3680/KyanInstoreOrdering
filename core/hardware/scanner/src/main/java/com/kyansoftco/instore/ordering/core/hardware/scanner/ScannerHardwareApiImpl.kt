@@ -322,7 +322,6 @@ internal class ScannerHardwareApiImpl @Inject constructor(
             imageAnalysis.clearAnalyzer()
             runCatching { cameraProvider.unbind(preview, imageAnalysis) }.onFailure {
                 Log.d(DEBUG_TAG, "failed unbind camera") // TEMP-DEBUG
-
             }
             scanner?.close()
             if (activeSession === this) activeSession = null

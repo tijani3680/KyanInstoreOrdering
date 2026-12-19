@@ -1,5 +1,9 @@
 package com.kyansoftco.instore.ordering.core.ui.util
 
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.util.Calendar
 import java.util.Locale
 import java.util.Locale.Builder
@@ -84,14 +88,6 @@ object JalaliCalendarConverter {
     /**
      * Formats an ISO-8601 date/date-time string (e.g. "2027-11-11T00:00:00")
      * to a short Jalali "day monthName" string (e.g. "۲۰ آبان").
-     *
-     * Notes:
-     * - Only the date part (yyyy-MM-dd) is read; the time, fractional seconds and any
-     *   "Z" / "+03:30" offset are ignored, so NO timezone conversion happens and the
-     *   date never shifts by a day.
-     * - Returns "" if [isoDateTime] is null, blank, malformed, or out of range.
-     *
-     * @param persianDigits true → "۲۰ آبان", false → "20 آبان"
      */
     fun formatIsoToPersianDayMonth(
         isoDateTime: String?,
@@ -112,6 +108,49 @@ object JalaliCalendarConverter {
         val dayText = if (persianDigits) String.format(PERSIAN_LOCALE, "%d", jd) else jd.toString()
 
         return "$dayText $monthName"
+    }
+
+    /**
+     * Formats an ISO-8601 date/date-time string to "yyyy/MM/dd ساعت HH:mm" in Jalali (ASCII digits),
+     * matching OrderDetailScreen. Falls back to "yyyy/MM/dd" when time part is missing.
+     */
+    fun formatIsoToJalaliDateTime(isoDateTime: String?): String {
+        val raw = isoDateTime?.trim().orEmpty()
+        if (raw.isEmpty()) return ""
+
+        val localDateTime = runCatching {
+            OffsetDateTime.parse(raw).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
+        }.recoverCatching {
+            Instant.parse(raw).atZone(ZoneId.systemDefault()).toLocalDateTime()
+        }.recoverCatching {
+            LocalDateTime.parse(raw)
+        }.getOrNull()
+
+        if (localDateTime != null) {
+            val (jy, jm, jd) = toJalali(
+                gYear = localDateTime.year,
+                gMonth = localDateTime.monthValue,
+                gDay = localDateTime.dayOfMonth,
+            )
+            return String.format(
+                Locale.US,
+                "%04d/%02d/%02d ساعت %02d:%02d",
+                jy,
+                jm,
+                jd,
+                localDateTime.hour,
+                localDateTime.minute,
+            )
+        }
+
+        val match = ISO_DATE_REGEX.find(raw) ?: return ""
+        val (y, m, d) = match.destructured
+        val gYear = y.toIntOrNull() ?: return ""
+        val gMonth = m.toIntOrNull()?.takeIf { it in 1..12 } ?: return ""
+        val gDay = d.toIntOrNull()?.takeIf { it in 1..31 } ?: return ""
+
+        val (jy, jm, jd) = toJalali(gYear, gMonth, gDay)
+        return String.format(Locale.US, "%04d/%02d/%02d", jy, jm, jd)
     }
 
     /**

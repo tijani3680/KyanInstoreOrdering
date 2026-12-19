@@ -48,7 +48,7 @@ internal fun CustomerInfo.toCustomerDetailsRequestDto(): CustomerDetailsRequestD
         fullName = fullName.takeIf { it.isNotBlank() },
         phoneNumber = phoneNumber.takeIf { it.isNotBlank() },
         city = null,
-        address = null,
+        address = "Tehran",
         socialSecurityNumber = null,
     )
 

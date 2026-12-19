@@ -72,7 +72,11 @@ internal class CoreRetrofitDataSource @Inject constructor(
     override suspend fun getWorkerOrderDetails(orderId: String): Result<BookedOrderResponseDto> =
         runNetworkCatching(json) {
             coreRetrofitApi.getWorkerOrderDetails(orderId)
-        }.onFailure { logCallback?.onApiExceptionCaptured(it) }
+        }.onFailure {
+            println("kdkkdkddkdkdkdkk $it")
+
+            logCallback?.onApiExceptionCaptured(it)
+        }
 
     override suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto> =
         runNetworkCatching(json) {
