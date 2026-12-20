@@ -19,7 +19,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews

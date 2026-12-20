@@ -2,10 +2,12 @@ package com.kyansoftco.instore.ordering.core.data.mapper
 
 import com.kyansoftco.instore.ordering.core.data.util.getCurrentIsoDateTime
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
+import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CustomerDetailsRequestDto
+import com.kyansoftco.instore.ordering.core.network.model.EditOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.OrderItemRequestDto
 import java.math.BigDecimal
 import java.util.UUID
@@ -42,6 +44,23 @@ internal fun ShoppingCart.asNetworkDto(
         items = lines.map(CartLineItem::asNetworkDto),
     )
 }
+
+/**
+ * بادی ویرایش سفارش: فقط ردیف‌های جدید و ردیف‌هایی که تعدادشان تغییر کرده.
+ * ردیف‌های حذف‌شده عمداً ارسال نمی‌شوند.
+ *
+ * مقدار هر ردیف، تعداد نهایی همان ردیف است (نه اختلاف تعداد).
+ */
+internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(
+    orderId: String,
+    rowVersion: String,
+): EditOrderRequestDto = EditOrderRequestDto(
+    orderId = orderId,
+    rowVersion = rowVersion,
+    items = (addedLines + changedLines)
+        .filter { !it.isDeleted && it.quantity.signum() > 0 }
+        .map(CartLineItem::asNetworkDto),
+)
 
 internal fun CustomerInfo.toCustomerDetailsRequestDto(): CustomerDetailsRequestDto =
     CustomerDetailsRequestDto(

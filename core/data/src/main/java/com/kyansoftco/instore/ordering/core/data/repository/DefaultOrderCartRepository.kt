@@ -75,13 +75,17 @@ internal class DefaultOrderCartRepository @Inject constructor(
                 .mapToAppException()
         }
 
-    override suspend fun syncCartWithServerOrder(orderId: String?, customer: CustomerInfo): Result<Unit> =
+    override suspend fun syncCartWithServerOrder(
+        orderId: String?,
+        customer: CustomerInfo,
+    ): Result<String?> =
         withContext(ioDispatcher) {
             runCatchingCancellable {
                 val userSession = userDataRepository.getUserProfile().filterNotNull().first()
                 val currentWorkerName = userSession.workerFullName
                 val currentWorkerId = userSession.workerId
                 val nowMillis = System.currentTimeMillis()
+                var serverOrderId: String? = null
 
                 val orderResult = if (orderId != null) {
                     coreNetworkDataSource.getWorkerOrderForEdit(orderId)
@@ -91,6 +95,8 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
                 val serverEntities: List<CartItemEntity> = orderResult.fold(
                     onSuccess = { response ->
+                        serverOrderId = response.orderId
+
                         response.asCartItemEntities(
                             customer = customer,
                             currentWorkerId = currentWorkerId,
@@ -121,6 +127,7 @@ internal class DefaultOrderCartRepository @Inject constructor(
                         cartDao.upsertAll(plan.upserts)
                     }
                 }
+                serverOrderId
             }.mapToAppException()
         }
 
@@ -228,19 +235,20 @@ internal class DefaultOrderCartRepository @Inject constructor(
         }.mapToAppException()
     }
 
-    override suspend fun clearCustomerCart(customerId: Long): Result<Unit> = withContext(ioDispatcher) {
-        runCatchingCancellable {
-            transactionRunner {
-                cartDao.clearCustomerCart(customerId = customerId)
-            }
-        }.mapToAppException()
-    }
+    override suspend fun clearCustomerCart(customerId: Long): Result<Unit> =
+        withContext(ioDispatcher) {
+            runCatchingCancellable {
+                transactionRunner {
+                    cartDao.clearCustomerCart(customerId = customerId)
+                }
+            }.mapToAppException()
+        }
 
     override suspend fun clearCart() = withContext(ioDispatcher) {
         cartDao.clearCart()
     }
 
-    override suspend fun submitOrder(shoppingCart: ShoppingCart): Result<String> =
+    override suspend fun submitOrder(shoppingCart: ShoppingCart, orderId: String?): Result<String> =
         withContext(ioDispatcher) {
             runCatchingCancellable {
                 val customer = shoppingCart.customer
@@ -248,7 +256,8 @@ internal class DefaultOrderCartRepository @Inject constructor(
                 val customerId = customer.customerId
 
                 // وضعیت تازه از دیتابیس؛ نسخه‌ی پاس‌داده‌شده از UI ممکن است کهنه باشد
-                val taxCalculationMethod = preferencesDataSource.userData.first().taxCalculationMethod
+                val taxCalculationMethod =
+                    preferencesDataSource.userData.first().taxCalculationMethod
                 val freshCart = cartDao.getItems(customerId)
                     .asShoppingCart(taxCalculationMethod)
                     ?.copy(customer = customer)
@@ -259,6 +268,8 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
                 val orderNumber = when (checkoutPlan) {
                     is CartCheckoutPlan.CreateOrder -> {
+                        println("orderCartRepository s1 -> $checkoutPlan")
+
                         val request = freshCart.asNetworkDto()
 
                         val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
@@ -267,12 +278,38 @@ internal class DefaultOrderCartRepository @Inject constructor(
 
                     is CartCheckoutPlan.UpdateOrder -> {
                         if (checkoutPlan.isOrderEmptiedOut) {
-                            // TODO: API لغو سفارش (بادی خالی به API ویرایش ارسال نشود)
-                            error("Cancel order API is not implemented")
+                            val serverOrderId =
+                                orderId ?: error("Missing or invalid server order id for edit")
+
+                            // rowVersion روی همه‌ی ردیف‌های سروری یکسانه؛ ردیف‌های جدید لوکال مقدار ندارن،
+                            // پس اولین ردیفی که مقدار داره گرفته می‌شه (نه صرفاً اولین ردیف).
+                            val rowVersion =
+                                freshCart.lineItems.firstNotNullOfOrNull { it.rowVersion }
+                                    ?: error("Missing row version for edit")
+
+                            val request = checkoutPlan.asNetworkDto(
+                                orderId = serverOrderId,
+                                rowVersion = rowVersion,
+                            )
+                            coreNetworkDataSource.editOrder(request).getOrThrow()
+                            serverOrderId
                         } else {
-                            // TODO: asNetworkDto(externalCode = <externalCode سفارش قبلی>)
-                            //       + orderId و rowVersion سفارش در API ویرایش
-                            error("Update order API is not implemented")
+                            val serverOrderId =
+                                orderId ?: error("Missing or invalid server order id for edit")
+
+                            // rowVersion روی همه‌ی ردیف‌های سروری یکسانه؛ ردیف‌های جدید لوکال مقدار ندارن،
+                            // پس اولین ردیفی که مقدار داره گرفته می‌شه (نه صرفاً اولین ردیف).
+                            val rowVersion =
+                                freshCart.lineItems.firstNotNullOfOrNull { it.rowVersion }
+                                    ?: error("Missing row version for edit")
+
+                            val request = checkoutPlan.asNetworkDto(
+                                orderId = serverOrderId,
+                                rowVersion = rowVersion,
+                            )
+
+                            coreNetworkDataSource.editOrder(request).getOrThrow()
+                            serverOrderId
                         }
                     }
                 }

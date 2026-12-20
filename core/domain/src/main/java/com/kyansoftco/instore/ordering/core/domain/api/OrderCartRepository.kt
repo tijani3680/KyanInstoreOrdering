@@ -12,7 +12,7 @@ interface OrderCartRepository {
 
     suspend fun getWorkerDailyOrders(): Result<List<WorkerDailyOrder>>
     suspend fun getWorkerOrderDetails(orderId: String): Result<OrderDetails>
-    suspend fun syncCartWithServerOrder(orderId: String?, customer: CustomerInfo): Result<Unit>
+    suspend fun syncCartWithServerOrder(orderId: String?, customer: CustomerInfo): Result<String?>
 
     fun observeShoppingCart(customer: CustomerInfo): Flow<ShoppingCart>
 
@@ -36,5 +36,5 @@ interface OrderCartRepository {
     suspend fun clearCustomerCart(customerId: Long): Result<Unit>
     suspend fun clearCart()
 
-    suspend fun submitOrder(shoppingCart: ShoppingCart): Result<String>
+    suspend fun submitOrder(shoppingCart: ShoppingCart, orderId: String?): Result<String>
 }

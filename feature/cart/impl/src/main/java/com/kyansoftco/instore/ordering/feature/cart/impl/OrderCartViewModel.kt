@@ -137,7 +137,10 @@ class OrderCartViewModel @Inject constructor(
         try {
             orderCartRepository.syncCartWithServerOrder(orderId = orderId, customer = customerInfo)
                 .fold(
-                    onSuccess = { onServerSyncSucceeded(customerInfo) },
+                    onSuccess = {
+                        activeOrderId = it
+                        onServerSyncSucceeded(customerInfo)
+                    },
                     onFailure = { error ->
                         changeState(SetServerOrdersSynced(false))
                         changeState(SetSyncError(error.toUiMessage()))
@@ -227,7 +230,7 @@ class OrderCartViewModel @Inject constructor(
 
         changeState(SetLoading(true))
         try {
-            orderCartRepository.submitOrder(shoppingCart).fold(
+            orderCartRepository.submitOrder(shoppingCart, activeOrderId).fold(
                 onSuccess = { orderNumber ->
                     val receiptArgs = shoppingCart.asNavArgs(
                         orderNumber = orderNumber,

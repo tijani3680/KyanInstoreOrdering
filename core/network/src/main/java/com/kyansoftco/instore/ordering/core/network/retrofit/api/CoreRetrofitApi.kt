@@ -5,6 +5,7 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestD
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.EditOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.SearchCustomerRequestDto
@@ -39,7 +40,10 @@ internal interface CoreRetrofitApi {
     // region General item (کالای عمومی)
 
     @GET("/api/oms/v1/sales-mate/get-item-info-by-barcode")
-    suspend fun getItemByBarcode(@Query("barcode") barcode: String, @Query("taxCalculationMethod") taxCalculationMethod: Int = 0): ProductResponseDto
+    suspend fun getItemByBarcode(
+        @Query("barcode") barcode: String,
+        @Query("taxCalculationMethod") taxCalculationMethod: Int = 0,
+    ): ProductResponseDto
 
     // endregion
 
@@ -77,6 +81,9 @@ internal interface CoreRetrofitApi {
 
     @POST("/api/oms/custom-order/in-store/create")
     suspend fun submitOrder(@Body request: CreateOrderRequestDto): SubmitOrderResponseDto
+
+    @POST("/api/oms/custom-order/in-store/adjust-worker-workspace")
+    suspend fun editOrder(@Body request: EditOrderRequestDto)
 
     // endregion
 }

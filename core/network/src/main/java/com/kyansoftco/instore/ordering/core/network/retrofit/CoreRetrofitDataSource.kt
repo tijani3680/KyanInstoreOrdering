@@ -8,6 +8,7 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestD
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.EditOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
@@ -72,11 +73,7 @@ internal class CoreRetrofitDataSource @Inject constructor(
     override suspend fun getWorkerOrderDetails(orderId: String): Result<BookedOrderResponseDto> =
         runNetworkCatching(json) {
             coreRetrofitApi.getWorkerOrderDetails(orderId)
-        }.onFailure {
-            println("kdkkdkddkdkdkdkk $it")
-
-            logCallback?.onApiExceptionCaptured(it)
-        }
+        }.onFailure { logCallback?.onApiExceptionCaptured(it) }
 
     override suspend fun getCustomerLastBookedOrder(customerId: Long): Result<BookedOrderResponseDto> =
         runNetworkCatching(json) {
@@ -91,5 +88,10 @@ internal class CoreRetrofitDataSource @Inject constructor(
     override suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto> =
         runNetworkCatching(json) {
             coreRetrofitApi.submitOrder(createOrderRequestDto)
+        }.onFailure { logCallback?.onApiExceptionCaptured(it) }
+
+    override suspend fun editOrder(editOrderRequestDto: EditOrderRequestDto): Result<Unit> =
+        runNetworkCatching(json) {
+            coreRetrofitApi.editOrder(editOrderRequestDto)
         }.onFailure { logCallback?.onApiExceptionCaptured(it) }
 }

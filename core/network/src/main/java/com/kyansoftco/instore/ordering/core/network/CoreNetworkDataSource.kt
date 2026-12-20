@@ -5,6 +5,7 @@ import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestD
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.EditOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.ProfileConfigResponseDto
@@ -55,6 +56,7 @@ interface CoreNetworkDataSource {
     suspend fun getWorkerOrderForEdit(orderId: String): Result<BookedOrderResponseDto>
 
     suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto>
+    suspend fun editOrder(editOrderRequestDto: EditOrderRequestDto): Result<Unit>
 
     // endregion
 }
