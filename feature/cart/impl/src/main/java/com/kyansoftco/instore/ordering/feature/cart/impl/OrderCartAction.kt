@@ -14,6 +14,7 @@ sealed interface OrderCartAction : Action<OrderCartState> {
     data class RestoreItem(val itemId: Long) : OrderCartAction
 
     data object RetryServerSync : OrderCartAction
+    data object BackClicked : OrderCartAction
     data object ResetLocalChanges : OrderCartAction
     data object CheckoutClicked : OrderCartAction
     data object DismissScannedProduct : OrderCartAction

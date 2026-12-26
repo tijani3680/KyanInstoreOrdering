@@ -23,9 +23,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -195,6 +199,10 @@ fun ProfileScreen(
                 messageHostState.dismiss()
                 emit(ProfileAction.RetryLoadOrderHistory)
             },
+            onRefresh = {
+                messageHostState.dismiss()
+                emit(ProfileAction.RefreshOrderHistory)
+            },
             modifier = modifier,
         )
 
@@ -222,6 +230,7 @@ fun ProfileScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ProfileContent(
     uiState: ProfileState.ShowProfile,
@@ -230,9 +239,11 @@ internal fun ProfileContent(
     onOrderEditClick: (CustomerInfo, String) -> Unit,
     onLogoutClick: () -> Unit,
     onRetryClick: () -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = KyanTheme.dimens
+    val colorScheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
 
     SetKyanFooter(includeUser = true, includeStore = true)
@@ -247,6 +258,7 @@ internal fun ProfileContent(
     }
 
     val listState = rememberLazyListState()
+    val pullToRefreshState = rememberPullToRefreshState()
     val isButtonVisible = rememberIsButtonVisible(listState)
     var expandedOrderId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -268,7 +280,7 @@ internal fun ProfileContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+                    .background(colorScheme.background),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ProfileHeader(
@@ -277,106 +289,123 @@ internal fun ProfileContent(
                     onLogoutClick = onLogoutClick,
                 )
 
-                BoxWithConstraints(
+                PullToRefreshBox(
+                    isRefreshing = uiState.isRefreshing,
+                    onRefresh = onRefresh,
+                    state = pullToRefreshState,
                     modifier = Modifier
                         .widthIn(max = dimens.maxContentWidth)
                         .fillMaxWidth()
-                        .weight(1f)
-                        .padding(horizontal = dimens.paddingLarge),
+                        .weight(1f),
+                    indicator = {
+                        PullToRefreshDefaults.Indicator(
+                            state = pullToRefreshState,
+                            isRefreshing = uiState.isRefreshing,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                            containerColor = colorScheme.surface,
+                            color = colorScheme.secondary,
+                        )
+                    },
                 ) {
-                    val availableHeight = maxHeight
-
-                    LazyColumn(
-                        state = listState,
+                    BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxSize()
-                            .testTag(TAG_ORDERS_LIST),
-                        contentPadding = PaddingValues(
-                            top = dimens.paddingMedium,
-                            bottom = dimens.paddingMedium + buttonReservedHeight,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                            .padding(horizontal = dimens.paddingLarge),
                     ) {
-                        item(key = "orders_section_header") {
-                            OrdersSectionHeader(
-                                orderCount = uiState.orders.size,
-                                modifier = Modifier.padding(bottom = dimens.paddingExtraSmall),
-                            )
-                        }
+                        val availableHeight = maxHeight
 
-                        when {
-                            uiState.isError -> {
-                                item(key = "orders_error_state") {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(availableHeight * 0.55f),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        KyanErrorState(
-                                            onRetryClick = onRetryClick,
-                                            isDisabled = uiState.isLoggingOut,
-                                            scrollable = false,
-                                            modifier = Modifier.testTag(TAG_ERROR_STATE),
-                                        )
-                                    }
-                                }
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag(TAG_ORDERS_LIST),
+                            contentPadding = PaddingValues(
+                                top = dimens.paddingMedium,
+                                bottom = dimens.paddingMedium + buttonReservedHeight,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+                        ) {
+                            item(key = "orders_section_header") {
+                                OrdersSectionHeader(
+                                    orderCount = uiState.orders.size,
+                                    modifier = Modifier.padding(bottom = dimens.paddingExtraSmall),
+                                )
                             }
 
-                            uiState.orders.isEmpty() -> {
-                                item(key = "orders_empty_state") {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = availableHeight * 0.55f),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        EmptyOrdersCard(
+                            when {
+                                uiState.isError -> {
+                                    item(key = "orders_error_state") {
+                                        Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .heightIn(max = dimens.topBarHeight * EMPTY_CARD_MAX_HEIGHT_FACTOR)
-                                                .testTag(TAG_EMPTY_STATE),
+                                                .height(availableHeight * 0.55f),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            KyanErrorState(
+                                                onRetryClick = onRetryClick,
+                                                isDisabled = uiState.isLoggingOut,
+                                                scrollable = false,
+                                                modifier = Modifier.testTag(TAG_ERROR_STATE),
+                                            )
+                                        }
+                                    }
+                                }
+
+                                uiState.orders.isEmpty() -> {
+                                    item(key = "orders_empty_state") {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = availableHeight * 0.55f),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            EmptyOrdersCard(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(max = dimens.topBarHeight * EMPTY_CARD_MAX_HEIGHT_FACTOR)
+                                                    .testTag(TAG_EMPTY_STATE),
+                                            )
+                                        }
+                                    }
+                                }
+
+                                else -> {
+                                    items(
+                                        items = uiState.orders,
+                                        key = { it.orderId },
+                                    ) { order ->
+                                        OrderSummaryCard(
+                                            order = order,
+                                            expanded = expandedOrderId == order.orderId,
+                                            onExpandToggle = {
+                                                expandedOrderId =
+                                                    if (expandedOrderId == order.orderId) null else order.orderId
+                                            },
+                                            onClick = { onOrderClick(order.orderId) },
+                                            onEditClick = { customerInfo ->
+                                                onOrderEditClick(customerInfo, order.orderId)
+                                            },
                                         )
                                     }
                                 }
                             }
-
-                            else -> {
-                                items(
-                                    items = uiState.orders,
-                                    key = { it.orderId },
-                                ) { order ->
-                                    OrderSummaryCard(
-                                        order = order,
-                                        expanded = expandedOrderId == order.orderId,
-                                        onExpandToggle = {
-                                            expandedOrderId =
-                                                if (expandedOrderId == order.orderId) null else order.orderId
-                                        },
-                                        onClick = { onOrderClick(order.orderId) },
-                                        onEditClick = { customerInfo ->
-                                            onOrderEditClick(customerInfo, order.orderId)
-                                        },
-                                    )
-                                }
-                            }
                         }
-                    }
 
-                    if (isButtonComposed) {
-                        StartOrderFloatingButton(
-                            progress = { buttonProgress.value },
-                            enabled = !uiState.isLoggingOut &&
-                                isButtonVisible.value &&
-                                !uiState.isCheckingDeviceValidation &&
-                                !uiState.isLoading,
-                            isLoading = uiState.isCheckingDeviceValidation,
-                            onClick = onStartOrderClick,
-                            onHeightChanged = { buttonHeightPx = it },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = dimens.paddingMedium),
-                        )
+                        if (isButtonComposed) {
+                            StartOrderFloatingButton(
+                                progress = { buttonProgress.value },
+                                enabled = !uiState.isLoggingOut &&
+                                    isButtonVisible.value &&
+                                    !uiState.isCheckingDeviceValidation &&
+                                    !uiState.isLoading,
+                                isLoading = uiState.isCheckingDeviceValidation,
+                                onClick = onStartOrderClick,
+                                onHeightChanged = { buttonHeightPx = it },
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = dimens.paddingMedium),
+                            )
+                        }
                     }
                 }
             }
@@ -493,6 +522,7 @@ private fun ProfileContentWithOrdersPreview() {
             onOrderEditClick = { _, _ -> },
             onLogoutClick = {},
             onRetryClick = {},
+            onRefresh = {},
         )
     }
 }
@@ -514,6 +544,7 @@ private fun ProfileContentEmptyOrdersPreview() {
             onOrderEditClick = { _, _ -> },
             onLogoutClick = {},
             onRetryClick = {},
+            onRefresh = {},
         )
     }
 }
@@ -535,6 +566,7 @@ private fun ProfileContentErrorPreview() {
             onOrderEditClick = { _, _ -> },
             onLogoutClick = {},
             onRetryClick = {},
+            onRefresh = {},
         )
     }
 }

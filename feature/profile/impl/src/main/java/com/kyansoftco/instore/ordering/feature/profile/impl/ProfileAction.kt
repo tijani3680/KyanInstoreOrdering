@@ -12,5 +12,7 @@ sealed interface ProfileAction : Action<ProfileState> {
     data object Logout : ProfileAction
 
     data object ReLoginRequested : ProfileAction
+
+    data object RefreshOrderHistory : ProfileAction
     data object ClearToken : ProfileAction
 }

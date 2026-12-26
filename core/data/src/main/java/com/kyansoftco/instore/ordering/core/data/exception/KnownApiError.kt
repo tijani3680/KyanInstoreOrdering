@@ -57,6 +57,15 @@ internal enum class KnownApiError(val errorName: String) {
 
     // Order
     NoBookedOrderFoundForCustomer("InStoreOrderCommandErrors.NoBookedOrderFoundForCustomer"),
+    OrderDoesNotExists("OrderDomainError.OrderDoesNotExists"),
+    RowVersionDoesntMatch("OrderDomainError.RowVersionDoesntMatch"),
+    WorkerNotFound("InStoreOrderCommandErrors.WorkerNotFound"),
+    CannotAdjustOrderAtThisStep("OrderDomainError.CannotAdjustOrderAtThisStep"),
+    TargetRetailStoreIdDoesNotMatchBookRetailStoreId("OrderDomainError.TargetRetailStoreIdDoesNotMatchBookRetailStoreId"),
+    OrderNotFound("InStoreOrderCommandErrors.OrderNotFound"),
+    WorkerDoesntExistInOrder("InStoreOrderCommandErrors.WorkerDoesntExistInOrder"),
+    CantEditOrderInNotBookedStep("InStoreOrderCommandErrors.CantEditOrderInNotBookedStep"),
+    MultipleActiveBookedStepsFound("InStoreOrderCommandErrors.MultipleActiveBookedStepsFound"),
 
     ;
 

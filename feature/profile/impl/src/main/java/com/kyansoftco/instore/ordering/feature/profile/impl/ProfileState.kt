@@ -6,6 +6,7 @@ import com.kyansoftco.instore.ordering.core.ui.base.State
 sealed interface ProfileState : State {
     data class ShowProfile(
         val isLoading: Boolean = true,
+        val isRefreshing: Boolean = false,
         val isError: Boolean = false,
         val isLoggingOut: Boolean = false,
         val isCheckingDeviceValidation: Boolean = false,

@@ -6,6 +6,7 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileState.ShowPro
 
 sealed interface ProfileMutation : Mutation<ProfileState> {
     data class SetLoading(val isLoading: Boolean) : ProfileMutation
+    data class SetRefreshing(val isRefreshing: Boolean) : ProfileMutation
     data class SetLoggingOut(val isLoggingOut: Boolean) : ProfileMutation
     data class SetError(val isError: Boolean) : ProfileMutation
     data class SetCheckingValidation(val isChecking: Boolean) : ProfileMutation
@@ -18,16 +19,25 @@ sealed interface ProfileMutation : Mutation<ProfileState> {
             is ShowProfile -> state.copy(isLoading = isLoading, isError = false)
         }
 
+        is SetRefreshing -> when (state) {
+            is ShowProfile -> state.copy(isRefreshing = isRefreshing)
+        }
+
         is SetProfileName -> when (state) {
             is ShowProfile -> state.copy(operatorUserName = userName)
         }
 
         is SetProfileOrderHistory -> when (state) {
-            is ShowProfile -> state.copy(isLoading = false, orders = orders)
+            is ShowProfile -> state.copy(
+                isLoading = false,
+                isRefreshing = false,
+                isError = false,
+                orders = orders,
+            )
         }
 
         is SetError -> when (state) {
-            is ShowProfile -> state.copy(isError = isError, isLoading = false)
+            is ShowProfile -> state.copy(isError = isError, isLoading = false, isRefreshing = false)
         }
 
         is SetLoggingOut -> when (state) {

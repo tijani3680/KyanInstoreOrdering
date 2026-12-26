@@ -17,6 +17,7 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.EditOr
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.LoadProfile
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.Logout
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.ReLoginRequested
+import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.RefreshOrderHistory
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.RetryLoadOrderHistory
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.ShowOrder
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileAction.StartNewOrder
@@ -31,6 +32,7 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetL
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetLoggingOut
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetProfileName
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetProfileOrderHistory
+import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetRefreshing
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileState.ShowProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -71,6 +73,8 @@ class ProfileViewModel @Inject constructor(
             }
 
             ReLoginRequested -> logout(currentState)
+
+            RefreshOrderHistory -> refreshOrderHistory(currentState)
         }
     }
 
@@ -80,12 +84,29 @@ class ProfileViewModel @Inject constructor(
         loadOrderHistory()
     }
 
-    private suspend fun loadOrderHistory() {
-        changeState(SetLoading(isLoading = true))
+    private suspend fun refreshOrderHistory(currentState: ProfileState) {
+        if (currentState is ShowProfile && (currentState.isLoading || currentState.isRefreshing)) return
+        loadOrderHistory(isRefresh = true)
+    }
+
+    private suspend fun loadOrderHistory(isRefresh: Boolean = false) {
+        changeState(if (isRefresh) SetRefreshing(true) else SetLoading(isLoading = true))
+
         orderCartRepository.getWorkerDailyOrders().fold(
             onSuccess = { orders -> changeState(SetProfileOrderHistory(orders)) },
-            onFailure = ::handleOrderHistoryFailure,
+            onFailure = { error -> handleOrderHistoryFailure(error, isRefresh) },
         )
+    }
+
+    private fun handleOrderHistoryFailure(error: Throwable, isRefresh: Boolean) {
+        val hasOrders = (state.value as? ShowProfile)?.orders?.isNotEmpty() == true
+
+        if (isRefresh && hasOrders) {
+            changeState(SetRefreshing(false))
+        } else {
+            changeState(SetError(isError = true))
+        }
+        emitError(error)
     }
 
     private suspend fun logout(currentState: ProfileState) {
@@ -119,11 +140,6 @@ class ProfileViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    private fun handleOrderHistoryFailure(error: Throwable) {
-        changeState(SetError(isError = true))
-        emitError(error)
     }
 
     private fun emitError(error: Throwable) {

@@ -56,11 +56,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanCircularProgressIndicator
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanTextButton
 import com.kyansoftco.instore.ordering.core.designsystem.component.LocalKioskMessageHostState
+import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.OrderReceiptArgs
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.cart.asCheckoutPlan
+import com.kyansoftco.instore.ordering.core.ui.KyanConfirmationDialog
+import com.kyansoftco.instore.ordering.core.ui.KyanDialogType
 import com.kyansoftco.instore.ordering.core.ui.KyanStepIndicator
 import com.kyansoftco.instore.ordering.core.ui.KyanToolbar
 import com.kyansoftco.instore.ordering.core.ui.RtlContent
@@ -68,6 +71,7 @@ import com.kyansoftco.instore.ordering.core.ui.StepIndicatorDefaults
 import com.kyansoftco.instore.ordering.core.ui.base.BaseScreen
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScannedProductToCart
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.BackClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.CheckoutClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DecrementItemQuantity
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteItem
@@ -79,10 +83,12 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Restore
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.RetryServerSync
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBackButtonClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnOrderSubmitted
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnProductFound
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowOrderVersionConflictDialog
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.BarcodeScanHubCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.CartCheckoutBottomBar
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScanPlaceholder
@@ -106,7 +112,7 @@ private const val BAR_SHOW_DELAY_MS = 250L
 fun OrderCartScreen(
     orderId: String?,
     customerInfo: CustomerInfo,
-    onBackClick: () -> Unit,
+    onGoToBack: () -> Unit,
     onNavigateToReceipt: (OrderReceiptArgs) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OrderCartViewModel = hiltViewModel(),
@@ -121,6 +127,10 @@ fun OrderCartScreen(
     var barcodeQuery by rememberSaveable { mutableStateOf("") }
     val currentBarcodeQuery by rememberUpdatedState(barcodeQuery)
     var showCameraPermissionDialog by rememberSaveable { mutableStateOf(false) }
+    var showCheckoutConfirmationDialog by rememberSaveable { mutableStateOf(false) }
+    var onConfirmCheckout by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var showOrderVersionConflictDialog by rememberSaveable { mutableStateOf(false) }
+    var onRefreshAfterConflict by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     BaseScreen(
         viewModel = viewModel,
@@ -143,12 +153,20 @@ fun OrderCartScreen(
                 is OnOrderSubmitted -> {
                     onNavigateToReceipt(effect.receipt)
                 }
+
+                OnBackButtonClicked -> onGoToBack()
+
+                ShowOrderVersionConflictDialog -> {
+                    showOrderVersionConflictDialog = true
+                }
             }
         },
         onStart = { emit -> emit(Init(orderId, customerInfo)) },
         onStop = { emit -> emit(StopHardwareScannerJob) },
     ) { state, emit, _ ->
         val uiState = state as? OrderCartState.ShowOrderCart ?: return@BaseScreen
+
+        val onBackClick = remember(emit) { { emit(BackClicked) } }
 
         val onBarcodeQueryChange = remember { { query: String -> barcodeQuery = query } }
         val onSearchClick = remember(emit, uiState.canScanOrModifyCart) {
@@ -190,9 +208,18 @@ fun OrderCartScreen(
         val onResetLocalChanges = remember(emit) {
             { emit(ResetLocalChanges) }
         }
+        onRefreshAfterConflict = {
+            showOrderVersionConflictDialog = false
+            emit(RetryServerSync)
+        }
 
-        val onCheckoutClick = remember(emit) {
-            { emit(CheckoutClicked) }
+        onConfirmCheckout = {
+            showCheckoutConfirmationDialog = false
+            emit(CheckoutClicked)
+        }
+
+        val onCheckoutClick = remember {
+            { showCheckoutConfirmationDialog = true }
         }
 
         val onRetrySyncClick = remember(emit) {
@@ -248,6 +275,32 @@ fun OrderCartScreen(
                 showCameraPermissionDialog = false
                 context.openAppSettings()
             },
+        )
+    }
+
+    if (showCheckoutConfirmationDialog) {
+        KyanConfirmationDialog(
+            title = stringResource(R.string.feature_cart_api_checkout_confirm_title),
+            message = stringResource(R.string.feature_cart_api_checkout_confirm_message),
+            confirmButtonText = stringResource(R.string.feature_cart_api_checkout_confirm_button),
+            dismissButtonText = stringResource(R.string.feature_cart_api_cancel),
+            type = KyanDialogType.INFO,
+            icon = AppIcons.Check,
+            onConfirm = { onConfirmCheckout?.invoke() },
+            onDismiss = { showCheckoutConfirmationDialog = false },
+        )
+    }
+
+    if (showOrderVersionConflictDialog) {
+        KyanConfirmationDialog(
+            title = stringResource(R.string.feature_cart_api_order_version_conflict_title),
+            message = stringResource(R.string.feature_cart_api_order_version_conflict_message),
+            confirmButtonText = stringResource(R.string.feature_cart_api_order_version_conflict_refresh),
+            dismissButtonText = stringResource(R.string.feature_cart_api_cancel),
+            type = KyanDialogType.WARNING,
+            icon = AppIcons.Autorenew,
+            onConfirm = { onRefreshAfterConflict?.invoke() },
+            onDismiss = { showOrderVersionConflictDialog = false },
         )
     }
 }

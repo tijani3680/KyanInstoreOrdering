@@ -67,4 +67,12 @@
     <string name="feature_cart_api_server_sync_error_title">خطا در دریافت اطلاعات سفارش از سرور</string>
     <string name="feature_cart_api_retry">تلاش مجدد</string>
 
+    <string name="feature_cart_api_checkout_confirm_title">نهایی‌سازی سفارش</string>
+    <string name="feature_cart_api_checkout_confirm_message">آیا از نهایی کردن و ثبت این سفارش مطمئن هستید؟</string>
+    <string name="feature_cart_api_checkout_confirm_button">تأیید و ثبت</string>
+
+    <string name="feature_cart_api_order_version_conflict_title">بروزرسانی سفارش</string>
+    <string name="feature_cart_api_order_version_conflict_message">اطلاعات سفارش به روزرسانی شده است، لطفاً صفحه را مجدداً بارگذاری کنید.</string>
+    <string name="feature_cart_api_order_version_conflict_refresh">بروزرسانی</string>
+
 </resources>

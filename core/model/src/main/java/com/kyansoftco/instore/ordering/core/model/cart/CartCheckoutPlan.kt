@@ -21,6 +21,7 @@ sealed interface CartCheckoutPlan {
     data class UpdateOrder(
         val addedLines: List<CartLineItem>,
         val changedLines: List<CartLineItem>,
+        val unchangedLines: List<CartLineItem>,
         val removedLines: List<CartLineItem>,
         val isOrderEmptiedOut: Boolean,
     ) : CartCheckoutPlan
@@ -40,11 +41,16 @@ fun ShoppingCart.asCheckoutPlan(): CartCheckoutPlan? {
     val changed = ownLines.filter {
         it.source == CartItemSource.SERVER && !it.isDeleted && it.hasQuantityChanged()
     }
+
+    val unchanged = ownLines.filter {
+        it.source == CartItemSource.SERVER && !it.isDeleted && !it.hasQuantityChanged()
+    }
     if (added.isEmpty() && changed.isEmpty() && removed.isEmpty()) return null
 
     return CartCheckoutPlan.UpdateOrder(
         addedLines = added,
         changedLines = changed,
+        unchangedLines = unchanged,
         removedLines = removed,
         isOrderEmptiedOut = ownLines.none { !it.isDeleted },
     )

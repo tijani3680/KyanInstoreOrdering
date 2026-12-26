@@ -71,6 +71,17 @@ sealed class AppException(cause: Throwable? = null) : Exception(cause) {
     // Order
 
     class NoBookedOrderFoundForCustomer(cause: Throwable? = null) : AppException(cause)
+    class OrderDoesNotExists(cause: Throwable? = null) : AppException(cause)
+    class RowVersionDoesntMatch(cause: Throwable? = null) : AppException(cause)
+    class WorkerNotFound(cause: Throwable? = null) : AppException(cause)
+    class CannotAdjustOrderAtThisStep(cause: Throwable? = null) : AppException(cause)
+    class TargetRetailStoreIdDoesNotMatchBookRetailStoreId(cause: Throwable? = null) :
+        AppException(cause)
+
+    class OrderNotFound(cause: Throwable? = null) : AppException(cause)
+    class WorkerDoesntExistInOrder(cause: Throwable? = null) : AppException(cause)
+    class CantEditOrderInNotBookedStep(cause: Throwable? = null) : AppException(cause)
+    class MultipleActiveBookedStepsFound(cause: Throwable? = null) : AppException(cause)
 
     /** A 400 whose errorName matched nothing known, or any other unrecognized HTTP code. */
     class ServerError(val httpCode: Int, cause: Throwable? = null) : AppException(cause)

@@ -10,10 +10,12 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RowVersionDoesntMatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
 import com.kyansoftco.instore.ordering.core.ui.util.toUiText
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScannedProductToCart
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.BackClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.CheckoutClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DecrementItemQuantity
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteItem
@@ -102,6 +104,11 @@ class OrderCartViewModel @Inject constructor(
             DismissScannedProduct -> changeState(ClearScannedProduct)
 
             StopHardwareScannerJob -> stopHardwareScannerListening()
+
+            BackClicked -> {
+                handleResetLocalChanges()
+                emitEffect(OrderCartEffect.OnBackButtonClicked)
+            }
         }
     }
 
@@ -238,7 +245,13 @@ class OrderCartViewModel @Inject constructor(
                     )
                     emitEffect(OrderCartEffect.OnOrderSubmitted(receiptArgs))
                 },
-                onFailure = { error -> emitError(error) },
+                onFailure = { error ->
+                    if (error is RowVersionDoesntMatch) {
+                        emitEffect(OrderCartEffect.ShowOrderVersionConflictDialog)
+                    } else {
+                        emitError(error)
+                    }
+                },
             )
         } finally {
             changeState(SetLoading(false))

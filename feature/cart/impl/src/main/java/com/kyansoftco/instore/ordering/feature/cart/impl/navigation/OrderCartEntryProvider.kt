@@ -17,7 +17,7 @@ fun EntryProviderScope<NavKey>.orderCartEntry(navigator: Navigator) {
         OrderCartScreen(
             orderId,
             customerInfo,
-            onBackClick = {
+            onGoToBack = {
                 if (fromStartApp) navigator.navigateAndReplaceTopToProfileScreen() else navigator.goBack()
             },
             onNavigateToReceipt = { orderReceiptArgs ->

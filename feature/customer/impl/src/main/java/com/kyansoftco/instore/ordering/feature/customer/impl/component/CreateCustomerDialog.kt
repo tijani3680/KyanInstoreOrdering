@@ -201,6 +201,10 @@ fun CreateCustomerDialog(
                 } else {
                     null
                 }
+                // اگر شماره موبایل معتبر شد، خطای «خالی بودن» کد ملی را پاک کن
+                if (sanitized.length == PhoneNumberValidator.LENGTH && phoneNumberError == null && nationalId.isEmpty()) {
+                    nationalIdError = null
+                }
             },
             onNationalIdChange = { input ->
                 val sanitized = NationalIdValidator.sanitize(input)
@@ -210,14 +214,34 @@ fun CreateCustomerDialog(
                 } else {
                     null
                 }
+                // اگر کد ملی معتبر شد، خطای «خالی بودن» شماره موبایل را پاک کن
+                if (sanitized.length == NationalIdValidator.LENGTH && nationalIdError == null && phoneNumber.isEmpty()) {
+                    phoneNumberError = null
+                }
             },
             onSubmit = {
                 if (!isSubmitting) {
                     val newFirstNameError = PersonNameValidator.validate(firstName)
                     val newLastNameError = PersonNameValidator.validate(lastName)
                     val newGenderError = GenderValidator.validate(gender)
-                    val newPhoneNumberError = PhoneNumberValidator.validate(phoneNumber)
-                    val newNationalIdError = NationalIdValidator.validate(nationalId)
+
+                    val isPhoneEmpty = phoneNumber.isBlank()
+                    val isNationalIdEmpty = nationalId.isBlank()
+
+                    val rawPhoneError = PhoneNumberValidator.validate(phoneNumber)
+                    val rawNationalIdError = NationalIdValidator.validate(nationalId)
+
+                    val hasValidPhone = !isPhoneEmpty && rawPhoneError == null
+                    val hasValidNationalId = !isNationalIdEmpty && rawNationalIdError == null
+
+                    val newPhoneNumberError = when {
+                        isPhoneEmpty && hasValidNationalId -> null
+                        else -> rawPhoneError
+                    }
+                    val newNationalIdError = when {
+                        isNationalIdEmpty && hasValidPhone -> null
+                        else -> rawNationalIdError
+                    }
 
                     firstNameError = newFirstNameError
                     lastNameError = newLastNameError

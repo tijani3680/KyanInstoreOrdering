@@ -57,7 +57,7 @@ internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(
 ): EditOrderRequestDto = EditOrderRequestDto(
     orderId = orderId,
     rowVersion = rowVersion,
-    items = (addedLines + changedLines)
+    items = (unchangedLines + changedLines + addedLines)
         .filter { !it.isDeleted && it.quantity.signum() > 0 }
         .map(CartLineItem::asNetworkDto),
 )

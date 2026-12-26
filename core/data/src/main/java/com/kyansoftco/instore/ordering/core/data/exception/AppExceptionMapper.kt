@@ -2,6 +2,8 @@ package com.kyansoftco.instore.ordering.core.data.exception
 
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.BarcodeNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CannotAdjustOrderAtThisStep
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CantEditOrderInNotBookedStep
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerAlreadyExistsWithThisPhoneNumber
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
@@ -22,15 +24,19 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsN
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.LocalDateTimeIsDifferentWithServerDateTime
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.MatchedItemPropertyNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.MultipleActiveBookedStepsFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoBookedOrderFoundForCustomer
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OperatorDoesNotAssignedToTargetRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDateInFuture
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDoesNotExists
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.PageNumberAndPageSizeShouldBeFill
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ReferenceCodeAlreadyExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RemoteServerHasError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RowVersionDoesntMatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SaleInventoryNotDefined
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ServerError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionAlreadyEnded
@@ -38,10 +44,13 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.Session
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotBelongToOperator
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionHasFinishedEndTheSession
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.TargetRetailStoreIdDoesNotMatchBookRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.TemplateIdMismatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unauthorized
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.UsernameOrPasswordIsIncorrect
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.WorkerDoesntExistInOrder
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.WorkerNotFound
 import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationException
 import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationException.Http
 import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationException.NoInternet
@@ -148,4 +157,22 @@ private fun KnownApiError.toAppException(cause: Throwable): AppException = when 
     KnownApiError.CustomerAlreadyExistsWithThisPhoneNumber -> CustomerAlreadyExistsWithThisPhoneNumber()
 
     KnownApiError.NoBookedOrderFoundForCustomer -> NoBookedOrderFoundForCustomer()
+
+    KnownApiError.OrderDoesNotExists -> OrderDoesNotExists()
+
+    KnownApiError.RowVersionDoesntMatch -> RowVersionDoesntMatch()
+
+    KnownApiError.WorkerNotFound -> WorkerNotFound()
+
+    KnownApiError.CannotAdjustOrderAtThisStep -> CannotAdjustOrderAtThisStep()
+
+    KnownApiError.TargetRetailStoreIdDoesNotMatchBookRetailStoreId -> TargetRetailStoreIdDoesNotMatchBookRetailStoreId()
+
+    KnownApiError.OrderNotFound -> OrderNotFound()
+
+    KnownApiError.WorkerDoesntExistInOrder -> WorkerDoesntExistInOrder()
+
+    KnownApiError.CantEditOrderInNotBookedStep -> CantEditOrderInNotBookedStep()
+
+    KnownApiError.MultipleActiveBookedStepsFound -> MultipleActiveBookedStepsFound()
 }

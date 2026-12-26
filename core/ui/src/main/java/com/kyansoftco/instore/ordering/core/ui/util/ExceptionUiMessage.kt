@@ -2,6 +2,8 @@ package com.kyansoftco.instore.ordering.core.ui.util
 
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.BarcodeNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CannotAdjustOrderAtThisStep
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CantEditOrderInNotBookedStep
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerAlreadyExistsWithThisPhoneNumber
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
@@ -23,16 +25,20 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemIsN
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ItemNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.LocalDateTimeIsDifferentWithServerDateTime
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.MatchedItemPropertyNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.MultipleActiveBookedStepsFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoBookedOrderFoundForCustomer
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.NoInternet
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OperatorDoesNotAssignedToTargetRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDateInFuture
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderDoesNotExists
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.OrderNotFound
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.PageNumberAndPageSizeShouldBeFill
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ReferenceCodeAlreadyExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RemoteServerHasError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RetailStoreNotFound
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.RowVersionDoesntMatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SaleInventoryNotDefined
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.ServerError
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionAlreadyEnded
@@ -40,11 +46,14 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.Session
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotBelongToOperator
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.SessionHasFinishedEndTheSession
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.TargetRetailStoreIdDoesNotMatchBookRetailStoreId
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.TemplateIdMismatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Timeout
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unauthorized
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.UsernameOrPasswordIsIncorrect
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.WorkerDoesntExistInOrder
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.WorkerNotFound
 
 fun AppException.toUiText(): String = when (this) {
     is NoInternet -> UiExceptionMessage.NO_INTERNET
@@ -91,6 +100,14 @@ fun AppException.toUiText(): String = when (this) {
     is RetailStoreNotActive -> UiExceptionMessage.RETAIL_STORE_NOT_ACTIVE
     is CustomerAlreadyExistsWithThisPhoneNumber -> UiExceptionMessage.CUSTOMER_ALREADY_EXISTS_WITH_THIS_PHONE_NUMBER
     is NoBookedOrderFoundForCustomer -> UiExceptionMessage.NO_BOOKED_ORDER_FOUND_FOR_CUSTOMER
+    is CannotAdjustOrderAtThisStep -> UiExceptionMessage.CANNOT_ADJUST_ORDER_AT_THIS_STEP
+    is CantEditOrderInNotBookedStep -> UiExceptionMessage.CANT_EDIT_ORDER_IN_NOT_BOOKED_STEP
+    is MultipleActiveBookedStepsFound -> UiExceptionMessage.MULTIPLE_ACTIVE_BOOKED_STEPS_FOUND
+    is OrderDoesNotExists, is OrderNotFound -> UiExceptionMessage.ORDER_NOT_FOUND
+    is RowVersionDoesntMatch -> UiExceptionMessage.ROW_VERSION_DOESNT_MATCH
+    is TargetRetailStoreIdDoesNotMatchBookRetailStoreId -> UiExceptionMessage.TARGET_RETAIL_STORE_ID_DOES_NOT_MATCH_BOOK_RETAIL_STORE_ID
+    is WorkerDoesntExistInOrder -> UiExceptionMessage.WORKER_DOESNT_EXIST_IN_ORDER
+    is WorkerNotFound -> UiExceptionMessage.WORKER_NOT_FOUND
 }
 
 internal object UiExceptionMessage {
@@ -151,4 +168,12 @@ internal object UiExceptionMessage {
         "مشتری با این شماره تلفن قبلاً ثبت شده است."
 
     const val NO_BOOKED_ORDER_FOUND_FOR_CUSTOMER = "سفارش ثبت شده ای برای این مشتری وجود ندارد."
+    const val ROW_VERSION_DOESNT_MATCH = "اطلاعات سفارش به روزرسانی شده است، لطفاً صفحه را مجدداً بارگذاری کنید."
+    const val WORKER_NOT_FOUND = "کارمند موردنظر یافت نشد."
+    const val CANNOT_ADJUST_ORDER_AT_THIS_STEP = "در مرحله فعلی، امکان ویرایش سفارش وجود ندارد."
+    const val TARGET_RETAIL_STORE_ID_DOES_NOT_MATCH_BOOK_RETAIL_STORE_ID = "فروشگاه انتخاب شده با فروشگاه ثبت کننده سفارش مطابقت ندارد."
+    const val CANT_EDIT_ORDER_IN_NOT_BOOKED_STEP = "امکان ویرایش سفارش فقط در وضعیت ثبت شده وجود دارد."
+    const val MULTIPLE_ACTIVE_BOOKED_STEPS_FOUND = "بیش از یک سفارش فعال برای این مشتری یافت شده است."
+    const val ORDER_NOT_FOUND = "سفارش موردنظر یافت نشد."
+    const val WORKER_DOESNT_EXIST_IN_ORDER = "کارمند موردنظر در این سفارش وجود ندارد یا قبلاً از سفارش حذف شده است."
 }

@@ -7,5 +7,8 @@ sealed interface OrderCartEffect : Effect {
     data class ShowError(val message: String) : OrderCartEffect
     data class OnBarcodeScannedFromHardware(val barcode: String) : OrderCartEffect
     data object OnProductFound : OrderCartEffect
+    data object OnBackButtonClicked : OrderCartEffect
     data class OnOrderSubmitted(val receipt: OrderReceiptArgs) : OrderCartEffect
+
+    data object ShowOrderVersionConflictDialog : OrderCartEffect
 }
