@@ -98,6 +98,10 @@ class MainActivityViewModel @Inject constructor(
         rmcVersionName = "نسخه RMC: -",
         kioskVersionName = "نسخه دستگاه : ${BuildConfig.VERSION_NAME}",
     )
+
+    fun clearCart() = viewModelScope.launch {
+        orderCartRepository.clearCart()
+    }
 }
 
 sealed interface MainActivityEvent {

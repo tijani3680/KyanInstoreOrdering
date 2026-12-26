@@ -29,6 +29,7 @@ import com.kyansoftco.instore.ordering.core.navigation.Navigator
 import com.kyansoftco.instore.ordering.core.navigation.toEntries
 import com.kyansoftco.instore.ordering.core.ui.KyanFooterHost
 import com.kyansoftco.instore.ordering.core.ui.util.rememberDebouncedOnClick
+import com.kyansoftco.instore.ordering.feature.cart.api.OrderCartNavKey
 import com.kyansoftco.instore.ordering.feature.inspector.api.navigateToInspectorScreen
 import com.kyansoftco.instore.ordering.feature.login.api.LoginNavKey
 
@@ -95,10 +96,14 @@ internal fun MainContent(
             navigator.navigateToInspectorScreen()
         },
     ) {
+        val isOrderCartOnTop = appState.navigationState.currentKey is OrderCartNavKey
         NavDisplay(
             entries = appState.navigationState.toEntries(entryProvider),
             sceneStrategies = sceneStrategies,
-            onBack = { debouncedGoBack() },
+            onBack = {
+                debouncedGoBack()
+                if (isOrderCartOnTop) viewModel.clearCart()
+            },
             transitionSpec = {
                 (
                     fadeIn(animationSpec = tween(NAV_TRANSITION_DURATION_MS)) +
