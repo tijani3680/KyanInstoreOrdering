@@ -56,5 +56,4 @@ fun ShoppingCart.asCheckoutPlan(): CartCheckoutPlan? {
     )
 }
 
-private fun CartLineItem.hasQuantityChanged(): Boolean =
-    initialServerQuantity?.compareTo(quantity) != 0
+private fun CartLineItem.hasQuantityChanged(): Boolean = initialServerQuantity?.compareTo(quantity) != 0

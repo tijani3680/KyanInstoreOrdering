@@ -19,11 +19,11 @@ import com.kyansoftco.instore.ordering.feature.login.impl.LoginMutation.SetServe
 import com.kyansoftco.instore.ordering.feature.login.impl.LoginMutation.SetUserData
 import com.kyansoftco.instore.ordering.feature.login.impl.LoginState.Init
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.net.URI
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import java.net.URI
-import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
@@ -33,10 +33,7 @@ class LoginViewModel @Inject constructor(
 
     override fun initialState(): LoginState = Init(deviceName = getDeviceInfo())
 
-    override fun handleAction(
-        action: LoginAction,
-        currentState: LoginState,
-    ): Flow<LoginMutation> = flow {
+    override fun handleAction(action: LoginAction, currentState: LoginState): Flow<LoginMutation> = flow {
         when (action) {
             LoadData -> {
                 userDataRepository.getUserData().collect { userData ->
@@ -98,38 +95,32 @@ class LoginViewModel @Inject constructor(
         emitEffect(ShowError(appException.toUiText()))
     }
 
-    private fun parseUrlInfo(url: String): ParsedServerUrl {
-        return try {
-            val formattedUrl = if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                "http://$url"
-            } else {
-                url
-            }
-
-            val uri = URI(formattedUrl)
-            val isHttps = uri.scheme?.equals("https", ignoreCase = true) == true
-            val host = uri.host ?: ""
-            val port = if (uri.port != -1) {
-                uri.port.toString()
-            } else if (isHttps) {
-                "443"
-            } else {
-                "80"
-            }
-
-            ParsedServerUrl(host = host, port = port, isHttps = isHttps)
-        } catch (e: Exception) {
-            ParsedServerUrl(host = "", port = "", isHttps = false)
+    private fun parseUrlInfo(url: String): ParsedServerUrl = try {
+        val formattedUrl = if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            "http://$url"
+        } else {
+            url
         }
+
+        val uri = URI(formattedUrl)
+        val isHttps = uri.scheme?.equals("https", ignoreCase = true) == true
+        val host = uri.host ?: ""
+        val port = if (uri.port != -1) {
+            uri.port.toString()
+        } else if (isHttps) {
+            "443"
+        } else {
+            "80"
+        }
+
+        ParsedServerUrl(host = host, port = port, isHttps = isHttps)
+    } catch (e: Exception) {
+        ParsedServerUrl(host = "", port = "", isHttps = false)
     }
 
     private fun String?.isNullByBlank(): Boolean = this.isNullOrEmpty() || this.isBlank()
 
-    private data class ParsedServerUrl(
-        val host: String,
-        val port: String,
-        val isHttps: Boolean,
-    )
+    private data class ParsedServerUrl(val host: String, val port: String, val isHttps: Boolean)
 
     private fun getDeviceInfo(): String {
         val manufacturer = Build.MANUFACTURER.lowercase()

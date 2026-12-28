@@ -6,22 +6,17 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
 import com.kyansoftco.instore.ordering.core.ui.util.toUiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
 
 @HiltViewModel
-class OrderDetailViewModel @Inject constructor(
-    private val orderCartRepository: OrderCartRepository,
-) :
+class OrderDetailViewModel @Inject constructor(private val orderCartRepository: OrderCartRepository) :
     BaseViewModel<OrderDetailState, OrderDetailAction, OrderDetailEffect, OrderDetailMutation>() {
 
     override fun initialState(): OrderDetailState = OrderDetailState.ShowOrderDetail()
 
-    override fun handleAction(
-        action: OrderDetailAction,
-        currentState: OrderDetailState,
-    ): Flow<OrderDetailMutation> = flow {
+    override fun handleAction(action: OrderDetailAction, currentState: OrderDetailState): Flow<OrderDetailMutation> = flow {
         when (action) {
             is OrderDetailAction.LoadOrderDetail -> loadOrderDetail(action.orderId)
             OrderDetailAction.CloseClicked -> emitEffect(OrderDetailEffect.CloseSheet)

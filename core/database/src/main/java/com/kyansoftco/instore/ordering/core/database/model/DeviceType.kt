@@ -8,7 +8,6 @@ enum class DeviceType(val value: Int) {
     ;
 
     companion object {
-        fun fromValue(value: Int): DeviceType =
-            entries.firstOrNull { it.value == value } ?: DeviceType.KIOSK
+        fun fromValue(value: Int): DeviceType = entries.firstOrNull { it.value == value } ?: DeviceType.KIOSK
     }
 }

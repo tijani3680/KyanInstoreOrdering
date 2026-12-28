@@ -8,9 +8,7 @@ import com.kyansoftco.instore.ordering.core.network.model.GeneralTraitDto
 import com.kyansoftco.instore.ordering.core.network.model.ProductResponseDto
 import java.math.BigDecimal
 
-internal fun ProductResponseDto.asExternalModel(
-    nowMillis: Long = System.currentTimeMillis(),
-): ProductModel = ProductModel(
+internal fun ProductResponseDto.asExternalModel(nowMillis: Long = System.currentTimeMillis()): ProductModel = ProductModel(
     itemId = itemId,
     barcode = barcode,
     itemName = name,

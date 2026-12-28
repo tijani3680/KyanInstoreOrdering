@@ -12,30 +12,24 @@ import java.math.BigDecimal
 class RoomConverters {
 
     @TypeConverter
-    fun fromBigDecimal(value: BigDecimal?): String? {
-        return value?.toPlainString()
-    }
+    fun fromBigDecimal(value: BigDecimal?): String? = value?.toPlainString()
 
     @TypeConverter
-    fun toBigDecimal(value: String?): BigDecimal? {
-        return value?.let { BigDecimal(it) } ?: BigDecimal.ZERO
-    }
+    fun toBigDecimal(value: String?): BigDecimal? = value?.let { BigDecimal(it) } ?: BigDecimal.ZERO
 
     // DeviceType
     @TypeConverter
     fun fromDeviceType(deviceType: DeviceType): String = deviceType.name
 
     @TypeConverter
-    fun toDeviceType(value: String): DeviceType =
-        runCatching { DeviceType.valueOf(value) }.getOrDefault(DeviceType.KIOSK)
+    fun toDeviceType(value: String): DeviceType = runCatching { DeviceType.valueOf(value) }.getOrDefault(DeviceType.KIOSK)
 
     // HardwareType
     @TypeConverter
     fun fromHardwareType(type: HardwareType): String = type.name
 
     @TypeConverter
-    fun toHardwareType(value: String): HardwareType =
-        runCatching { HardwareType.valueOf(value) }.getOrDefault(HardwareType.UNKNOWN)
+    fun toHardwareType(value: String): HardwareType = runCatching { HardwareType.valueOf(value) }.getOrDefault(HardwareType.UNKNOWN)
 
     // HardwareLocationType
     @TypeConverter
@@ -50,8 +44,7 @@ class RoomConverters {
     fun fromPosDeviceType(type: PosDeviceType): String = type.name
 
     @TypeConverter
-    fun toPosDeviceType(value: String): PosDeviceType =
-        runCatching { PosDeviceType.valueOf(value) }.getOrDefault(PosDeviceType.UNKNOWN)
+    fun toPosDeviceType(value: String): PosDeviceType = runCatching { PosDeviceType.valueOf(value) }.getOrDefault(PosDeviceType.UNKNOWN)
 
     // PosCommunicationProtocol
     @TypeConverter
@@ -69,6 +62,5 @@ class RoomConverters {
     fun fromCartItemSource(cartItemSource: CartItemSource): String = cartItemSource.name
 
     @TypeConverter
-    fun toCartItemSource(value: String): CartItemSource =
-        runCatching { CartItemSource.valueOf(value) }.getOrDefault(CartItemSource.LOCAL)
+    fun toCartItemSource(value: String): CartItemSource = runCatching { CartItemSource.valueOf(value) }.getOrDefault(CartItemSource.LOCAL)
 }

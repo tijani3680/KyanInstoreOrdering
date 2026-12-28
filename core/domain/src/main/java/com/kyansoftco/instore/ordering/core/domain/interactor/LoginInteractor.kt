@@ -12,8 +12,8 @@ class LoginInteractor @Inject constructor(
     private val userDataRepository: UserDataRepository,
     private val deviceConfigRepository: DeviceConfigRepository,
 ) {
-    suspend operator fun invoke(credentials: LoginCredentials): Result<UserSession> {
-        return authRepository.login(credentials).onSuccess { userSession ->
+    suspend operator fun invoke(credentials: LoginCredentials): Result<UserSession> =
+        authRepository.login(credentials).onSuccess { userSession ->
             userDataRepository.clearUserProfile()
 
             userDataRepository.saveTokens(
@@ -26,5 +26,4 @@ class LoginInteractor @Inject constructor(
 
             deviceConfigRepository.syncProfileConfig().getOrThrow()
         }
-    }
 }

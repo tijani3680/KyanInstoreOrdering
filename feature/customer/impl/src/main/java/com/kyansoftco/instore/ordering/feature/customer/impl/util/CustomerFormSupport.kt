@@ -41,21 +41,19 @@ internal fun rememberLocalizedNumberFormat(): NumberFormat {
  * transformation if the locale's digits are not single characters.
  */
 @Composable
-internal fun rememberLocalizedDigitsTransformation(numberFormat: NumberFormat): VisualTransformation {
-    return remember(numberFormat) {
-        val localizedDigits = (0..9).map { numberFormat.format(it) }
+internal fun rememberLocalizedDigitsTransformation(numberFormat: NumberFormat): VisualTransformation = remember(numberFormat) {
+    val localizedDigits = (0..9).map { numberFormat.format(it) }
 
-        if (localizedDigits.any { it.length != 1 }) {
-            VisualTransformation.None
-        } else {
-            VisualTransformation { text ->
-                val transformed = buildString {
-                    text.text.forEach { char ->
-                        append(if (char in '0'..'9') localizedDigits[char - '0'] else char.toString())
-                    }
+    if (localizedDigits.any { it.length != 1 }) {
+        VisualTransformation.None
+    } else {
+        VisualTransformation { text ->
+            val transformed = buildString {
+                text.text.forEach { char ->
+                    append(if (char in '0'..'9') localizedDigits[char - '0'] else char.toString())
                 }
-                TransformedText(AnnotatedString(transformed), OffsetMapping.Identity)
             }
+            TransformedText(AnnotatedString(transformed), OffsetMapping.Identity)
         }
     }
 }

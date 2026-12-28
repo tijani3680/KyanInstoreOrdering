@@ -106,11 +106,7 @@ fun CustomerScreen(
 }
 
 @Composable
-private fun CustomerContent(
-    uiState: CustomerState.Init,
-    onAction: (CustomerAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CustomerContent(uiState: CustomerState.Init, onAction: (CustomerAction) -> Unit, modifier: Modifier = Modifier) {
     RtlContent {
         Column(
             modifier = modifier
@@ -143,15 +139,10 @@ private fun CustomerContent(
 }
 
 @Composable
-private fun Modifier.contentWidth(): Modifier =
-    widthIn(max = LocalAppDimensions.current.maxContentWidth).fillMaxWidth()
+private fun Modifier.contentWidth(): Modifier = widthIn(max = LocalAppDimensions.current.maxContentWidth).fillMaxWidth()
 
 @Composable
-private fun CustomerBody(
-    uiState: CustomerState.Init,
-    onAction: (CustomerAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CustomerBody(uiState: CustomerState.Init, onAction: (CustomerAction) -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     Column(
@@ -238,10 +229,7 @@ private fun NotInSystemDivider(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CreateCustomerButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CreateCustomerButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -361,11 +349,7 @@ private fun CreateCustomerButton(
 }
 
 @Composable
-private fun CustomerBottomBar(
-    selectedCustomer: CustomerInfo?,
-    onContinueClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CustomerBottomBar(selectedCustomer: CustomerInfo?, onContinueClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     val buttonText = if (selectedCustomer != null) {
@@ -409,10 +393,7 @@ private fun CustomerBottomBar(
 }
 
 @Composable
-private fun CustomerDialogs(
-    uiState: CustomerState.Init,
-    onAction: (CustomerAction) -> Unit,
-) {
+private fun CustomerDialogs(uiState: CustomerState.Init, onAction: (CustomerAction) -> Unit) {
     val notFoundQuery = uiState.notFoundQuery
     val notFoundType = uiState.notFoundSearchType
     if (notFoundQuery != null && notFoundType != null) {

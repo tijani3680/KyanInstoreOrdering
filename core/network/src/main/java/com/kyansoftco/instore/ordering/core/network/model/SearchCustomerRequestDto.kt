@@ -14,7 +14,4 @@ data class SearchCustomerRequestDto(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PaginationDto(
-    @SerialName("pageNumber") val pageNumber: Int = 1,
-    @SerialName("pageSize") val pageSize: Int = 10,
-)
+data class PaginationDto(@SerialName("pageNumber") val pageNumber: Int = 1, @SerialName("pageSize") val pageSize: Int = 10)

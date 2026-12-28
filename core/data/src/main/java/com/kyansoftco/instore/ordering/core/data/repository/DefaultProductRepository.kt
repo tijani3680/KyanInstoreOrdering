@@ -7,9 +7,9 @@ import com.kyansoftco.instore.ordering.core.domain.api.ProductRepository
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
 import com.kyansoftco.instore.ordering.core.network.model.ItemByBarcodeRequestDto
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class DefaultProductRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,

@@ -19,7 +19,9 @@ internal enum class KnownApiError(val errorName: String) {
     UsernameOrPasswordIsIncorrect("AuthenticateDeviceCommandError.UsernameOrPasswordIsIncorrect"),
     OperatorDoesNotAssignedToTargetRetailStoreId("AuthenticateDeviceCommandError.OperatorDoesNotAssignedToTargetRetailStoreId"),
     LocalDateTimeIsDifferentWithServerDateTime("AuthenticateDeviceCommandError.LocalDateTimeIsDifferentWithServerDateTime"),
-    DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId("AuthenticateDeviceCommandError.DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId"),
+    DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId(
+        "AuthenticateDeviceCommandError.DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId",
+    ),
     DeviceIsNotActive("AuthenticateDeviceCommandError.DeviceIsNotActive"),
     DeviceSessionIsInvalid("AuthenticateDeviceCommandError.DeviceSessionIsInvalid"),
     RetailStoreDoesNotExists("AuthenticateDeviceCommandError.RetailStoreDoesNotExists"),
@@ -70,7 +72,6 @@ internal enum class KnownApiError(val errorName: String) {
     ;
 
     companion object {
-        fun fromErrorName(errorName: String?): KnownApiError? =
-            entries.firstOrNull { it.errorName == errorName }
+        fun fromErrorName(errorName: String?): KnownApiError? = entries.firstOrNull { it.errorName == errorName }
     }
 }

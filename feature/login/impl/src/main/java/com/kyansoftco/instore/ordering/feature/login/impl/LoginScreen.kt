@@ -110,11 +110,7 @@ private fun buildFullHost(host: String, isHttps: Boolean): String {
 // =============================================================================
 
 @Composable
-fun LoginScreen(
-    onLoginSuccess: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = hiltViewModel(),
-) {
+fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier, viewModel: LoginViewModel = hiltViewModel()) {
     val messageHostState = LocalKioskMessageHostState.current
     val scope = rememberCoroutineScope()
 
@@ -264,10 +260,7 @@ internal fun LoginContent(
  * وسط‌چین هم‌عرض کارت فرم).
  */
 @Composable
-private fun LoginHeader(
-    cardOverlap: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun LoginHeader(cardOverlap: Dp, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
 
     KyanBrandHeader(
@@ -514,12 +507,7 @@ private fun PortField(
 }
 
 @Composable
-private fun UsernameField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    textStyle: TextStyle,
-    modifier: Modifier = Modifier,
-) {
+private fun UsernameField(value: String, onValueChange: (String) -> Unit, textStyle: TextStyle, modifier: Modifier = Modifier) {
     val hint = stringResource(R.string.feature_login_api_username_placeholder)
     LtrContent {
         KyanFilledTextField(
@@ -537,12 +525,7 @@ private fun UsernameField(
 }
 
 @Composable
-private fun PasswordField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    textStyle: TextStyle,
-    modifier: Modifier = Modifier,
-) {
+private fun PasswordField(value: String, onValueChange: (String) -> Unit, textStyle: TextStyle, modifier: Modifier = Modifier) {
     var isPasswordVisible by remember { mutableStateOf(false) }
     val hint = stringResource(R.string.feature_login_api_password_placeholder)
     LtrContent {
@@ -612,11 +595,7 @@ private fun DeviceIdField(
  * Expanded/rotation state is local here so the arrow animation doesn't recompose the whole form.
  */
 @Composable
-private fun ProtocolSelector(
-    isHttps: Boolean,
-    onProtocolChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ProtocolSelector(isHttps: Boolean, onProtocolChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 
@@ -680,12 +659,7 @@ private fun ProtocolSelector(
 }
 
 @Composable
-private fun ProtocolDropdownMenu(
-    expanded: Boolean,
-    isHttps: Boolean,
-    onDismiss: () -> Unit,
-    onSelect: (Boolean) -> Unit,
-) {
+private fun ProtocolDropdownMenu(expanded: Boolean, isHttps: Boolean, onDismiss: () -> Unit, onSelect: (Boolean) -> Unit) {
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
@@ -704,11 +678,7 @@ private fun ProtocolDropdownMenu(
 }
 
 @Composable
-private fun ProtocolMenuItem(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun ProtocolMenuItem(label: String, isSelected: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
         text = {
             Text(

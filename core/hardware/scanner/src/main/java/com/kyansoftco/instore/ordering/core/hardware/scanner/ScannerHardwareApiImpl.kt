@@ -29,6 +29,11 @@ import com.kyansoftco.instore.ordering.core.hardware.scanner.drivers.GenericPdaB
 import com.kyansoftco.instore.ordering.core.hardware.scanner.drivers.Pm85ScannerManager
 import com.kyansoftco.instore.ordering.core.hardware.scanner.drivers.ZcsScannerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,11 +50,6 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
-import java.util.concurrent.Executor
-import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
-import javax.inject.Inject
-import javax.inject.Singleton
 
 // TEMP-DEBUG: حذف شود بعد از پیدا کردن مشکل.
 private const val DEBUG_TAG = "SCANDBG"
@@ -119,11 +119,7 @@ internal class ScannerHardwareApiImpl @Inject constructor(
     }
 
     @MainThread
-    override fun bindCameraPreview(
-        lifecycleOwner: LifecycleOwner,
-        previewView: PreviewView,
-        onBarcodeScanned: () -> Unit,
-    ) {
+    override fun bindCameraPreview(lifecycleOwner: LifecycleOwner, previewView: PreviewView, onBarcodeScanned: () -> Unit) {
         val requestId = ++latestBindRequestId
         Log.d(
             DEBUG_TAG,
@@ -201,17 +197,15 @@ internal class ScannerHardwareApiImpl @Inject constructor(
     /**
      * متد کمکی برای ساخت امن اسکنر بارکد جهت جلوگیری از کرش در صورت نبود Google Play Services
      */
-    private fun createBarcodeScannerSafely(): BarcodeScanner? {
-        return try {
-            BarcodeScanning.getClient(SCANNER_OPTIONS)
-        } catch (e: Exception) {
-            Log.e(
-                TAG,
-                "Failed to initialize ML Kit barcode scanner. Google Play Services might be missing.",
-                e,
-            )
-            null
-        }
+    private fun createBarcodeScannerSafely(): BarcodeScanner? = try {
+        BarcodeScanning.getClient(SCANNER_OPTIONS)
+    } catch (e: Exception) {
+        Log.e(
+            TAG,
+            "Failed to initialize ML Kit barcode scanner. Google Play Services might be missing.",
+            e,
+        )
+        null
     }
 
     /**

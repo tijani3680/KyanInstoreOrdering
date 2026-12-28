@@ -22,6 +22,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.Call.Factory
 import okhttp3.MediaType.Companion.toMediaType
@@ -29,8 +31,6 @@ import okhttp3.OkHttpClient
 import okhttp3.OkHttpClient.Builder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.util.concurrent.TimeUnit
-import javax.inject.Singleton
 
 private const val READ_TIMEOUT_MS = 8_000L
 private const val WRITE_TIMEOUT_MS = 8_000L
@@ -46,12 +46,11 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideNetworkJson(): Json =
-        Json {
-            ignoreUnknownKeys = true
-            encodeDefaults = true
-            explicitNulls = true
-        }
+    fun provideNetworkJson(): Json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        explicitNulls = true
+    }
 
     /**
      * Base OkHttpClient configured with default timeouts and debug loggers.
@@ -59,23 +58,20 @@ internal object NetworkModule {
     @Provides
     @Singleton
     @MainOkHttpClient
-    fun provideMainOkHttpClient(
-        networkInspectorInterceptor: NetworkInspectorInterceptor,
-    ): OkHttpClient =
-        Builder()
-            .retryOnConnectionFailure(true)
-            .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            .writeTimeout(WRITE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            .connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            .pingInterval(PING_INTERVAL_MS, TimeUnit.MILLISECONDS)
-            .apply {
-                if (BuildConfig.DEBUG) {
-                    addInterceptor(PlutoOkhttpInterceptor)
-                } else {
-                    addInterceptor(networkInspectorInterceptor)
-                }
+    fun provideMainOkHttpClient(networkInspectorInterceptor: NetworkInspectorInterceptor): OkHttpClient = Builder()
+        .retryOnConnectionFailure(true)
+        .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .writeTimeout(WRITE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .pingInterval(PING_INTERVAL_MS, TimeUnit.MILLISECONDS)
+        .apply {
+            if (BuildConfig.DEBUG) {
+                addInterceptor(PlutoOkhttpInterceptor)
+            } else {
+                addInterceptor(networkInspectorInterceptor)
             }
-            .build()
+        }
+        .build()
 
     /**
      * Unauthenticated OkHttpClient used for public endpoints (e.g. login, device config).
@@ -86,10 +82,9 @@ internal object NetworkModule {
     fun provideAnonymousOkHttpClient(
         @MainOkHttpClient okHttpClient: OkHttpClient,
         dynamicBaseUrlInterceptor: DynamicBaseUrlInterceptor,
-    ): OkHttpClient =
-        okHttpClient.newBuilder()
-            .addInterceptor(dynamicBaseUrlInterceptor)
-            .build()
+    ): OkHttpClient = okHttpClient.newBuilder()
+        .addInterceptor(dynamicBaseUrlInterceptor)
+        .build()
 
     /**
      * Authenticated OkHttpClient used for protected endpoints.
@@ -103,12 +98,11 @@ internal object NetworkModule {
         dynamicBaseUrlInterceptor: DynamicBaseUrlInterceptor,
         authInterceptor: AuthInterceptor,
         tokenExpiryInterceptor: TokenExpiryInterceptor,
-    ): OkHttpClient =
-        okHttpClient.newBuilder()
-            .addInterceptor(dynamicBaseUrlInterceptor)
-            .addInterceptor(authInterceptor)
-            .addInterceptor(tokenExpiryInterceptor)
-            .build()
+    ): OkHttpClient = okHttpClient.newBuilder()
+        .addInterceptor(dynamicBaseUrlInterceptor)
+        .addInterceptor(authInterceptor)
+        .addInterceptor(tokenExpiryInterceptor)
+        .build()
 
     /**
      * Retrofit instance for unauthenticated endpoints.
@@ -116,17 +110,13 @@ internal object NetworkModule {
     @Provides
     @Singleton
     @AnonymousApi
-    fun provideAnonymousRetrofit(
-        @AnonymousApi okHttpClient: OkHttpClient,
-        networkJson: Json,
-    ): Retrofit =
-        Retrofit.Builder()
-            .baseUrl(DUMMY_BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(
-                networkJson.asConverterFactory("application/json".toMediaType()),
-            )
-            .build()
+    fun provideAnonymousRetrofit(@AnonymousApi okHttpClient: OkHttpClient, networkJson: Json): Retrofit = Retrofit.Builder()
+        .baseUrl(DUMMY_BASE_URL)
+        .client(okHttpClient)
+        .addConverterFactory(
+            networkJson.asConverterFactory("application/json".toMediaType()),
+        )
+        .build()
 
     /**
      * Retrofit instance for authenticated endpoints.
@@ -134,41 +124,31 @@ internal object NetworkModule {
     @Provides
     @Singleton
     @AuthenticatedApi
-    fun provideAuthenticatedRetrofit(
-        @AuthenticatedApi okHttpClient: OkHttpClient,
-        networkJson: Json,
-    ): Retrofit =
-        Retrofit.Builder()
-            .baseUrl(DUMMY_BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(
-                networkJson.asConverterFactory("application/json".toMediaType()),
-            )
-            .build()
+    fun provideAuthenticatedRetrofit(@AuthenticatedApi okHttpClient: OkHttpClient, networkJson: Json): Retrofit = Retrofit.Builder()
+        .baseUrl(DUMMY_BASE_URL)
+        .client(okHttpClient)
+        .addConverterFactory(
+            networkJson.asConverterFactory("application/json".toMediaType()),
+        )
+        .build()
 
     /**
      * API service for authentication & public requests.
      */
     @Provides
     @Singleton
-    fun provideAuthRetrofitApi(
-        @AnonymousApi retrofit: Retrofit,
-    ): AuthRetrofitApi = retrofit.create(AuthRetrofitApi::class.java)
+    fun provideAuthRetrofitApi(@AnonymousApi retrofit: Retrofit): AuthRetrofitApi = retrofit.create(AuthRetrofitApi::class.java)
 
     /**
      * Main API service for app-wide authenticated requests.
      */
     @Provides
     @Singleton
-    fun provideCoreRetrofitApi(
-        @AuthenticatedApi retrofit: Retrofit,
-    ): CoreRetrofitApi = retrofit.create(CoreRetrofitApi::class.java)
+    fun provideCoreRetrofitApi(@AuthenticatedApi retrofit: Retrofit): CoreRetrofitApi = retrofit.create(CoreRetrofitApi::class.java)
 
     @Provides
     @Singleton
-    fun provideCallFactory(
-        @AuthenticatedApi okHttpClient: OkHttpClient,
-    ): Factory = okHttpClient
+    fun provideCallFactory(@AuthenticatedApi okHttpClient: OkHttpClient): Factory = okHttpClient
 
     @Provides
     @Singleton
@@ -176,18 +156,17 @@ internal object NetworkModule {
         okHttpCallFactory: Lazy<Factory>,
         imageUrlMapper: ImageUrlMapper,
         @ApplicationContext context: Context,
-    ): ImageLoader =
-        ImageLoader.Builder(context)
-            .callFactory { okHttpCallFactory.get() }
-            .components {
-                add(imageUrlMapper)
-                add(SvgDecoder.Factory())
+    ): ImageLoader = ImageLoader.Builder(context)
+        .callFactory { okHttpCallFactory.get() }
+        .components {
+            add(imageUrlMapper)
+            add(SvgDecoder.Factory())
+        }
+        .respectCacheHeaders(false)
+        .apply {
+            if (BuildConfig.DEBUG) {
+                logger(DebugLogger())
             }
-            .respectCacheHeaders(false)
-            .apply {
-                if (BuildConfig.DEBUG) {
-                    logger(DebugLogger())
-                }
-            }
-            .build()
+        }
+        .build()
 }

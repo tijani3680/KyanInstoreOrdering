@@ -12,8 +12,5 @@ internal interface AuthRetrofitApi {
     suspend fun healthCheck()
 
     @POST("/api/auth/authentication/device")
-    suspend fun login(
-        @Header("Accept-Language") acceptedLanguage: String = "fa-IR",
-        @Body request: LoginRequestDto,
-    ): LoginResponseDto
+    suspend fun login(@Header("Accept-Language") acceptedLanguage: String = "fa-IR", @Body request: LoginRequestDto): LoginResponseDto
 }

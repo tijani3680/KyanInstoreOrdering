@@ -5,8 +5,8 @@ import com.kyansoftco.instore.ordering.core.model.OrderDetails
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.WorkerDailyOrder
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
-import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.Flow
 
 interface OrderCartRepository {
 
@@ -21,11 +21,7 @@ interface OrderCartRepository {
 
     suspend fun addScannedProduct(customer: CustomerInfo, product: ProductModel): Result<Unit>
 
-    suspend fun adjustItemQuantity(
-        customer: CustomerInfo,
-        itemId: Long,
-        delta: BigDecimal,
-    ): Result<Unit>
+    suspend fun adjustItemQuantity(customer: CustomerInfo, itemId: Long, delta: BigDecimal): Result<Unit>
 
     suspend fun deleteItem(customer: CustomerInfo, itemId: Long): Result<Unit>
 

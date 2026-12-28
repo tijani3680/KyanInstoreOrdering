@@ -57,13 +57,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val DEFAULT_AUTO_DISMISS_MS = 4_500L
 
@@ -96,11 +96,7 @@ class KioskMessageHostState {
      * نه این‌که جدیدترین فوراً جایگزین قبلی شود.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    suspend fun showMessage(
-        text: String,
-        type: KioskMessageType = KioskMessageType.Info,
-        durationMs: Long = DEFAULT_AUTO_DISMISS_MS,
-    ) {
+    suspend fun showMessage(text: String, type: KioskMessageType = KioskMessageType.Info, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) {
         mutex.withLock {
             manualDismiss.tryReceive()
             currentMessage = KioskMessage(text, type, durationMs)
@@ -119,8 +115,7 @@ class KioskMessageHostState {
         }
     }
 
-    suspend fun showError(text: String, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) =
-        showMessage(text, KioskMessageType.Error, durationMs)
+    suspend fun showError(text: String, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) = showMessage(text, KioskMessageType.Error, durationMs)
 
     suspend fun showSuccess(text: String, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) =
         showMessage(text, KioskMessageType.Success, durationMs)
@@ -128,8 +123,7 @@ class KioskMessageHostState {
     suspend fun showWarning(text: String, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) =
         showMessage(text, KioskMessageType.Warning, durationMs)
 
-    suspend fun showInfo(text: String, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) =
-        showMessage(text, KioskMessageType.Info, durationMs)
+    suspend fun showInfo(text: String, durationMs: Long = DEFAULT_AUTO_DISMISS_MS) = showMessage(text, KioskMessageType.Info, durationMs)
 
     fun dismiss() {
         manualDismiss.trySend(Unit)
@@ -164,10 +158,7 @@ fun KioskMessageHost(
 }
 
 @Composable
-fun KyanMessageBanner(
-    hostState: KioskMessageHostState,
-    modifier: Modifier = Modifier,
-) {
+fun KyanMessageBanner(hostState: KioskMessageHostState, modifier: Modifier = Modifier) {
     val message = hostState.currentMessage
 
     // FIX: قبلاً `error?.let { ... }` مستقیم روی state فعلی بود، پس همان لحظه‌ای که
@@ -240,12 +231,7 @@ private fun rememberKyanMessageResponsiveSpec(): KyanMessageResponsiveSpec {
 }
 
 /** رنگ کادر/متن/آیکون و رنگ نوار پیشرفت، بر اساس [KioskMessageType]. */
-private data class KioskMessageVisuals(
-    val container: Color,
-    val onContainer: Color,
-    val progressAccent: Color,
-    val icon: ImageVector,
-)
+private data class KioskMessageVisuals(val container: Color, val onContainer: Color, val progressAccent: Color, val icon: ImageVector)
 
 @Composable
 private fun kioskMessageVisuals(type: KioskMessageType): KioskMessageVisuals {
@@ -283,11 +269,7 @@ private fun kioskMessageVisuals(type: KioskMessageType): KioskMessageVisuals {
 }
 
 @Composable
-private fun KioskMessageBannerContent(
-    message: KioskMessage,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun KioskMessageBannerContent(message: KioskMessage, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val shape: Shape = RoundedCornerShape(dimens.radiusMedium)
     val visuals = kioskMessageVisuals(message.type)

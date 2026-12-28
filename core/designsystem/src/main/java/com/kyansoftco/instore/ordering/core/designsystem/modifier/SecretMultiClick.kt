@@ -11,11 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 @Composable
-fun Modifier.detectSecretMultiClick(
-    requiredClicks: Int = 5,
-    timeWindowMillis: Long = 3000L,
-    onSecretTriggered: () -> Unit,
-): Modifier {
+fun Modifier.detectSecretMultiClick(requiredClicks: Int = 5, timeWindowMillis: Long = 3000L, onSecretTriggered: () -> Unit): Modifier {
     var clickCount by remember { mutableIntStateOf(0) }
     var lastClickTime by remember { mutableLongStateOf(0L) }
 

@@ -46,11 +46,7 @@ private val BUTTON_FONT_SIZE: TextUnit = 16.sp
 private val prettyJson = Json { prettyPrint = true }
 
 @Composable
-internal fun JsonSection(
-    title: String,
-    rawJson: String?,
-    modifier: Modifier = Modifier,
-) {
+internal fun JsonSection(title: String, rawJson: String?, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
 
     Column(
@@ -71,10 +67,7 @@ internal fun JsonSection(
 }
 
 @Composable
-internal fun JsonViewer(
-    rawJson: String?,
-    modifier: Modifier = Modifier,
-) {
+internal fun JsonViewer(rawJson: String?, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 
@@ -137,8 +130,7 @@ internal fun JsonViewer(
     }
 }
 
-private fun TextStyle.sized(size: TextUnit): TextStyle =
-    copy(fontSize = size, lineHeight = TextUnit.Unspecified)
+private fun TextStyle.sized(size: TextUnit): TextStyle = copy(fontSize = size, lineHeight = TextUnit.Unspecified)
 
 private fun formatJson(rawJson: String?): String {
     if (rawJson.isNullOrBlank()) return EMPTY_PLACEHOLDER

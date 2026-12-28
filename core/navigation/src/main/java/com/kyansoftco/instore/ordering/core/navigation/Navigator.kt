@@ -121,12 +121,7 @@ class Navigator(val state: NavigationState) {
      * رفتن به یک مقصد و پاک کردن صفحات قبلی پشته تا یک مقصد مشخص (شبیه به popUpTo).
      * پشته‌ی هدف (ساب‌استک تب فعلی یا پشته ریشه) به‌صورت هوشمند انتخاب می‌شود.
      */
-    fun navigateAndPopUpTo(
-        key: NavKey,
-        popUpToKey: NavKey?,
-        inclusive: Boolean = false,
-        isFullScreen: Boolean? = null,
-    ) {
+    fun navigateAndPopUpTo(key: NavKey, popUpToKey: NavKey?, inclusive: Boolean = false, isFullScreen: Boolean? = null) {
         val targetStack = getTargetStack(resolveFullScreen(key, isFullScreen)) ?: return
 
         if (popUpToKey == null) {
@@ -232,19 +227,15 @@ class Navigator(val state: NavigationState) {
     }
 
     /** آیا کاربر هنوز در پشته ریشه است و به سیستم تب‌ها وارد نشده (مثلاً در Onboarding)؟ */
-    private fun isAtRootLevel(): Boolean =
-        state.currentRootKey !in state.tabKeys && state.currentRootKey != state.tabStartKey
+    private fun isAtRootLevel(): Boolean = state.currentRootKey !in state.tabKeys && state.currentRootKey != state.tabStartKey
 
     /** override صریحِ فراخواننده اولویت دارد؛ در غیر این صورت کلیدهای [FullScreenNavKey] تمام‌صفحه‌اند. */
-    private fun resolveFullScreen(key: NavKey, isFullScreen: Boolean?): Boolean =
-        isFullScreen ?: (key is FullScreenNavKey)
+    private fun resolveFullScreen(key: NavKey, isFullScreen: Boolean?): Boolean = isFullScreen ?: (key is FullScreenNavKey)
 
     /** تابع کمکیِ داخلی برای بازگرداندن پشته‌ی فعال بر اساس موقعیت کاربر. */
-    private fun getTargetStack(isFullScreen: Boolean): NavBackStack<NavKey>? {
-        return if (isFullScreen || isAtRootLevel()) {
-            state.rootStack
-        } else {
-            state.currentSubStack
-        }
+    private fun getTargetStack(isFullScreen: Boolean): NavBackStack<NavKey>? = if (isFullScreen || isAtRootLevel()) {
+        state.rootStack
+    } else {
+        state.currentSubStack
     }
 }

@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import com.kyansoftco.instore.ordering.core.designsystem.component.ThemePreviews
 import com.kyansoftco.instore.ordering.core.designsystem.theme.BrandPrimaryLight
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
-import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 
 // نسبت‌ها نسبت به شعاع آواتار / دایره‌ی داخلی
 private const val AVATAR_GAP_RADIUS_FRACTION = 0.9f

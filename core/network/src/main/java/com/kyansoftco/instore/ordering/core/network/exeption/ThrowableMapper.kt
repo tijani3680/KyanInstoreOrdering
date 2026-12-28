@@ -4,19 +4,18 @@ import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationExc
 import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationException.NoInternet
 import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationException.Timeout
 import com.kyansoftco.instore.ordering.core.network.exeption.NetworkOperationException.Unexpected
-import kotlinx.serialization.json.Json
-import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import kotlinx.serialization.json.Json
+import retrofit2.HttpException
 
-internal fun Throwable.asNetworkOperationException(json: Json): NetworkOperationException =
-    when (this) {
-        is NetworkOperationException -> this
-        is SocketTimeoutException -> Timeout(this)
-        is HttpException -> toNetworkHttpException(json)
-        is IOException -> NoInternet(this)
-        else -> Unexpected(this)
-    }
+internal fun Throwable.asNetworkOperationException(json: Json): NetworkOperationException = when (this) {
+    is NetworkOperationException -> this
+    is SocketTimeoutException -> Timeout(this)
+    is HttpException -> toNetworkHttpException(json)
+    is IOException -> NoInternet(this)
+    else -> Unexpected(this)
+}
 
 /**
  * Per the backend contract, only 400 responses carry the {errorName, errorMessage, errorObject}
@@ -34,10 +33,7 @@ private fun HttpException.parseErrorName(json: Json): String? {
     return runCatching { json.decodeFromString<NetworkExceptionDto>(body) }.getOrNull()?.errorName
 }
 
-internal suspend inline fun <T> runNetworkCatching(
-    json: Json,
-    crossinline block: suspend () -> T,
-): Result<T> = try {
+internal suspend inline fun <T> runNetworkCatching(json: Json, crossinline block: suspend () -> T): Result<T> = try {
     Result.success(block())
 } catch (throwable: Throwable) {
     Result.failure(throwable.asNetworkOperationException(json))

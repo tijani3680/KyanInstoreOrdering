@@ -24,11 +24,7 @@ interface ScannerHardwareApi {
      *
      * @param onBarcodeScanned invoked on the main thread, once per session.
      */
-    fun bindCameraPreview(
-        lifecycleOwner: LifecycleOwner,
-        previewView: PreviewView,
-        onBarcodeScanned: () -> Unit,
-    )
+    fun bindCameraPreview(lifecycleOwner: LifecycleOwner, previewView: PreviewView, onBarcodeScanned: () -> Unit)
 
     /** Releases the active scan session (if any). Safe to call multiple times. Main thread only. */
     @MainThread

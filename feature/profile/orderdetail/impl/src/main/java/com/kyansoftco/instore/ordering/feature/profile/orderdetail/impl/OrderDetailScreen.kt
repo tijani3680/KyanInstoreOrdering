@@ -58,8 +58,8 @@ import com.kyansoftco.instore.ordering.core.ui.base.BaseScreen
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.core.ui.util.JalaliCalendarConverter
 import com.kyansoftco.instore.ordering.core.ui.util.toCleanString
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import kotlinx.coroutines.launch
 
 private const val BORDER_ALPHA = 0.5f
 private const val TINT_ALPHA = 0.08f
@@ -76,8 +76,7 @@ private const val QUANTITY_BORDER_ALPHA = 0.3f
 // =============================================================================
 
 /** تاریخ شمسی از epoch millis با مبدل مشترک پروژه. */
-private fun formatDateTime(millis: Long): String =
-    JalaliCalendarConverter.formatJalaliTimestamp(millis)
+private fun formatDateTime(millis: Long): String = JalaliCalendarConverter.formatJalaliTimestamp(millis)
 
 // =============================================================================
 // SCREEN
@@ -157,10 +156,7 @@ private fun LoadingContent(minHeight: Dp) {
 }
 
 @Composable
-private fun ErrorContent(
-    padding: Dp,
-    onRetry: () -> Unit,
-) {
+private fun ErrorContent(padding: Dp, onRetry: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -172,11 +168,7 @@ private fun ErrorContent(
 }
 
 @Composable
-private fun OrderDetailSheetContent(
-    detail: OrderDetails,
-    onCloseClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun OrderDetailSheetContent(detail: OrderDetails, onCloseClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val ownLines = remember(detail) { detail.ownLines }
     val otherLines = remember(detail) { detail.otherSellersLines }
@@ -457,13 +449,7 @@ private fun InfoRow(label: String, value: String) {
 // =============================================================================
 
 @Composable
-private fun OrderItemsGroup(
-    title: String,
-    badgeText: String,
-    lines: List<OrderDetailsLine>,
-    accent: Color,
-    showWorker: Boolean = false,
-) {
+private fun OrderItemsGroup(title: String, badgeText: String, lines: List<OrderDetailsLine>, accent: Color, showWorker: Boolean = false) {
     val dimens = KyanTheme.dimens
     val colors = KyanTheme.colors
     val shape = remember(dimens.radiusLarge) { RoundedCornerShape(dimens.radiusLarge) }
@@ -512,11 +498,7 @@ private fun OrderItemsGroup(
 }
 
 @Composable
-private fun OrderLineRow(
-    line: OrderDetailsLine,
-    showWorker: Boolean,
-    accent: Color,
-) {
+private fun OrderLineRow(line: OrderDetailsLine, showWorker: Boolean, accent: Color) {
     val dimens = KyanTheme.dimens
     val colors = KyanTheme.colors
     val typography = KyanTheme.typography
@@ -617,11 +599,7 @@ private fun OrderLineRow(
 }
 
 @Composable
-private fun QuantityBadge(
-    quantity: BigDecimal,
-    accent: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun QuantityBadge(quantity: BigDecimal, accent: Color, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val typography = KyanTheme.typography
     val shape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
@@ -713,11 +691,7 @@ private fun OrderFinancialSummaryCard(detail: OrderDetails) {
 // =============================================================================
 
 @Composable
-private fun Pill(
-    containerColor: Color,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+private fun Pill(containerColor: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val dimens = KyanTheme.dimens
 
     Box(
@@ -732,11 +706,7 @@ private fun Pill(
 }
 
 @Composable
-private fun CountCircle(
-    count: Int,
-    accent: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun CountCircle(count: Int, accent: Color, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
 
     Box(
@@ -758,13 +728,7 @@ private fun CountCircle(
 }
 
 @Composable
-private fun OrderMarqueeText(
-    text: String,
-    style: TextStyle,
-    color: Color,
-    modifier: Modifier = Modifier,
-    fontWeight: FontWeight? = null,
-) {
+private fun OrderMarqueeText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, fontWeight: FontWeight? = null) {
     KyanMarqueeText(
         text = text,
         style = style,

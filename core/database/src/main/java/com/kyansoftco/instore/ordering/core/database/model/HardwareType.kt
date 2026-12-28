@@ -7,7 +7,6 @@ enum class HardwareType(val value: Int) {
     ;
 
     companion object {
-        fun fromValue(value: Int): HardwareType =
-            entries.firstOrNull { it.value == value } ?: UNKNOWN
+        fun fromValue(value: Int): HardwareType = entries.firstOrNull { it.value == value } ?: UNKNOWN
     }
 }

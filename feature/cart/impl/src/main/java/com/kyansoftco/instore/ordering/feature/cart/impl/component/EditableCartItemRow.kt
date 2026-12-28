@@ -227,11 +227,7 @@ private fun serverBackground(colorScheme: ColorScheme): Brush = Brush.horizontal
  * Draws the row background and, when [accent] is set, a thin bar on the start edge
  * (right in RTL, left in LTR) in one pass.
  */
-private fun Modifier.statusDecoration(
-    background: Brush,
-    accent: Color?,
-    accentWidth: Dp,
-): Modifier = drawBehind {
+private fun Modifier.statusDecoration(background: Brush, accent: Color?, accentWidth: Dp): Modifier = drawBehind {
     drawRect(brush = background)
     if (accent != null) {
         val barWidth = accentWidth.toPx()
@@ -287,11 +283,7 @@ private fun CartItemHeader(
 }
 
 @Composable
-private fun CartItemName(
-    name: String,
-    isDeleted: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun CartItemName(name: String, isDeleted: Boolean, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
     val baseStyle = LocalAppTypography.current.titleSmall
     val nameStyle = remember(baseStyle, isDeleted) {
@@ -309,12 +301,7 @@ private fun CartItemName(
 
 /** Status badge with the barcode tag next to it; wraps below the badge only when there is no room. */
 @Composable
-private fun CartItemMeta(
-    style: StatusStyle,
-    barcode: String?,
-    isDeleted: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun CartItemMeta(style: StatusStyle, barcode: String?, isDeleted: Boolean, modifier: Modifier = Modifier) {
     val badge = @Composable {
         StatusBadge(
             text = stringResource(style.labelRes),
@@ -425,11 +412,7 @@ private fun AdaptiveTwoSlotLayout(
 }
 
 @Composable
-private fun CartItemDates(
-    createdDateLabel: String?,
-    updatedDateLabel: String?,
-    modifier: Modifier = Modifier,
-) {
+private fun CartItemDates(createdDateLabel: String?, updatedDateLabel: String?, modifier: Modifier = Modifier) {
     if (createdDateLabel == null && updatedDateLabel == null) return
 
     val dimens = LocalAppDimensions.current
@@ -505,10 +488,7 @@ private fun ActionIconButton(
 
 /** Soft-red round trash button at the end of the header, as big as the touch target. */
 @Composable
-private fun DeleteItemButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun DeleteItemButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
     ActionIconButton(
         icon = AppIcons.DeleteOutline,
@@ -523,10 +503,7 @@ private fun DeleteItemButton(
 
 /** Icon-only round restore button that takes the exact slot of [DeleteItemButton] when a line is soft-deleted. */
 @Composable
-private fun RestoreItemButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun RestoreItemButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
     ActionIconButton(
         icon = AppIcons.Refresh,
@@ -544,10 +521,7 @@ private fun RestoreItemButton(
 // =============================================================================
 
 @Composable
-private fun CartItemPrice(
-    item: CartLineItem,
-    modifier: Modifier = Modifier,
-) {
+private fun CartItemPrice(item: CartLineItem, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
     val typography = LocalAppTypography.current
 
@@ -607,12 +581,7 @@ internal fun CartSoftDivider(modifier: Modifier = Modifier) {
 
 /** Pill with a small colored dot and the status text (one line, ellipsized when too long). */
 @Composable
-internal fun StatusBadge(
-    text: String,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier,
-) {
+internal fun StatusBadge(text: String, containerColor: Color, contentColor: Color, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     KyanCard(
@@ -654,10 +623,7 @@ internal fun StatusBadge(
 // =============================================================================
 
 @Composable
-private fun RowPreviewContainer(
-    item: CartLineItem,
-    modifier: Modifier = Modifier,
-) {
+private fun RowPreviewContainer(item: CartLineItem, modifier: Modifier = Modifier) {
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Box(

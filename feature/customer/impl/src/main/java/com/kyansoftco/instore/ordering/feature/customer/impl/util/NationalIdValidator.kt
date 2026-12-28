@@ -55,8 +55,7 @@ internal object NationalIdValidator {
     }
 
     /** Converts Persian/Arabic-Indic digits to Latin, drops non-digits and caps to [LENGTH]. */
-    fun sanitize(input: String): String =
-        input.toLatinDigits().filter { it in '0'..'9' }.take(LENGTH)
+    fun sanitize(input: String): String = input.toLatinDigits().filter { it in '0'..'9' }.take(LENGTH)
 
     /**
      * Canonical 10-digit form of [input]: sanitized, and codes of [MIN_LENGTH]..9 digits are

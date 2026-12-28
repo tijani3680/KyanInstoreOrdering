@@ -107,6 +107,7 @@ internal fun MainContent(
             transitionSpec = {
                 (
                     fadeIn(animationSpec = tween(NAV_TRANSITION_DURATION_MS)) +
+
                         slideInHorizontally(
                             animationSpec = tween(NAV_TRANSITION_DURATION_MS),
                             initialOffsetX = { fullWidth -> fullWidth / 10 },

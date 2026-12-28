@@ -85,17 +85,13 @@ data class ShoppingCart(
 }
 
 /** Grouping key; percents are normalized so that 9 and 9.0 are the same rate. */
-private data class TaxRateKey(
-    val taxPercent: BigDecimal,
-    val chargePercent: BigDecimal,
-) {
+private data class TaxRateKey(val taxPercent: BigDecimal, val chargePercent: BigDecimal) {
     companion object {
         fun of(taxPercent: BigDecimal, chargePercent: BigDecimal) = TaxRateKey(
             taxPercent = taxPercent.normalized(),
             chargePercent = chargePercent.normalized(),
         )
 
-        private fun BigDecimal.normalized(): BigDecimal =
-            if (signum() == 0) BigDecimal.ZERO else stripTrailingZeros()
+        private fun BigDecimal.normalized(): BigDecimal = if (signum() == 0) BigDecimal.ZERO else stripTrailingZeros()
     }
 }

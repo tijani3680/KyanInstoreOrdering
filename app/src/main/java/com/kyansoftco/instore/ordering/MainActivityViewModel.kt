@@ -14,6 +14,7 @@ import com.kyansoftco.instore.ordering.feature.cart.api.OrderCartNavKey
 import com.kyansoftco.instore.ordering.feature.login.api.LoginNavKey
 import com.kyansoftco.instore.ordering.feature.profile.api.ProfileNavKey
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,7 +28,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
@@ -79,8 +79,7 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
-    private suspend fun resolveActiveCustomerArgs(): CustomerInfoArgs? =
-        orderCartRepository.getLatestActiveCart()?.customer?.asNavArgs()
+    private suspend fun resolveActiveCustomerArgs(): CustomerInfoArgs? = orderCartRepository.getLatestActiveCart()?.customer?.asNavArgs()
 
     private fun observeTokenExpiry() {
         viewModelScope.launch {

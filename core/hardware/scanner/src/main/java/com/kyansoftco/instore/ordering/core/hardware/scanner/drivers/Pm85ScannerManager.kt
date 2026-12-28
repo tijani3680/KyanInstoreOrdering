@@ -13,11 +13,11 @@ import device.common.DecodeResult
 import device.common.DecodeStateCallback
 import device.common.ScanConst
 import device.sdk.ScanManager
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private const val TAG = "Pm85ScannerManager"
 private const val FAILED_BARCODE_MSG = "READ_FAIL"
@@ -33,9 +33,7 @@ private const val FAILED_BARCODE_MSG = "READ_FAIL"
  * service after the screen locks/unlocks.
  */
 @Singleton
-internal class Pm85ScannerManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
+internal class Pm85ScannerManager @Inject constructor(@param:ApplicationContext private val context: Context) {
 
     private companion object {
         const val BROADCAST_RESULT_TYPE = ScanConst.ResultType.DCD_RESULT_USERMSG
@@ -149,11 +147,7 @@ internal class Pm85ScannerManager @Inject constructor(
     }
 
     /** Registers the broadcast receiver + decode-state callback, and switches to broadcast result mode. */
-    private fun registerScanCallbacks(
-        activeScanner: ScanManager?,
-        receiver: BroadcastReceiver,
-        stateCallback: DecodeStateCallback,
-    ) {
+    private fun registerScanCallbacks(activeScanner: ScanManager?, receiver: BroadcastReceiver, stateCallback: DecodeStateCallback) {
         if (!isScanReceiverRegistered) {
             val filter = IntentFilter().apply {
                 addAction(ScanConst.INTENT_USERMSG)
@@ -201,11 +195,7 @@ internal class Pm85ScannerManager @Inject constructor(
      * Extracts a cleaned barcode from a scanner broadcast.
      * Returns null for failed reads, unrelated actions, empty results, or if reading throws.
      */
-    private fun readBarcode(
-        scanner: ScanManager,
-        decodeResult: DecodeResult,
-        intent: Intent,
-    ): String? = try {
+    private fun readBarcode(scanner: ScanManager, decodeResult: DecodeResult, intent: Intent): String? = try {
         val rawResult = when (intent.action) {
             ScanConst.INTENT_USERMSG -> {
                 scanner.aDecodeGetResult(decodeResult.recycle())
@@ -229,6 +219,5 @@ internal class Pm85ScannerManager @Inject constructor(
         null
     }
 
-    private fun String.sanitizeBarcode(): String =
-        filterNot { it == '\r' || it == '\n' || it == '\t' }.trim()
+    private fun String.sanitizeBarcode(): String = filterNot { it == '\r' || it == '\n' || it == '\t' }.trim()
 }

@@ -8,9 +8,7 @@ import androidx.compose.ui.res.painterResource
 import com.kyansoftco.instore.ordering.core.designsystem.R.drawable
 
 @Composable
-fun KyanLogo(
-    modifier: Modifier = Modifier,
-) {
+fun KyanLogo(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(drawable.core_designsystem_kyan_logo_white),
         contentDescription = null,

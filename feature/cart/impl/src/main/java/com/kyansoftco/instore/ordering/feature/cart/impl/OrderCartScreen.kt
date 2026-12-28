@@ -95,12 +95,12 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScan
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.ScannedProductCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.ServerSyncErrorStage
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.cartCardSection
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val ORDER_CART_STEP_INDEX = 1
 private const val MIN_EMPTY_STAGE_RATIO = 0.22f
@@ -578,10 +578,7 @@ private fun <T : Any> rememberLastNonNull(value: T?): T? {
 }
 
 @Composable
-private fun CameraPermissionDialog(
-    onDismiss: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
+private fun CameraPermissionDialog(onDismiss: () -> Unit, onOpenSettings: () -> Unit) {
     RtlContent {
         AlertDialog(
             onDismissRequest = onDismiss,

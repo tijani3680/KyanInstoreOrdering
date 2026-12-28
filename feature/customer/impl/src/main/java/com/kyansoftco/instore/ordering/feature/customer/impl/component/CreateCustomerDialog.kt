@@ -485,11 +485,7 @@ private fun CreateCustomerDialogContent(
 
 /** Orange icon tile + title/subtitle at the start, close button at the end. */
 @Composable
-private fun CreateCustomerHeader(
-    onCloseClick: () -> Unit,
-    closeEnabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun CreateCustomerHeader(onCloseClick: () -> Unit, closeEnabled: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -560,11 +556,7 @@ private fun HeaderDivider(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DialogCloseButton(
-    onClick: () -> Unit,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun DialogCloseButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val shape = RoundedCornerShape(dimens.radiusMedium)
 
@@ -639,11 +631,7 @@ private fun CreateCustomerActions(
 }
 
 @Composable
-private fun ConfirmButton(
-    isSubmitting: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ConfirmButton(isSubmitting: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     KyanButton(
         onClick = onClick,
         modifier = modifier,
@@ -660,11 +648,7 @@ private fun ConfirmButton(
 }
 
 @Composable
-private fun CancelButton(
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CancelButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     KyanOutlinedButton(
         onClick = onClick,
         modifier = modifier,
@@ -739,10 +723,7 @@ private fun FormTextField(
 }
 
 @Composable
-private fun FieldFeedbackRow(
-    feedback: FieldFeedback,
-    modifier: Modifier = Modifier,
-) {
+private fun FieldFeedbackRow(feedback: FieldFeedback, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme

@@ -13,21 +13,16 @@ import com.kyansoftco.instore.ordering.feature.inspector.impl.InspectorMutation.
 import com.kyansoftco.instore.ordering.feature.inspector.impl.InspectorMutation.ToggleCrashExpanded
 import com.kyansoftco.instore.ordering.feature.inspector.impl.InspectorMutation.ToggleNetworkExpanded
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
 
 @HiltViewModel
-class InspectorViewModel @Inject constructor(
-    private val inspectorRepository: InspectorRepository,
-) :
+class InspectorViewModel @Inject constructor(private val inspectorRepository: InspectorRepository) :
     BaseViewModel<InspectorState, InspectorAction, InspectorEffect, InspectorMutation>() {
     override fun initialState(): InspectorState = InspectorState.Init()
-    override fun handleAction(
-        action: InspectorAction,
-        currentState: InspectorState,
-    ): Flow<InspectorMutation> = flow {
+    override fun handleAction(action: InspectorAction, currentState: InspectorState): Flow<InspectorMutation> = flow {
         when (action) {
             Init -> combine(
                 inspectorRepository.getNetworkLogs(),

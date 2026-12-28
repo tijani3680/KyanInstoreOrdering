@@ -8,9 +8,7 @@ import com.kyansoftco.instore.ordering.core.navigation.NavigationState
 import com.kyansoftco.instore.ordering.core.navigation.rememberNavigationState
 
 @Composable
-fun rememberMainAppState(
-    rootStartKey: NavKey,
-): MainAppState {
+fun rememberMainAppState(rootStartKey: NavKey): MainAppState {
     val navigationState = rememberNavigationState(
         rootStartKey = rootStartKey,
         tabStartKey = rootStartKey,

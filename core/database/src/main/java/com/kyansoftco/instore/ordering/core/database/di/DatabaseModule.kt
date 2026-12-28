@@ -15,9 +15,7 @@ import javax.inject.Singleton
 internal object DatabaseModule {
     @Provides
     @Singleton
-    fun providesSampleDatabase(
-        @ApplicationContext context: Context,
-    ): AppDatabase {
+    fun providesSampleDatabase(@ApplicationContext context: Context): AppDatabase {
         // 1. Build the database instance
         val database = Room.databaseBuilder(
             context,

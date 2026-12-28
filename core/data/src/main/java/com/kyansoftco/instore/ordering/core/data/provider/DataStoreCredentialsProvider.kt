@@ -2,14 +2,11 @@ package com.kyansoftco.instore.ordering.core.data.provider
 
 import com.kyansoftco.instore.ordering.core.datastore.PreferencesDataSource
 import com.kyansoftco.instore.ordering.core.network.NetworkCredentialsProvider
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-class DataStoreCredentialsProvider @Inject constructor(
-    preferencesDataSource: PreferencesDataSource,
-) : NetworkCredentialsProvider {
+class DataStoreCredentialsProvider @Inject constructor(preferencesDataSource: PreferencesDataSource) : NetworkCredentialsProvider {
 
     override val serverBaseUrl: Flow<String?> =
         preferencesDataSource.userData.map { it.serverBaseUrl }

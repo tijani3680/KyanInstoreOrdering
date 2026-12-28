@@ -242,11 +242,7 @@ fun KyanElevatedCard(
 }
 
 /** سایه‌ی رنگی؛ اگر [color] برابر null باشد هیچ تغییری روی Modifier اعمال نمی‌شود. */
-private fun Modifier.coloredShadow(
-    color: Color?,
-    elevation: Dp,
-    shape: Shape,
-): Modifier = if (color == null) {
+private fun Modifier.coloredShadow(color: Color?, elevation: Dp, shape: Shape): Modifier = if (color == null) {
     this
 } else {
     shadow(
@@ -258,10 +254,7 @@ private fun Modifier.coloredShadow(
     )
 }
 
-private fun Modifier.withBorder(
-    border: BorderStroke?,
-    shape: Shape,
-): Modifier = if (border != null) border(border, shape) else this
+private fun Modifier.withBorder(border: BorderStroke?, shape: Shape): Modifier = if (border != null) border(border, shape) else this
 
 // =============================================================================
 // 4. DEFAULTS & CONFIGURATIONS
@@ -274,58 +267,48 @@ object KioskCardDefaults {
         get() = RoundedCornerShape(KyanTheme.dimens.paddingMedium)
 
     @Composable
-    fun cardColors(): CardColors {
-        return CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.38f),
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-        )
-    }
+    fun cardColors(): CardColors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.38f),
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    )
 
     @Composable
-    fun cardElevation(): CardElevation {
-        return CardDefaults.cardElevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 2.dp,
-            focusedElevation = 2.dp,
-            hoveredElevation = 1.dp,
-            draggedElevation = 4.dp,
-            disabledElevation = 0.dp,
-        )
-    }
+    fun cardElevation(): CardElevation = CardDefaults.cardElevation(
+        defaultElevation = 0.dp,
+        pressedElevation = 2.dp,
+        focusedElevation = 2.dp,
+        hoveredElevation = 1.dp,
+        draggedElevation = 4.dp,
+        disabledElevation = 0.dp,
+    )
 
     @Composable
-    fun outlinedCardColors(): CardColors {
-        return CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-        )
-    }
+    fun outlinedCardColors(): CardColors = CardDefaults.outlinedCardColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    )
 
     @Composable
-    fun outlinedCardBorder(enabled: Boolean = true): BorderStroke {
-        return BorderStroke(
-            width = 1.dp,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.outline
-            } else {
-                MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
-            },
-        )
-    }
+    fun outlinedCardBorder(enabled: Boolean = true): BorderStroke = BorderStroke(
+        width = 1.dp,
+        color = if (enabled) {
+            MaterialTheme.colorScheme.outline
+        } else {
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
+        },
+    )
 
     @Composable
-    fun elevatedCardColors(): CardColors {
-        return CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-        )
-    }
+    fun elevatedCardColors(): CardColors = CardDefaults.elevatedCardColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    )
 
     @Composable
     fun elevatedCardElevation(): CardElevation {
@@ -342,16 +325,14 @@ object KioskCardDefaults {
 
     /** Elevation صفر برای زمانی که سایه‌ی رنگی جداگانه با Modifier.shadow رسم می‌شود. */
     @Composable
-    fun flatElevatedCardElevation(): CardElevation {
-        return CardDefaults.elevatedCardElevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp,
-            focusedElevation = 0.dp,
-            hoveredElevation = 0.dp,
-            draggedElevation = 0.dp,
-            disabledElevation = 0.dp,
-        )
-    }
+    fun flatElevatedCardElevation(): CardElevation = CardDefaults.elevatedCardElevation(
+        defaultElevation = 0.dp,
+        pressedElevation = 0.dp,
+        focusedElevation = 0.dp,
+        hoveredElevation = 0.dp,
+        draggedElevation = 0.dp,
+        disabledElevation = 0.dp,
+    )
 }
 
 // =============================================================================

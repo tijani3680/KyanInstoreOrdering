@@ -11,7 +11,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 internal abstract class DatabaseTransactionModule {
     @Binds
-    abstract fun bindDatabaseTransactionRunner(
-        impl: DatabaseTransactionRunnerImpl,
-    ): DatabaseTransactionRunner
+    abstract fun bindDatabaseTransactionRunner(impl: DatabaseTransactionRunnerImpl): DatabaseTransactionRunner
 }

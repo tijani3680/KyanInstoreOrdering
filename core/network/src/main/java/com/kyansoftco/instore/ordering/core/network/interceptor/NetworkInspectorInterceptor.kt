@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.core.network.interceptor
 
 import com.kyansoftco.instore.ordering.core.network.NetworkLogCallbackProvider
+import javax.inject.Inject
 import okhttp3.Interceptor
 import okhttp3.Interceptor.Chain
 import okhttp3.MediaType
@@ -8,16 +9,13 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.Response
 import okio.Buffer
-import javax.inject.Inject
 
 /** Bodies larger than this are not read for the log, and a logged response is cut at this size. */
 private const val MAX_BODY_BYTES = 1L * 1024 * 1024 // 1 MB
 
 private const val TRUNCATED_SUFFIX = "\n…[truncated]"
 
-internal class NetworkInspectorInterceptor @Inject constructor(
-    private val logCallback: NetworkLogCallbackProvider?,
-) : Interceptor {
+internal class NetworkInspectorInterceptor @Inject constructor(private val logCallback: NetworkLogCallbackProvider?) : Interceptor {
 
     override fun intercept(chain: Chain): Response {
         // No callback (e.g. release build): do nothing, and don't buffer any body.
@@ -48,12 +46,7 @@ internal class NetworkInspectorInterceptor @Inject constructor(
     }
 }
 
-private fun NetworkLogCallbackProvider.capture(
-    request: Request,
-    requestBody: String?,
-    responseBody: String,
-    statusCode: Int,
-) {
+private fun NetworkLogCallbackProvider.capture(request: Request, requestBody: String?, responseBody: String, statusCode: Int) {
     try {
         val rawPath =
             request.url.encodedPath // مثلاً: /api/ems/device/validate-device-date-time/2026-11-03T18:58:42

@@ -2,9 +2,9 @@ package com.kyansoftco.instore.ordering.core.network.model
 
 import android.annotation.SuppressLint
 import com.kyansoftco.instore.ordering.core.network.util.BigDecimalSerializer
+import java.math.BigDecimal
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import java.math.BigDecimal
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

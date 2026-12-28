@@ -9,12 +9,12 @@ import com.kyansoftco.instore.ordering.core.domain.api.UserDataRepository
 import com.kyansoftco.instore.ordering.core.model.UserData
 import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.network.TokenExpiryNotifier
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class DefaultUserDataRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -27,13 +27,12 @@ internal class DefaultUserDataRepository @Inject constructor(
 
     override fun getUserData(): Flow<UserData> = preferencesDataSource.userData.flowOn(ioDispatcher)
 
-    override suspend fun saveTokens(accessToken: String, deviceSession: String?) =
-        withContext(ioDispatcher) {
-            preferencesDataSource.saveTokens(
-                accessToken = accessToken,
-                deviceSession = deviceSession,
-            )
-        }
+    override suspend fun saveTokens(accessToken: String, deviceSession: String?) = withContext(ioDispatcher) {
+        preferencesDataSource.saveTokens(
+            accessToken = accessToken,
+            deviceSession = deviceSession,
+        )
+    }
 
     override suspend fun clearAccessToken() = withContext(ioDispatcher) {
         preferencesDataSource.clearAccessToken()
@@ -55,8 +54,7 @@ internal class DefaultUserDataRepository @Inject constructor(
         preferencesDataSource.saveServerBaseUrl(url)
     }
 
-    override fun getUserProfile(): Flow<UserSession?> =
-        userDao.getUserProfile()
-            .map { entity -> entity?.asExternalModel() }
-            .flowOn(ioDispatcher)
+    override fun getUserProfile(): Flow<UserSession?> = userDao.getUserProfile()
+        .map { entity -> entity?.asExternalModel() }
+        .flowOn(ioDispatcher)
 }

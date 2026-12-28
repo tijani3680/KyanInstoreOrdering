@@ -8,8 +8,8 @@ import androidx.room.Transaction
 import com.kyansoftco.instore.ordering.core.database.entity.CartItemEntity
 import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
-import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.Flow
 
 /**
  * ترتیب پایدار نمایش:
@@ -73,10 +73,7 @@ interface CartDao {
         LIMIT 1
         """,
     )
-    suspend fun findEditableItem(
-        customerId: Long,
-        itemId: Long,
-    ): CartItemEntity?
+    suspend fun findEditableItem(customerId: Long, itemId: Long): CartItemEntity?
 
     /** وضعیت وجود تغییرات محلی برای مشتری. */
     @Query(
@@ -104,11 +101,7 @@ interface CartDao {
           AND lineKey = :lineKey
         """,
     )
-    suspend fun deleteItem(
-        customerId: Long,
-        itemId: Long,
-        lineKey: String,
-    )
+    suspend fun deleteItem(customerId: Long, itemId: Long, lineKey: String)
 
     @Query(
         """
@@ -154,10 +147,7 @@ interface CartDao {
      * @param now زمان فعلی به میلی‌ثانیه.
      */
     @Transaction
-    suspend fun addOrIncrementEditableItem(
-        newItem: CartItemEntity,
-        now: Long,
-    ): CartItemEntity {
+    suspend fun addOrIncrementEditableItem(newItem: CartItemEntity, now: Long): CartItemEntity {
         require(newItem.isEditable) { "Only the operator's own line can be added or incremented" }
         require(newItem.quantity.signum() > 0) { "The quantity to add must be positive" }
 
@@ -190,12 +180,7 @@ interface CartDao {
 
     /** تغییر دلتایی تعداد ردیف خودی؛ مقدار صفر یا کمتر باعث حذف ردیف می‌شود. */
     @Transaction
-    suspend fun adjustEditableQuantity(
-        customerId: Long,
-        itemId: Long,
-        delta: BigDecimal,
-        now: Long,
-    ) {
+    suspend fun adjustEditableQuantity(customerId: Long, itemId: Long, delta: BigDecimal, now: Long) {
         val existing = findEditableItem(customerId, itemId) ?: return
         if (existing.isDeleted) return
         applyQuantity(existing, existing.quantity.add(delta), now)
@@ -203,12 +188,7 @@ interface CartDao {
 
     /** تنظیم مستقیم تعداد ردیف خودی؛ مقدار صفر یا کمتر باعث حذف ردیف می‌شود. */
     @Transaction
-    suspend fun setEditableQuantity(
-        customerId: Long,
-        itemId: Long,
-        quantity: BigDecimal,
-        now: Long,
-    ) {
+    suspend fun setEditableQuantity(customerId: Long, itemId: Long, quantity: BigDecimal, now: Long) {
         val existing = findEditableItem(customerId, itemId) ?: return
         if (existing.isDeleted) return
         applyQuantity(existing, quantity, now)
@@ -216,11 +196,7 @@ interface CartDao {
 
     /** حذف ردیف خودی: ردیف لوکال پاک می‌شود و ردیف سروری به حالت حذف منطقی درمی‌آید. */
     @Transaction
-    suspend fun deleteEditableItem(
-        customerId: Long,
-        itemId: Long,
-        now: Long,
-    ) {
+    suspend fun deleteEditableItem(customerId: Long, itemId: Long, now: Long) {
         val existing = findEditableItem(customerId, itemId) ?: return
         if (existing.isDeleted) return
         removeLine(existing, now)
@@ -228,11 +204,7 @@ interface CartDao {
 
     /** بازگرداندن ردیف سروریِ حذف منطقی‌شده به حالت فعال. */
     @Transaction
-    suspend fun restoreDeletedItem(
-        customerId: Long,
-        itemId: Long,
-        now: Long,
-    ) {
+    suspend fun restoreDeletedItem(customerId: Long, itemId: Long, now: Long) {
         val existing = findEditableItem(customerId, itemId) ?: return
         if (!existing.isDeleted) return
         upsert(existing.copy(isDeleted = false).trackChange(now))

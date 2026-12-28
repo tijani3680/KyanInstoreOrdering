@@ -8,8 +8,7 @@ enum class PosDeviceType(val value: Int) {
     ;
 
     companion object {
-        fun fromValue(value: Int?): PosDeviceType =
-            entries.firstOrNull { it.value == value } ?: UNKNOWN
+        fun fromValue(value: Int?): PosDeviceType = entries.firstOrNull { it.value == value } ?: UNKNOWN
 
         fun fromString(value: String?): PosDeviceType {
             if (value.isNullOrBlank()) return UNKNOWN

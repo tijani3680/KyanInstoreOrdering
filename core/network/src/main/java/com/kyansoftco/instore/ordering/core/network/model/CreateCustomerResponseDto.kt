@@ -6,6 +6,4 @@ import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class CreateCustomerResponseDto(
-    @SerialName("customerId") val customerId: Long,
-)
+data class CreateCustomerResponseDto(@SerialName("customerId") val customerId: Long)

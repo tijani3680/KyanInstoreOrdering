@@ -4,13 +4,13 @@ import com.kyansoftco.instore.ordering.core.common.network.IoDispatcher
 import com.kyansoftco.instore.ordering.core.database.dao.CrashLogDao
 import com.kyansoftco.instore.ordering.core.database.entity.CrashLogEntity
 import com.kyansoftco.instore.ordering.core.domain.api.AppCrashProvider
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 @Singleton
 internal class DefaultAppCrashProvider @Inject constructor(

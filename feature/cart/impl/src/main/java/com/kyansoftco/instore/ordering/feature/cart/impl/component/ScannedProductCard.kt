@@ -178,11 +178,7 @@ internal fun ScannedProductCard(
 
     val dragConnection = remember {
         object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 if (source == NestedScrollSource.UserInput && available.y > 0f) {
                     onDragDelta(available.y)
                 }
@@ -377,12 +373,7 @@ internal fun ScannedProductCard(
 }
 
 @Composable
-private fun SheetScrim(
-    alpha: State<Float>,
-    isInteractive: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun SheetScrim(alpha: State<Float>, isInteractive: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -432,11 +423,7 @@ private fun SheetTopBar(
 }
 
 @Composable
-private fun CloseButton(
-    onClick: () -> Unit,
-    size: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun CloseButton(onClick: () -> Unit, size: Dp, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
 
@@ -462,12 +449,7 @@ private fun CloseButton(
 }
 
 @Composable
-private fun AddToCartButton(
-    onClick: () -> Unit,
-    isLoading: Boolean,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun AddToCartButton(onClick: () -> Unit, isLoading: Boolean, enabled: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
 
@@ -499,12 +481,7 @@ private fun AddToCartButton(
 }
 
 @Composable
-private fun ExpandDragHandle(
-    isExpanded: Boolean,
-    isCompact: Boolean,
-    onToggleExpand: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ExpandDragHandle(isExpanded: Boolean, isCompact: Boolean, onToggleExpand: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val handleWidth = dimens.paddingExtraSmall * HANDLE_WIDTH_FACTOR
@@ -561,12 +538,7 @@ private fun ExpandDragHandle(
 }
 
 @Composable
-private fun ScannedProductHeaderRow(
-    product: ProductModel,
-    isCompact: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ScannedProductHeaderRow(product: ProductModel, isCompact: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -691,11 +663,7 @@ private fun ProductPrice(product: ProductModel) {
 }
 
 @Composable
-private fun StockChip(
-    quantity: BigDecimal,
-    isAvailable: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun StockChip(quantity: BigDecimal, isAvailable: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -778,10 +746,7 @@ private fun ScannedProductDetailsSection(
 }
 
 @Composable
-private fun DescriptionBlock(
-    description: String,
-    modifier: Modifier = Modifier,
-) {
+private fun DescriptionBlock(description: String, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -829,10 +794,7 @@ private fun DescriptionBlock(
 }
 
 @Composable
-private fun PropertiesBlock(
-    properties: List<GeneralTraitModel>,
-    modifier: Modifier = Modifier,
-) {
+private fun PropertiesBlock(properties: List<GeneralTraitModel>, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
 
@@ -872,11 +834,7 @@ private fun PropertiesBlock(
 }
 
 @Composable
-private fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-    count: Int? = null,
-) {
+private fun SectionTitle(text: String, modifier: Modifier = Modifier, count: Int? = null) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val barWidth = dimens.borderWidth * ACCENT_BAR_WIDTH_FACTOR
@@ -919,11 +877,7 @@ private fun SectionTitle(
 }
 
 @Composable
-private fun ScannedProductImage(
-    imageUrl: String?,
-    isCompact: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun ScannedProductImage(imageUrl: String?, isCompact: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val ratio = if (isCompact) COMPACT_IMAGE_SIZE_TO_BUTTON_HEIGHT else IMAGE_SIZE_TO_BUTTON_HEIGHT

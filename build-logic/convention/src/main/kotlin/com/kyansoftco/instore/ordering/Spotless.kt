@@ -1,4 +1,3 @@
-
 package com.kyansoftco.instore.ordering
 
 import com.diffplug.gradle.spotless.SpotlessExtension
@@ -25,9 +24,7 @@ internal fun Project.configureSpotlessForRootProject() {
     extensions.configure<SpotlessExtension> {
         kotlin {
             target("build-logic/convention/src/**/*.kt")
-            ktlint(libs.findVersion("ktlint").get().requiredVersion).editorConfigOverride(
-                mapOf("android" to "true"),
-            )
+            ktlint(ktlintVersion)
             endWithNewline()
         }
         format("kts") {
@@ -44,9 +41,7 @@ private fun Project.configureSpotlessCommon() {
     extensions.configure<SpotlessExtension> {
         kotlin {
             target("src/**/*.kt")
-            ktlint(libs.findVersion("ktlint").get().requiredVersion).editorConfigOverride(
-                mapOf("android" to "true"),
-            )
+            ktlint(ktlintVersion)
             endWithNewline()
         }
         format("kts") {
@@ -55,3 +50,6 @@ private fun Project.configureSpotlessCommon() {
         }
     }
 }
+
+private val Project.ktlintVersion: String
+    get() = libs.findVersion("ktlint").get().requiredVersion

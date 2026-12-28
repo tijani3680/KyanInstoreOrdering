@@ -96,12 +96,7 @@ private fun segmentShape(segment: KyanCardSegment, radius: Dp): RoundedCornerSha
  * left edge (bottom to top), the top arc + line when rounded, right edge (top to bottom), and the
  * bottom arc + line when rounded. Non-rounded ends run to the block's edge so neighbors connect.
  */
-private fun segmentBorderPath(
-    segment: KyanCardSegment,
-    size: Size,
-    radiusPx: Float,
-    strokePx: Float,
-): Path {
+private fun segmentBorderPath(segment: KyanCardSegment, size: Size, radiusPx: Float, strokePx: Float): Path {
     val half = strokePx / 2f
     val right = size.width - half
     val bottom = size.height - half

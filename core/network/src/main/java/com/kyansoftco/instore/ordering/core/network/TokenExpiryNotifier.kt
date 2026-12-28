@@ -1,10 +1,10 @@
 package com.kyansoftco.instore.ordering.core.network
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Broadcasts a signal whenever a request comes back 401, so any

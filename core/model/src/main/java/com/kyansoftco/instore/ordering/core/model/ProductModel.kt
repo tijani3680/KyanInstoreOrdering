@@ -33,7 +33,4 @@ data class ProductModel(
         }
 }
 
-data class GeneralTraitModel(
-    val name: String,
-    val value: String,
-)
+data class GeneralTraitModel(val name: String, val value: String)

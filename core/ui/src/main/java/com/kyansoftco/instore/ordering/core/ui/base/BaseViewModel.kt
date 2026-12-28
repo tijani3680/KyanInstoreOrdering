@@ -2,6 +2,8 @@ package com.kyansoftco.instore.ordering.core.ui.base
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.reflect.KClass
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -14,8 +16,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.reflect.KClass
 
 abstract class BaseViewModel<S : State, A : Action<S>, E : Effect, M : Mutation<S>> : ViewModel() {
     /** The running job of each cancellable action type; only the latest one per type is kept. */

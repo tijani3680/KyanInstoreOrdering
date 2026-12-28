@@ -3,6 +3,7 @@ package com.kyansoftco.instore.ordering
 
 import com.android.utils.associateWithNotNull
 import com.kyansoftco.instore.ordering.PluginType.Unknown
+import kotlin.text.RegexOption.DOT_MATCHES_ALL
 import org.gradle.api.DefaultTask
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
@@ -20,7 +21,6 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.kotlin.dsl.assign
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
-import kotlin.text.RegexOption.DOT_MATCHES_ALL
 
 /**
  * Generates module dependency graphs with `graphDump` task, and update the corresponding `README.md` file with `graphUpdate`.
@@ -248,8 +248,7 @@ private abstract class GraphDumpTask : DefaultTask() {
 
     private class Dependency(val project: String, val configuration: String, val dependency: String)
 
-    private fun Pair<String, String>.toDependency(project: String) =
-        Dependency(project, configuration = first, dependency = second)
+    private fun Pair<String, String>.toDependency(project: String) = Dependency(project, configuration = first, dependency = second)
 
     private fun String.alias(indent: Int, pluginType: PluginType): String = buildString {
         append(" ".repeat(indent))

@@ -1,10 +1,10 @@
 
 import com.kyansoftco.instore.ordering.configureGraphTasks
 import com.kyansoftco.instore.ordering.configureSpotlessForRootProject
+import javax.inject.Inject
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.configuration.BuildFeatures
-import javax.inject.Inject
 
 abstract class RootPlugin : Plugin<Project> {
     @get:Inject abstract val buildFeatures: BuildFeatures
@@ -18,6 +18,4 @@ abstract class RootPlugin : Plugin<Project> {
     }
 }
 
-private fun BuildFeatures.isIsolatedProjectsEnabled(): Boolean {
-    return isolatedProjects.active.getOrElse(false)
-}
+private fun BuildFeatures.isIsolatedProjectsEnabled(): Boolean = isolatedProjects.active.getOrElse(false)

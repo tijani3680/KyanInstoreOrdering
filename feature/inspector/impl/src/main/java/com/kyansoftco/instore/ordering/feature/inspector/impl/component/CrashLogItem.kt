@@ -61,12 +61,7 @@ private val LEADING_CELL_WIDTH: Dp = 36.dp
 private val STACK_MAX_HEIGHT: Dp = 320.dp
 
 @Composable
-internal fun CrashLogItem(
-    crash: CrashLog,
-    isExpanded: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun CrashLogItem(crash: CrashLog, isExpanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -209,10 +204,7 @@ internal fun CrashLogItem(
 }
 
 @Composable
-private fun StackTraceBox(
-    stackTrace: String,
-    modifier: Modifier = Modifier,
-) {
+private fun StackTraceBox(stackTrace: String, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
     val dimens = KyanTheme.dimens
     val verticalScrollState = rememberScrollState()
@@ -240,15 +232,13 @@ private fun StackTraceBox(
     }
 }
 
-private fun TextStyle.sized(size: TextUnit): TextStyle =
-    copy(fontSize = size, lineHeight = TextUnit.Unspecified)
+private fun TextStyle.sized(size: TextUnit): TextStyle = copy(fontSize = size, lineHeight = TextUnit.Unspecified)
 
 /**
  * اولین خط فریم استک‌تریس (مثلاً "at com.example.Foo.bar(Foo.kt:42)") را برمی‌گرداند.
  * اگر چنین خطی پیدا نشود null برمی‌گردد.
  */
-private fun extractCrashOrigin(stackTrace: String): String? =
-    stackTrace
-        .lineSequence()
-        .map { it.trim() }
-        .firstOrNull { it.startsWith("at ") }
+private fun extractCrashOrigin(stackTrace: String): String? = stackTrace
+    .lineSequence()
+    .map { it.trim() }
+    .firstOrNull { it.startsWith("at ") }

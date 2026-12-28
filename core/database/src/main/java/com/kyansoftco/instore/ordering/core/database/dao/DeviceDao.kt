@@ -24,10 +24,7 @@ interface DeviceDao {
     suspend fun clearConnectionsForDevice(deviceId: String)
 
     @Transaction
-    suspend fun saveFullDevice(
-        device: DeviceEntity,
-        connections: List<DeviceConnectionEntity>,
-    ) {
+    suspend fun saveFullDevice(device: DeviceEntity, connections: List<DeviceConnectionEntity>) {
         upsertDevice(device)
         clearConnectionsForDevice(device.deviceId)
         upsertDeviceConnections(connections)
@@ -48,10 +45,7 @@ interface DeviceDao {
      * نکته: می‌توان نوع Enum را مستقیم پاس داد، Room به صورت خودکار آن را به Int تبدیل می‌کند.
      */
     @Query("SELECT * FROM device_connections WHERE deviceId = :deviceId AND hardwareType = :hardwareType ORDER BY sequence ASC")
-    fun getConnectionsByTypeFlow(
-        deviceId: String,
-        hardwareType: HardwareType,
-    ): Flow<List<DeviceConnectionEntity>>
+    fun getConnectionsByTypeFlow(deviceId: String, hardwareType: HardwareType): Flow<List<DeviceConnectionEntity>>
 
     /**
      * دریافت تمام کارتخوان‌های یک دستگاه (Payment Terminals)
@@ -104,8 +98,5 @@ interface DeviceDao {
     LIMIT 1
 """,
     )
-    suspend fun getPaymentConnectionByPosDeviceType(
-        deviceId: String,
-        posDeviceType: PosDeviceType,
-    ): DeviceConnectionEntity?
+    suspend fun getPaymentConnectionByPosDeviceType(deviceId: String, posDeviceType: PosDeviceType): DeviceConnectionEntity?
 }

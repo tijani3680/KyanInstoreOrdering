@@ -6,15 +6,8 @@ import com.kyansoftco.instore.ordering.core.navigation.Navigator
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class OrderCartNavKey(
-    val customerInfoArgs: CustomerInfoArgs,
-    val orderId: String?,
-    val isFromStartApp: Boolean = false,
-) : NavKey
+data class OrderCartNavKey(val customerInfoArgs: CustomerInfoArgs, val orderId: String?, val isFromStartApp: Boolean = false) : NavKey
 
-fun Navigator.navigateToOrderCartScreen(
-    customerInfoArgs: CustomerInfoArgs,
-    orderId: String? = null,
-) {
+fun Navigator.navigateToOrderCartScreen(customerInfoArgs: CustomerInfoArgs, orderId: String? = null) {
     navigate(OrderCartNavKey(customerInfoArgs, orderId))
 }

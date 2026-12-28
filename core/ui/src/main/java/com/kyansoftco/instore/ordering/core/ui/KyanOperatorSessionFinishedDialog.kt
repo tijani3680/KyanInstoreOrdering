@@ -40,15 +40,10 @@ import com.kyansoftco.instore.ordering.core.ui.R.string
 sealed interface KyanOperatorSessionDialogState {
 
     /** The operator's own session just ended; they can log back in to continue. */
-    data class SessionFinished(
-        val onLoginClick: () -> Unit,
-        val isLoading: Boolean = false,
-    ) : KyanOperatorSessionDialogState
+    data class SessionFinished(val onLoginClick: () -> Unit, val isLoading: Boolean = false) : KyanOperatorSessionDialogState
 
     /** The session was already closed (e.g. from elsewhere); nothing to do but exit. */
-    data class SessionAlreadyClosed(
-        val onExitClick: () -> Unit,
-    ) : KyanOperatorSessionDialogState
+    data class SessionAlreadyClosed(val onExitClick: () -> Unit) : KyanOperatorSessionDialogState
 }
 
 /**
@@ -58,10 +53,7 @@ sealed interface KyanOperatorSessionDialogState {
  * dialog would just leave them stuck on an unusable screen with no path forward.
  */
 @Composable
-fun KyanOperatorSessionFinishedDialog(
-    state: KyanOperatorSessionDialogState,
-    modifier: Modifier = Modifier,
-) {
+fun KyanOperatorSessionFinishedDialog(state: KyanOperatorSessionDialogState, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val typography = KyanTheme.typography
     val colorScheme = MaterialTheme.colorScheme

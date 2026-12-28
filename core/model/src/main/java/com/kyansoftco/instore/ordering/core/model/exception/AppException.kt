@@ -22,12 +22,10 @@ sealed class AppException(cause: Throwable? = null) : Exception(cause) {
     // AuthenticateDeviceCommandError
     class DeviceDoesNotExists(cause: Throwable? = null) : AppException(cause)
     class UsernameOrPasswordIsIncorrect(cause: Throwable? = null) : AppException(cause)
-    class OperatorDoesNotAssignedToTargetRetailStoreId(cause: Throwable? = null) :
-        AppException(cause)
+    class OperatorDoesNotAssignedToTargetRetailStoreId(cause: Throwable? = null) : AppException(cause)
 
     class LocalDateTimeIsDifferentWithServerDateTime(cause: Throwable? = null) : AppException(cause)
-    class DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId(cause: Throwable? = null) :
-        AppException(cause)
+    class DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId(cause: Throwable? = null) : AppException(cause)
 
     class DeviceIsNotActive(cause: Throwable? = null) : AppException(cause)
     class DeviceSessionIsInvalid(cause: Throwable? = null) : AppException(cause)
@@ -35,8 +33,7 @@ sealed class AppException(cause: Throwable? = null) : Exception(cause) {
 
     // ValidateDeviceOperatorSessionCommandError
     class SessionDoesNotExists(cause: Throwable? = null) : AppException(cause)
-    class CouldNotGetBusinessDayEndTimeForRetailStore(cause: Throwable? = null) :
-        AppException(cause)
+    class CouldNotGetBusinessDayEndTimeForRetailStore(cause: Throwable? = null) : AppException(cause)
 
     class SessionHasFinishedEndTheSession(cause: Throwable? = null) : AppException(cause)
     class SessionDoesNotBelongToDevice(cause: Throwable? = null) : AppException(cause)
@@ -75,8 +72,7 @@ sealed class AppException(cause: Throwable? = null) : Exception(cause) {
     class RowVersionDoesntMatch(cause: Throwable? = null) : AppException(cause)
     class WorkerNotFound(cause: Throwable? = null) : AppException(cause)
     class CannotAdjustOrderAtThisStep(cause: Throwable? = null) : AppException(cause)
-    class TargetRetailStoreIdDoesNotMatchBookRetailStoreId(cause: Throwable? = null) :
-        AppException(cause)
+    class TargetRetailStoreIdDoesNotMatchBookRetailStoreId(cause: Throwable? = null) : AppException(cause)
 
     class OrderNotFound(cause: Throwable? = null) : AppException(cause)
     class WorkerDoesntExistInOrder(cause: Throwable? = null) : AppException(cause)

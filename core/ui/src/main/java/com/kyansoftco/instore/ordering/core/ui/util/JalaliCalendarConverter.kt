@@ -89,10 +89,7 @@ object JalaliCalendarConverter {
      * Formats an ISO-8601 date/date-time string (e.g. "2027-11-11T00:00:00")
      * to a short Jalali "day monthName" string (e.g. "۲۰ آبان").
      */
-    fun formatIsoToPersianDayMonth(
-        isoDateTime: String?,
-        persianDigits: Boolean = true,
-    ): String {
+    fun formatIsoToPersianDayMonth(isoDateTime: String?, persianDigits: Boolean = true): String {
         if (isoDateTime.isNullOrBlank()) return ""
 
         val match = ISO_DATE_REGEX.find(isoDateTime) ?: return ""

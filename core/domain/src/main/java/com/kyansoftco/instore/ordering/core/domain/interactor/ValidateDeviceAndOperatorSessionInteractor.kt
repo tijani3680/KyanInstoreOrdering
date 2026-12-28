@@ -13,9 +13,7 @@ import javax.inject.Inject
  * likely root cause and should be surfaced before a second, potentially confusing error about
  * the operator session. If the device time check fails, the session check is skipped entirely.
  */
-class ValidateDeviceAndOperatorSessionInteractor @Inject constructor(
-    private val deviceConfigRepository: DeviceConfigRepository,
-) {
+class ValidateDeviceAndOperatorSessionInteractor @Inject constructor(private val deviceConfigRepository: DeviceConfigRepository) {
     suspend operator fun invoke(deviceDateTime: String): PreOrderCheckResult {
         val deviceTimeError =
             deviceConfigRepository.validateDeviceDate(deviceDateTime).exceptionOrNull()

@@ -11,14 +11,8 @@ sealed interface CustomerMutation : Mutation<CustomerState> {
     data class SetCreatingCustomer(val isCreatingCustomer: Boolean) : CustomerMutation
     data class SetSearchResult(val customerInfos: List<CustomerInfo>) : CustomerMutation
     data class SelectCustomer(val customer: CustomerInfo) : CustomerMutation
-    data class SetCustomerNotFound(
-        val query: String,
-        val searchType: SearchType,
-    ) : CustomerMutation
-    data class ShowCreateCustomerDialog(
-        val initialNationalId: String = "",
-        val initialPhoneNumber: String = "",
-    ) : CustomerMutation
+    data class SetCustomerNotFound(val query: String, val searchType: SearchType) : CustomerMutation
+    data class ShowCreateCustomerDialog(val initialNationalId: String = "", val initialPhoneNumber: String = "") : CustomerMutation
     data object HideCreateCustomerDialog : CustomerMutation
     data object DismissNotFoundDialog : CustomerMutation
 

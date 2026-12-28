@@ -84,12 +84,7 @@ private const val SPARKLE_ALPHA = 0.8f
 private const val DOT_ALPHA = 0.5f
 
 /** یک عنصر تزئینی (جرقه یا نقطه) با موقعیت و اندازه‌ی نسبی؛ [isAccent] رنگ تأکید یا رنگ اطلاعات را انتخاب می‌کند. */
-private class Decoration(
-    val dx: Float,
-    val dy: Float,
-    val radius: Float,
-    val isAccent: Boolean,
-)
+private class Decoration(val dx: Float, val dy: Float, val radius: Float, val isAccent: Boolean)
 
 private val Sparkles = listOf(
     Decoration(dx = -0.30f, dy = -0.28f, radius = 0.05f, isAccent = true),

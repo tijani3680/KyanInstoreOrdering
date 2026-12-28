@@ -1,11 +1,5 @@
 package com.kyansoftco.instore.ordering.core.ui.util
 
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.OffsetDateTime
@@ -17,6 +11,12 @@ import java.util.Locale
 import kotlin.time.Clock.System
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 private val persianLocale = Locale.forLanguageTag("fa-IR")
 private val HourMinuteFormatter: DateTimeFormatter =
@@ -26,10 +26,7 @@ private val HourMinuteFormatter: DateTimeFormatter =
  * Extension function on [Int] to create a countdown flow.
  * Example: 10.countdownTo(0)
  */
-fun Int.countdownTo(
-    to: Int = 0,
-    period: Duration = 1.seconds,
-): Flow<Int> = flow {
+fun Int.countdownTo(to: Int = 0, period: Duration = 1.seconds): Flow<Int> = flow {
     for (i in this@countdownTo downTo to) {
         emit(i)
         if (i > to) {
@@ -48,9 +45,7 @@ fun getCurrentIsoDateTime(): String {
     return now.toIsoString()
 }
 
-fun Long.toFormattedTime(): String {
-    return SimpleDateFormat("HH:mm", persianLocale).format(Date(this))
-}
+fun Long.toFormattedTime(): String = SimpleDateFormat("HH:mm", persianLocale).format(Date(this))
 
 /** پارس یک تاریخ ISO با offset (مثل 2026-12-01T10:14:00+03:30) به ساعت محلی دستگاه؛ اگر نامعتبر بود null. */
 fun String.toLocalZonedDateTimeOrNull(zone: ZoneId = ZoneId.systemDefault()): ZonedDateTime? =
@@ -65,10 +60,8 @@ fun ZonedDateTime.toHourMinuteString(): String = format(HourMinuteFormatter)
  * مثال: 1.500 -> 1.5
  * مثال: 0.000 -> 0
  */
-fun BigDecimal.toCleanString(): String {
-    return try {
-        this.stripTrailingZeros().toPlainString()
-    } catch (e: Exception) {
-        this.toPlainString()
-    }
+fun BigDecimal.toCleanString(): String = try {
+    this.stripTrailingZeros().toPlainString()
+} catch (e: Exception) {
+    this.toPlainString()
 }

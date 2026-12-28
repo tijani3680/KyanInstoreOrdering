@@ -83,12 +83,12 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.component.OrderSumma
 import com.kyansoftco.instore.ordering.feature.profile.impl.component.OrdersSectionHeader
 import com.kyansoftco.instore.ordering.feature.profile.impl.component.ProfileHeader
 import com.kyansoftco.instore.ordering.feature.profile.orderdetail.impl.OrderDetailScreen
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val BUTTON_ANIMATION_DURATION_MS = 300
 private const val BUTTON_SHOW_DELAY_MS = 250L

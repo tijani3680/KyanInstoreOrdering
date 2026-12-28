@@ -6,6 +6,4 @@ import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class ItemByBarcodeRequestDto(
-    @SerialName("barcode") val barcode: String,
-)
+data class ItemByBarcodeRequestDto(@SerialName("barcode") val barcode: String)

@@ -51,10 +51,7 @@ internal fun ShoppingCart.asNetworkDto(
  *
  * مقدار هر ردیف، تعداد نهایی همان ردیف است (نه اختلاف تعداد).
  */
-internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(
-    orderId: String,
-    rowVersion: String,
-): EditOrderRequestDto = EditOrderRequestDto(
+internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(orderId: String, rowVersion: String): EditOrderRequestDto = EditOrderRequestDto(
     orderId = orderId,
     rowVersion = rowVersion,
     items = (unchangedLines + changedLines + addedLines)
@@ -62,14 +59,13 @@ internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(
         .map(CartLineItem::asNetworkDto),
 )
 
-internal fun CustomerInfo.toCustomerDetailsRequestDto(): CustomerDetailsRequestDto =
-    CustomerDetailsRequestDto(
-        fullName = fullName.takeIf { it.isNotBlank() },
-        phoneNumber = phoneNumber.takeIf { it.isNotBlank() },
-        city = null,
-        address = "Tehran",
-        socialSecurityNumber = null,
-    )
+internal fun CustomerInfo.toCustomerDetailsRequestDto(): CustomerDetailsRequestDto = CustomerDetailsRequestDto(
+    fullName = fullName.takeIf { it.isNotBlank() },
+    phoneNumber = phoneNumber.takeIf { it.isNotBlank() },
+    city = null,
+    address = "Tehran",
+    socialSecurityNumber = null,
+)
 
 /** discount در اینجا «به ازای هر واحد» است؛ با معنی discount پاسخ سرور هماهنگ شود. */
 internal fun CartLineItem.asNetworkDto(): OrderItemRequestDto {
@@ -88,5 +84,4 @@ internal fun CartLineItem.asNetworkDto(): OrderItemRequestDto {
     )
 }
 
-internal fun generateExternalCode(): String =
-    "ORD-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}"
+internal fun generateExternalCode(): String = "ORD-${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}"

@@ -34,12 +34,11 @@ object PersonNameValidator {
      *
      * A single trailing space is kept on purpose, so the user can type a space between words.
      */
-    fun sanitize(input: String): String =
-        input
-            .unifyPersianLetters()
-            .trimStart()
-            .replace(MULTIPLE_SPACES, " ")
-            .capTo(MAX_LENGTH)
+    fun sanitize(input: String): String = input
+        .unifyPersianLetters()
+        .trimStart()
+        .replace(MULTIPLE_SPACES, " ")
+        .capTo(MAX_LENGTH)
 
     /** Final form to submit: [sanitize]d and without trailing whitespace. */
     fun normalize(input: String): String = sanitize(input).trim()

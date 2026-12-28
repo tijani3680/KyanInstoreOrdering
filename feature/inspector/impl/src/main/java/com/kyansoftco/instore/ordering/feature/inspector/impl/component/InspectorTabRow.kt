@@ -87,13 +87,7 @@ internal fun InspectorTabRow(
 }
 
 @Composable
-private fun InspectorTab(
-    title: String,
-    count: Int,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun InspectorTab(title: String, count: Int, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 
@@ -128,11 +122,7 @@ private fun InspectorTab(
 }
 
 @Composable
-private fun InspectorCountBadge(
-    count: Int,
-    isSelected: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun InspectorCountBadge(count: Int, isSelected: Boolean, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
 
     Badge(

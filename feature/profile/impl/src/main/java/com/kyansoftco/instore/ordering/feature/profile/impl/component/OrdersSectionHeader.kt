@@ -26,10 +26,7 @@ import com.kyansoftco.instore.ordering.feature.profile.api.R
 
 /** عنوان بخش سفارش‌ها + نشان تعداد؛ راهنما فقط وقتی سفارشی وجود دارد نمایش داده می‌شود. */
 @Composable
-internal fun OrdersSectionHeader(
-    orderCount: Int,
-    modifier: Modifier = Modifier,
-) {
+internal fun OrdersSectionHeader(orderCount: Int, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
     val hasOrders = orderCount > 0

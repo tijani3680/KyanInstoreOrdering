@@ -3,7 +3,6 @@ package com.kyansoftco.instore.ordering.feature.customer.impl.component
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -280,12 +279,7 @@ private fun CustomerSearchCardContent(
  * و هم با کلیک، منوی انتخاب نوع جستجو را باز می‌کند.
  */
 @Composable
-private fun SearchComboHeaderBox(
-    selected: SearchType,
-    onSelect: (SearchType) -> Unit,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun SearchComboHeaderBox(selected: SearchType, onSelect: (SearchType) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -545,11 +539,7 @@ private fun SearchFieldBlock(
 }
 
 @Composable
-private fun SearchButton(
-    isSearching: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun SearchButton(isSearching: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     KyanButton(
@@ -585,12 +575,7 @@ private fun ClearButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DigitProgressBar(
-    length: Int,
-    total: Int,
-    hasError: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun DigitProgressBar(length: Int, total: Int, hasError: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val segmentShape = RoundedCornerShape(dimens.borderWidth * 2)
@@ -621,13 +606,7 @@ private fun DigitProgressBar(
 }
 
 @Composable
-private fun FieldFooter(
-    length: Int,
-    total: Int,
-    error: SearchError?,
-    numberFormat: NumberFormat,
-    modifier: Modifier = Modifier,
-) {
+private fun FieldFooter(length: Int, total: Int, error: SearchError?, numberFormat: NumberFormat, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme

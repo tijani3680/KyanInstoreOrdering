@@ -105,10 +105,7 @@ class MainActivity : ComponentActivity() {
  * previewed/tested on its own and `onCreate` only wires up the activity.
  */
 @Composable
-private fun MainActivityContent(
-    viewModel: MainActivityViewModel,
-    entryInstallers: Set<EntryInstaller>,
-) {
+private fun MainActivityContent(viewModel: MainActivityViewModel, entryInstallers: Set<EntryInstaller>) {
     val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
 
     // Content is rendered once the start destination is known.

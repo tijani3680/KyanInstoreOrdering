@@ -6,6 +6,4 @@ import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class ProfileConfigResponseDto(
-    @SerialName("taxCalculationMethod") val taxCalculationMethod: Int,
-)
+data class ProfileConfigResponseDto(@SerialName("taxCalculationMethod") val taxCalculationMethod: Int)

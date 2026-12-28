@@ -118,10 +118,7 @@ fun KyanBrandHeader(
  * Header title, centered. It is not stretched: a long text scrolls (marquee) instead of wrapping.
  */
 @Composable
-fun KyanBrandHeaderTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+fun KyanBrandHeaderTitle(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
@@ -137,10 +134,7 @@ fun KyanBrandHeaderTitle(
 
 /** Header subtitle, centered, slightly dimmed. */
 @Composable
-fun KyanBrandHeaderSubtitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+fun KyanBrandHeaderSubtitle(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
@@ -213,12 +207,7 @@ fun Modifier.kyanBrandDecoration(color: Color): Modifier = this
 // =============================================================================
 
 /** Geometry and brushes of one orb, created once per size change. */
-private class DecorationOrb(
-    color: Color,
-    val center: Offset,
-    val radius: Float,
-    lightDirection: Offset,
-) {
+private class DecorationOrb(color: Color, val center: Offset, val radius: Float, lightDirection: Offset) {
     val glowRadius = radius * DECORATION_GLOW_SCALE
     val ringRadius = radius * DECORATION_RING_SCALE
     val ringColor = color.scaleAlpha(DECORATION_RING_STRENGTH)
@@ -250,8 +239,7 @@ private fun DrawScope.drawOrb(orb: DecorationOrb, stroke: Stroke) {
     drawCircle(color = orb.ringColor, radius = orb.ringRadius, center = orb.center, style = stroke)
 }
 
-private fun Color.scaleAlpha(factor: Float): Color =
-    copy(alpha = (alpha * factor).coerceAtMost(1f))
+private fun Color.scaleAlpha(factor: Float): Color = copy(alpha = (alpha * factor).coerceAtMost(1f))
 
 // =============================================================================
 // PREVIEWS

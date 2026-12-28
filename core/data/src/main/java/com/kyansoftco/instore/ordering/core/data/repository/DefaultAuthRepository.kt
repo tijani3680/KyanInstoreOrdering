@@ -8,18 +8,17 @@ import com.kyansoftco.instore.ordering.core.domain.api.AuthRepository
 import com.kyansoftco.instore.ordering.core.model.LoginCredentials
 import com.kyansoftco.instore.ordering.core.model.UserSession
 import com.kyansoftco.instore.ordering.core.network.AuthNetworkDataSource
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class DefaultAuthRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val authNetworkDataSource: AuthNetworkDataSource,
 ) : AuthRepository {
-    override suspend fun login(credentials: LoginCredentials): Result<UserSession> =
-        withContext(ioDispatcher) {
-            authNetworkDataSource.login(credentials.asNetworkDto())
-                .map { it.asExternalModel() }
-                .mapToAppException()
-        }
+    override suspend fun login(credentials: LoginCredentials): Result<UserSession> = withContext(ioDispatcher) {
+        authNetworkDataSource.login(credentials.asNetworkDto())
+            .map { it.asExternalModel() }
+            .mapToAppException()
+    }
 }

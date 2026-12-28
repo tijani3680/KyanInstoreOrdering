@@ -19,10 +19,7 @@ enum class BaseFlavor(val dimension: FlavorDimension, val applicationIdSuffix: S
     prod(FlavorDimension.contentType),
 }
 
-fun configureFlavors(
-    commonExtension: CommonExtension,
-    flavorConfigurationBlock: ProductFlavor.(flavor: BaseFlavor) -> Unit = {},
-) {
+fun configureFlavors(commonExtension: CommonExtension, flavorConfigurationBlock: ProductFlavor.(flavor: BaseFlavor) -> Unit = {}) {
     commonExtension.apply {
         FlavorDimension.entries.forEach { flavorDimension ->
             flavorDimensions += flavorDimension.name

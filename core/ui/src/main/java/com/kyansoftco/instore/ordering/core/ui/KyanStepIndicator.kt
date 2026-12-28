@@ -71,10 +71,7 @@ import java.text.NumberFormat
 
 /** A single step shown in [KyanStepIndicator]. Label is a string resource, never hardcoded text. */
 @Immutable
-data class StepItem(
-    val id: Int,
-    @param:StringRes val labelRes: Int,
-)
+data class StepItem(val id: Int, @param:StringRes val labelRes: Int)
 
 private enum class StepStatus { Completed, Active, Pending }
 
@@ -270,11 +267,7 @@ private fun StepItemColumn(
 }
 
 @Composable
-private fun StepCircle(
-    formattedNumber: String,
-    status: StepStatus,
-    colors: StepIndicatorColors,
-) {
+private fun StepCircle(formattedNumber: String, status: StepStatus, colors: StepIndicatorColors) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorSpec = tween<Color>(durationMillis = 300)
@@ -396,11 +389,7 @@ private fun StepCircle(
 
 /** A halo that slowly scales and fades, like a soft heartbeat. */
 @Composable
-private fun BreathingHalo(
-    color: Color,
-    visibility: Float,
-    modifier: Modifier = Modifier,
-) {
+private fun BreathingHalo(color: Color, visibility: Float, modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "haloBreath")
     val pulse by transition.animateFloat(
         initialValue = 0f,
@@ -432,12 +421,7 @@ private fun BreathingHalo(
  * - [blendToActive]: the filled line fades from the completed color into the active color.
  */
 @Composable
-private fun RowScope.StepConnectorHalf(
-    visible: Boolean,
-    filled: Boolean,
-    blendToActive: Boolean,
-    colors: StepIndicatorColors,
-) {
+private fun RowScope.StepConnectorHalf(visible: Boolean, filled: Boolean, blendToActive: Boolean, colors: StepIndicatorColors) {
     val dimens = LocalAppDimensions.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val progress by animateFloatAsState(

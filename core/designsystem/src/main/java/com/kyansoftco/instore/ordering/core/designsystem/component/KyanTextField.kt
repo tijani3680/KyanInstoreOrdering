@@ -281,10 +281,7 @@ private fun KyanFieldLabel(text: String, enabled: Boolean) {
 
 /** Placeholder text composable shared by both convenience overloads. */
 @Composable
-private fun KyanFieldPlaceholder(
-    text: String,
-    style: TextStyle = MaterialTheme.typography.bodyLarge,
-) {
+private fun KyanFieldPlaceholder(text: String, style: TextStyle = MaterialTheme.typography.bodyLarge) {
     Text(
         text = text,
         style = style,
@@ -309,16 +306,12 @@ private fun KyanFieldErrorSupportingText(message: String) {
     )
 }
 
-private fun kyanErrorSupportingTextOrNull(
-    isError: Boolean,
-    errorMessage: String?,
-): @Composable (() -> Unit)? {
-    return if (isError && errorMessage != null) {
+private fun kyanErrorSupportingTextOrNull(isError: Boolean, errorMessage: String?): @Composable (() -> Unit)? =
+    if (isError && errorMessage != null) {
         { KyanFieldErrorSupportingText(message = errorMessage) }
     } else {
         null
     }
-}
 
 // =============================================================================
 // 4. DEFAULTS & CONFIGURATIONS

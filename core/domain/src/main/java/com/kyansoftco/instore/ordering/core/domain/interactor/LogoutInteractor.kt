@@ -10,10 +10,8 @@ class LogoutInteractor @Inject constructor(
     private val orderCartRepository: OrderCartRepository,
     private val deviceConfigRepository: DeviceConfigRepository,
 ) {
-    suspend operator fun invoke(): Result<Unit> {
-        return deviceConfigRepository.endOperatorSession().onSuccess { userSession ->
-            userDataRepository.clearAccessToken()
-            orderCartRepository.clearCart()
-        }
+    suspend operator fun invoke(): Result<Unit> = deviceConfigRepository.endOperatorSession().onSuccess { userSession ->
+        userDataRepository.clearAccessToken()
+        orderCartRepository.clearCart()
     }
 }

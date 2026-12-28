@@ -32,17 +32,16 @@ internal fun BookedOrderResponseDto.asExternalModel(currentWorkerId: Long): Orde
     )
 }
 
-private fun BookedOrderItemDto.asOrderDetailsLine(currentWorkerId: Long): OrderDetailsLine =
-    OrderDetailsLine(
-        itemId = itemId,
-        barcode = itemBarcode,
-        itemName = itemName,
-        quantity = quantity,
-        unitPrice = unitAmount,
-        discount = discount,
-        lineAmount = lineAmount,
-        workerId = workerId,
-        workerName = workerName.trim(),
-        isOwnLine = workerId == currentWorkerId,
-        lastUpdatedAt = parseIsoToMillisOrNull(workerLastUpdateDate),
-    )
+private fun BookedOrderItemDto.asOrderDetailsLine(currentWorkerId: Long): OrderDetailsLine = OrderDetailsLine(
+    itemId = itemId,
+    barcode = itemBarcode,
+    itemName = itemName,
+    quantity = quantity,
+    unitPrice = unitAmount,
+    discount = discount,
+    lineAmount = lineAmount,
+    workerId = workerId,
+    workerName = workerName.trim(),
+    isOwnLine = workerId == currentWorkerId,
+    lastUpdatedAt = parseIsoToMillisOrNull(workerLastUpdateDate),
+)

@@ -1,9 +1,6 @@
 package com.kyansoftco.instore.ordering.core.model
 
-data class SearchCustomerModel(
-    val searchText: String,
-    val searchType: SearchType,
-) {
+data class SearchCustomerModel(val searchText: String, val searchType: SearchType) {
     enum class SearchType(val value: Int) {
         CUSTOMER_ID(0),
         MEMBER_ID(1),

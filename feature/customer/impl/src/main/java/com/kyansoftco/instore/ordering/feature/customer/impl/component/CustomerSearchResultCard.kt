@@ -61,12 +61,7 @@ private const val INFO_TILE_ALPHA = 0.45f
  * - در حالت انتخاب‌نشده (`isSelected == false`)، دکمه‌ی ادامه‌ی جریان در صفحه‌ی والد غیرفعال می‌ماند.
  */
 @Composable
-fun CustomerSearchResultCard(
-    customer: CustomerInfo,
-    isSelected: Boolean,
-    onToggleSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun CustomerSearchResultCard(customer: CustomerInfo, isSelected: Boolean, onToggleSelect: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme
@@ -281,9 +276,7 @@ private fun CustomerMetaInfoBox(
 // =============================================================================
 
 @Composable
-private fun CustomerSearchResultCardPreviewContainer(
-    content: @Composable () -> Unit,
-) {
+private fun CustomerSearchResultCardPreviewContainer(content: @Composable () -> Unit) {
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Box(

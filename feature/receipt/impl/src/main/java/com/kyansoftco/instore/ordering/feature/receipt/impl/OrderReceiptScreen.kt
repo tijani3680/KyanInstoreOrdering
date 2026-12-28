@@ -80,7 +80,6 @@ import com.kyansoftco.instore.ordering.core.model.OrderReceiptArgs
 import com.kyansoftco.instore.ordering.core.ui.KyanLabeledDashedRow
 import com.kyansoftco.instore.ordering.core.ui.KyanPriceText
 import com.kyansoftco.instore.ordering.core.ui.RtlContent
-import com.kyansoftco.instore.ordering.core.ui.SetKyanFooter
 import com.kyansoftco.instore.ordering.core.ui.base.BaseScreen
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.receipt.api.R
@@ -90,10 +89,10 @@ import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptAction.O
 import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptEffect.NavigateToNewOrder
 import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptEffect.NavigateToOrdersList
 import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptEffect.ShowError
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 // =============================================================================
 // CONSTANTS & HELPERS
@@ -128,12 +127,10 @@ private val STATUS_DOT_SIZE = 6.dp
 private val COUNTDOWN_RING_SIZE = 20.dp
 private val COUNTDOWN_RING_STROKE = 2.5.dp
 
-private fun formatAmount(value: BigDecimal): String =
-    NumberFormat.getNumberInstance(Locale.US).format(value)
+private fun formatAmount(value: BigDecimal): String = NumberFormat.getNumberInstance(Locale.US).format(value)
 
 /** 1 -> ۱، 2 -> ۲ ... */
-private fun Int.toPersianDigits(): String =
-    toString().map { PERSIAN_ZERO + (it - '0') }.joinToString(separator = "")
+private fun Int.toPersianDigits(): String = toString().map { PERSIAN_ZERO + (it - '0') }.joinToString(separator = "")
 
 // =============================================================================
 // SCREEN
@@ -241,10 +238,7 @@ internal fun OrderReceiptContent(
 // =============================================================================
 
 @Composable
-private fun ReceiptHeader(
-    cardOverlap: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun ReceiptHeader(cardOverlap: Dp, modifier: Modifier = Modifier) {
     KyanBrandHeader(
         modifier = modifier,
         cardOverlap = cardOverlap,
@@ -328,10 +322,7 @@ private fun SuccessCheckBadge(modifier: Modifier = Modifier) {
 // =============================================================================
 
 @Composable
-private fun ReceiptSummaryCard(
-    receipt: OrderReceiptArgs,
-    modifier: Modifier = Modifier,
-) {
+private fun ReceiptSummaryCard(receipt: OrderReceiptArgs, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val currencyText = stringResource(R.string.feature_receipt_api_currency_rial)
 
@@ -368,11 +359,7 @@ private fun ReceiptSummaryCard(
 }
 
 @Composable
-private fun OrderNumberHeader(
-    orderNumber: String,
-    statusText: String,
-    modifier: Modifier = Modifier,
-) {
+private fun OrderNumberHeader(orderNumber: String, statusText: String, modifier: Modifier = Modifier) {
     val typography = KyanTheme.typography
     val colors = KyanTheme.colors
 
@@ -405,12 +392,7 @@ private fun OrderNumberHeader(
 }
 
 @Composable
-private fun FitSingleLineText(
-    text: String,
-    style: TextStyle,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun FitSingleLineText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     var fontSize by remember(text, style) { mutableStateOf(style.fontSize) }
     var readyToDraw by remember(text, style) { mutableStateOf(false) }
 
@@ -435,10 +417,7 @@ private fun FitSingleLineText(
 }
 
 @Composable
-private fun ReceiptCustomerInfo(
-    receipt: OrderReceiptArgs,
-    modifier: Modifier = Modifier,
-) {
+private fun ReceiptCustomerInfo(receipt: OrderReceiptArgs, modifier: Modifier = Modifier) {
     val quantityFormatted = remember(receipt.totalQuantity) { formatAmount(receipt.totalQuantity) }
     val itemsCountText = stringResource(
         R.string.feature_receipt_api_items_count_format,
@@ -476,11 +455,7 @@ private fun ReceiptCustomerInfo(
 }
 
 @Composable
-private fun ReceiptFinancials(
-    receipt: OrderReceiptArgs,
-    currencyText: String,
-    modifier: Modifier = Modifier,
-) {
+private fun ReceiptFinancials(receipt: OrderReceiptArgs, currencyText: String, modifier: Modifier = Modifier) {
     val primary = KyanTheme.colors.primary
 
     Column(
@@ -514,11 +489,7 @@ private fun ReceiptFinancials(
 }
 
 @Composable
-private fun PayableAmountBox(
-    finalPrice: BigDecimal,
-    currencyText: String,
-    modifier: Modifier = Modifier,
-) {
+private fun PayableAmountBox(finalPrice: BigDecimal, currencyText: String, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val typography = KyanTheme.typography
     val colors = KyanTheme.colors
@@ -572,12 +543,7 @@ private fun PayableAmountBox(
 // =============================================================================
 
 @Composable
-private fun ReceiptInfoRow(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    forceLtr: Boolean = false,
-) {
+private fun ReceiptInfoRow(label: String, value: String, modifier: Modifier = Modifier, forceLtr: Boolean = false) {
     val baseStyle = KyanTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
     val valueStyle = if (forceLtr) baseStyle.copy(textDirection = TextDirection.Ltr) else baseStyle
 
@@ -596,13 +562,7 @@ private fun ReceiptInfoRow(
 }
 
 @Composable
-private fun ReceiptAmountRow(
-    label: String,
-    amount: BigDecimal,
-    currencyText: String,
-    amountColor: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun ReceiptAmountRow(label: String, amount: BigDecimal, currencyText: String, amountColor: Color, modifier: Modifier = Modifier) {
     KyanLabeledDashedRow(
         label = label,
         modifier = modifier,
@@ -619,12 +579,7 @@ private fun ReceiptAmountRow(
 }
 
 @Composable
-private fun ReceiptDiscountRow(
-    label: String,
-    discountAmount: BigDecimal,
-    currencyText: String,
-    modifier: Modifier = Modifier,
-) {
+private fun ReceiptDiscountRow(label: String, discountAmount: BigDecimal, currencyText: String, modifier: Modifier = Modifier) {
     val discountText = remember(discountAmount, currencyText) {
         "- ${formatAmount(discountAmount)} $currencyText"
     }
@@ -642,10 +597,7 @@ private fun ReceiptDiscountRow(
 }
 
 @Composable
-private fun StatusChip(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+private fun StatusChip(text: String, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colors = KyanTheme.colors
 
@@ -722,12 +674,7 @@ private fun NextStepsSection(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NextStepItem(
-    stepNumber: String,
-    text: String,
-    showConnector: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun NextStepItem(stepNumber: String, text: String, showConnector: Boolean, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val typography = KyanTheme.typography
     val colors = KyanTheme.colors
@@ -877,10 +824,7 @@ private fun ReceiptBottomActions(
 }
 
 @Composable
-private fun AutoReturnCountdownPill(
-    remainingSeconds: Int,
-    modifier: Modifier = Modifier,
-) {
+private fun AutoReturnCountdownPill(remainingSeconds: Int, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colors = KyanTheme.colors
     val safeSeconds = remainingSeconds.coerceIn(0, TOTAL_AUTO_RETURN_SECONDS)
@@ -932,11 +876,7 @@ private fun AutoReturnCountdownPill(
 }
 
 @Composable
-private fun CountdownProgressRing(
-    progress: Float,
-    accentColor: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun CountdownProgressRing(progress: Float, accentColor: Color, modifier: Modifier = Modifier) {
     val trackColor = accentColor.copy(alpha = COUNTDOWN_TRACK_ALPHA)
 
     Canvas(modifier = modifier.size(COUNTDOWN_RING_SIZE)) {

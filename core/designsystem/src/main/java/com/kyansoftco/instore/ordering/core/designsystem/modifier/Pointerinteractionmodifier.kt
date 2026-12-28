@@ -17,14 +17,13 @@ import androidx.compose.ui.input.pointer.pointerInput
  * @param onInteraction Called on every pointer-down. Keep this cheap/idempotent —
  * it can fire repeatedly during a drag as new pointers go down.
  */
-fun Modifier.detectAnyPointerPress(onInteraction: () -> Unit): Modifier =
-    pointerInput(onInteraction) {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.changes.any { it.pressed }) {
-                    onInteraction()
-                }
+fun Modifier.detectAnyPointerPress(onInteraction: () -> Unit): Modifier = pointerInput(onInteraction) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.changes.any { it.pressed }) {
+                onInteraction()
             }
         }
     }
+}

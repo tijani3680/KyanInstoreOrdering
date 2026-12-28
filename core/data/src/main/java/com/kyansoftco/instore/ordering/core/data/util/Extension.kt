@@ -1,9 +1,9 @@
 package com.kyansoftco.instore.ordering.core.data.util
 
+import kotlin.time.Clock.System
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock.System
 
 fun LocalDateTime.toIsoString(): String {
     val iso = this.toString().substringBefore(".")

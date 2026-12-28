@@ -43,11 +43,7 @@ private const val ERROR_CARD_BORDER_ALPHA = 0.35f
 private const val ERROR_ICON_TO_TILE_RATIO = 0.55f
 
 @Composable
-internal fun ServerSyncErrorStage(
-    message: String,
-    onRetryClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun ServerSyncErrorStage(message: String, onRetryClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val colorScheme = MaterialTheme.colorScheme

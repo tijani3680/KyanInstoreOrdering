@@ -223,10 +223,7 @@ internal fun OrderSummaryCard(
     }
 }
 
-private fun resolveOrderDateText(
-    lastWorkerChangeDateTime: String,
-    fallbackOrderDate: String,
-): String {
+private fun resolveOrderDateText(lastWorkerChangeDateTime: String, fallbackOrderDate: String): String {
     val primary = JalaliCalendarConverter.formatIsoToJalaliDateTime(lastWorkerChangeDateTime)
     if (primary.isNotBlank()) return primary
 
@@ -237,12 +234,7 @@ private fun resolveOrderDateText(
 }
 
 @Composable
-private fun OrderActionsBar(
-    isEditable: Boolean,
-    onViewClick: () -> Unit,
-    onEditClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun OrderActionsBar(isEditable: Boolean, onViewClick: () -> Unit, onEditClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
 
     Row(

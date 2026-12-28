@@ -10,10 +10,10 @@ import com.kyansoftco.instore.ordering.core.domain.api.DeviceConfigRepository
 import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
 import com.kyansoftco.instore.ordering.core.network.CoreNetworkDataSource
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class OfflineFirstDeviceConfigRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -54,11 +54,10 @@ internal class OfflineFirstDeviceConfigRepository @Inject constructor(
         }.mapToAppException()
     }
 
-    override suspend fun validateDeviceDate(deviceDateTime: String): Result<Unit> =
-        withContext(ioDispatcher) {
-            coreNetworkDataSource.validateDeviceDate(deviceDateTime)
-                .mapToAppException()
-        }
+    override suspend fun validateDeviceDate(deviceDateTime: String): Result<Unit> = withContext(ioDispatcher) {
+        coreNetworkDataSource.validateDeviceDate(deviceDateTime)
+            .mapToAppException()
+    }
 
     override suspend fun validateOperatorSession(): Result<Unit> = withContext(ioDispatcher) {
         coreNetworkDataSource.validateOperatorSession().mapToAppException()

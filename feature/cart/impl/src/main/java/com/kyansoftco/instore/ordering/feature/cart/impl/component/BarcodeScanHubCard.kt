@@ -84,8 +84,7 @@ private val CAMERA_BORDER_WIDTH = 2.dp
  * (same rule as the customer search card).
  */
 @Composable
-private fun controlHeight(): Dp =
-    maxOf(TextFieldDefaults.MinHeight, KyanTheme.dimens.defaultButtonHeight)
+private fun controlHeight(): Dp = maxOf(TextFieldDefaults.MinHeight, KyanTheme.dimens.defaultButtonHeight)
 
 /**
  * Barcode entry row: `[field][camera button]` (in RTL the field is on the right). While the
@@ -303,11 +302,7 @@ private fun BarcodeField(
 
 /** Search icon inside the field; replaced by a small spinner while a search is in flight. */
 @Composable
-private fun SearchAction(
-    onClick: () -> Unit,
-    enabled: Boolean,
-    isLoading: Boolean,
-) {
+private fun SearchAction(onClick: () -> Unit, enabled: Boolean, isLoading: Boolean) {
     val dimens = KyanTheme.dimens
 
     if (isLoading) {
@@ -342,11 +337,7 @@ private fun SearchAction(
  * container with a close icon while the camera is active.
  */
 @Composable
-private fun CameraScanButton(
-    onClick: () -> Unit,
-    isCameraActive: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun CameraScanButton(onClick: () -> Unit, isCameraActive: Boolean, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
     val idleContainer = KyanButtonDefaults.navyGradient()

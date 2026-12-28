@@ -5,13 +5,11 @@ import com.kyansoftco.instore.ordering.core.datastore.mapper.asExternalModel
 import com.kyansoftco.instore.ordering.core.datastore.mapper.asProto
 import com.kyansoftco.instore.ordering.core.model.TaxCalculationMethod
 import com.kyansoftco.instore.ordering.core.model.UserData
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
-class PreferencesDataSource @Inject constructor(
-    private val dataStore: DataStore<UserPreferences>,
-) {
+class PreferencesDataSource @Inject constructor(private val dataStore: DataStore<UserPreferences>) {
 
     val userData: Flow<UserData> = dataStore.data.map { preferences ->
         UserData(

@@ -10,14 +10,16 @@ import com.kyansoftco.instore.ordering.core.domain.api.AppCrashProvider
 import com.kyansoftco.instore.ordering.util.DebugInitializer
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltAndroidApp
-class KyanApplication : Application(), ImageLoaderFactory {
+class KyanApplication :
+    Application(),
+    ImageLoaderFactory {
     @Inject
     lateinit var imageLoader: Lazy<ImageLoader>
 
@@ -39,9 +41,7 @@ class KyanApplication : Application(), ImageLoaderFactory {
     /**
      * Return true if the application is debuggable.
      */
-    private fun isDebuggable(): Boolean {
-        return 0 != applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE
-    }
+    private fun isDebuggable(): Boolean = 0 != applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE
 
     /**
      * Set a thread policy that detects all potential problems on the main thread, such as network

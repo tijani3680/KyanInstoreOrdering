@@ -1,7 +1,6 @@
 package com.kyansoftco.instore.ordering.core.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,14 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyansoftco.instore.ordering.core.designsystem.component.KyanMarqueeText
@@ -47,11 +44,7 @@ data class KioskFooterItem(
  * wider than its cell scrolls (marquee) so it can be read completely.
  */
 @Composable
-fun KyanFooterBar(
-    items: List<KioskFooterItem>,
-    onInspectorTriggered: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun KyanFooterBar(items: List<KioskFooterItem>, onInspectorTriggered: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 

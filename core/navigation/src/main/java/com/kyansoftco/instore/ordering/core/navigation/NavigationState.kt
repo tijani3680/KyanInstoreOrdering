@@ -21,11 +21,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
  * @param tabKeys کلیدهای مربوط به Bottom Navigation
  */
 @Composable
-fun rememberNavigationState(
-    rootStartKey: NavKey,
-    tabStartKey: NavKey,
-    tabKeys: Set<NavKey>,
-): NavigationState {
+fun rememberNavigationState(rootStartKey: NavKey, tabStartKey: NavKey, tabKeys: Set<NavKey>): NavigationState {
     val rootStack = rememberNavBackStack(rootStartKey)
     val tabStack = rememberNavBackStack(tabStartKey)
 
@@ -118,9 +114,7 @@ class NavigationState(
  * تبدیل NavigationState به ساختاری از NavEntries که مستقیماً قابل رندر توسط NavDisplay است.
  */
 @Composable
-fun NavigationState.toEntries(
-    entryProvider: (NavKey) -> NavEntry<NavKey>,
-): List<NavEntry<NavKey>> {
+fun NavigationState.toEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> {
     val decorators = listOf(
         rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
         rememberViewModelStoreNavEntryDecorator<NavKey>(),

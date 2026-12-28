@@ -25,9 +25,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 /**
  * Custom Wave Loading Indicator
@@ -100,10 +100,7 @@ fun KyanDotsLoadingIndicator(
  * Floating loading container suitable for dialogs and content overlays.
  */
 @Composable
-fun KyanDotsLoadingOverlay(
-    modifier: Modifier = Modifier,
-    containerSize: Dp = KioskLoadingDefaults.overlayContainerSize(),
-) {
+fun KyanDotsLoadingOverlay(modifier: Modifier = Modifier, containerSize: Dp = KioskLoadingDefaults.overlayContainerSize()) {
     Surface(
         shape = CircleShape,
         shadowElevation = KyanTheme.dimens.cardElevation,

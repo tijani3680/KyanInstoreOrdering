@@ -6,10 +6,7 @@ import com.kyansoftco.instore.ordering.core.ui.base.Mutation
 import com.kyansoftco.instore.ordering.feature.inspector.impl.InspectorState.Init
 
 sealed interface InspectorMutation : Mutation<InspectorState> {
-    data class LogsLoaded(
-        val networkLogs: List<NetworkLog>,
-        val crashLogs: List<CrashLog>,
-    ) : InspectorMutation
+    data class LogsLoaded(val networkLogs: List<NetworkLog>, val crashLogs: List<CrashLog>) : InspectorMutation
 
     data class ToggleNetworkExpanded(val routePath: String) : InspectorMutation
     data class ToggleCrashExpanded(val crashId: Long) : InspectorMutation

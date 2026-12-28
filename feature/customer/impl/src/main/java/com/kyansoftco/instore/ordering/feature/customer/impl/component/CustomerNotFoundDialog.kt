@@ -214,12 +214,7 @@ private fun NotFoundIconBadge(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NotFoundActions(
-    isCompact: Boolean,
-    onCreateClick: () -> Unit,
-    onCloseClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun NotFoundActions(isCompact: Boolean, onCreateClick: () -> Unit, onCloseClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     if (isCompact) {
@@ -255,10 +250,7 @@ private fun NotFoundActions(
 }
 
 @Composable
-private fun CreateCustomerButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CreateCustomerButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     KyanButton(
@@ -283,10 +275,7 @@ private fun CreateCustomerButton(
 }
 
 @Composable
-private fun CloseDialogButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CloseDialogButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     KyanOutlinedButton(
         onClick = onClick,
         modifier = modifier,

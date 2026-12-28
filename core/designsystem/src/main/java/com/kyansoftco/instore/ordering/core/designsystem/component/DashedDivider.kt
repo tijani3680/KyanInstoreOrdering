@@ -16,10 +16,7 @@ import androidx.compose.ui.unit.dp
  * There is no dashed-style divider in Material3, so this is a small custom Canvas.
  */
 @Composable
-fun DashedDivider(
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-) {
+fun DashedDivider(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)) {
     Canvas(modifier = modifier.height(1.dp)) {
         drawLine(
             color = color,

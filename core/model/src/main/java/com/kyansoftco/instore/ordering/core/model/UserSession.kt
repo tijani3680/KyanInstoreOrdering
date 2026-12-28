@@ -24,8 +24,7 @@ data class UserSession(
         ;
 
         companion object {
-            fun fromDeviceTypeValue(value: Int): UserDeviceType =
-                entries.firstOrNull { it.value == value } ?: UserDeviceType.KIOSK
+            fun fromDeviceTypeValue(value: Int): UserDeviceType = entries.firstOrNull { it.value == value } ?: UserDeviceType.KIOSK
         }
     }
 }

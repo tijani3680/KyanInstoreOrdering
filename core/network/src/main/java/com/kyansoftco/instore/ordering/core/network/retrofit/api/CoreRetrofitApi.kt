@@ -53,9 +53,7 @@ internal interface CoreRetrofitApi {
     suspend fun createCustomer(@Body request: CreateCustomerRequestDto): CreateCustomerResponseDto
 
     @POST("/api/crm/customer/get-paginated-active-by-custom-filter")
-    suspend fun searchCustomer(
-        @Body request: SearchCustomerRequestDto,
-    ): List<SearchCustomerResponseDto>
+    suspend fun searchCustomer(@Body request: SearchCustomerRequestDto): List<SearchCustomerResponseDto>
 
     //
 
@@ -65,19 +63,13 @@ internal interface CoreRetrofitApi {
     suspend fun getWorkerDailyOrders(): List<WorkerDailyOrderResponseDto>
 
     @GET("/api/oms/custom-order/in-store/get-customer-last-booked-order/{customerId}")
-    suspend fun getCustomerLastBookedOrder(
-        @Path("customerId") customerId: Long,
-    ): BookedOrderResponseDto
+    suspend fun getCustomerLastBookedOrder(@Path("customerId") customerId: Long): BookedOrderResponseDto
 
     @GET("/api/oms/custom-order/in-store/get-worker-order-to-edit/{orderId}")
-    suspend fun getWorkerOrderForEdit(
-        @Path("orderId") orderId: String,
-    ): BookedOrderResponseDto
+    suspend fun getWorkerOrderForEdit(@Path("orderId") orderId: String): BookedOrderResponseDto
 
     @GET("/api/oms/custom-order/in-store/get-worker-order-details/{orderId}")
-    suspend fun getWorkerOrderDetails(
-        @Path("orderId") orderId: String,
-    ): BookedOrderResponseDto
+    suspend fun getWorkerOrderDetails(@Path("orderId") orderId: String): BookedOrderResponseDto
 
     @POST("/api/oms/custom-order/in-store/create")
     suspend fun submitOrder(@Body request: CreateOrderRequestDto): SubmitOrderResponseDto

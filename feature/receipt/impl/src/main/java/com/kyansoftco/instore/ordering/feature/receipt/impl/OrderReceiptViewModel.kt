@@ -13,12 +13,12 @@ import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptEffect.N
 import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptMutation.SetReceipt
 import com.kyansoftco.instore.ordering.feature.receipt.impl.OrderReceiptState.ShowOrderReceipt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import javax.inject.Inject
 
 @HiltViewModel
 class OrderReceiptViewModel @Inject constructor() :
@@ -28,10 +28,7 @@ class OrderReceiptViewModel @Inject constructor() :
 
     override fun initialState(): OrderReceiptState = ShowOrderReceipt()
 
-    override fun handleAction(
-        action: OrderReceiptAction,
-        currentState: OrderReceiptState,
-    ): Flow<OrderReceiptMutation> = flow {
+    override fun handleAction(action: OrderReceiptAction, currentState: OrderReceiptState): Flow<OrderReceiptMutation> = flow {
         when (action) {
             is Init -> handleInitAction(receipt = action.receipt)
             NewOrderClicked -> emitEffect(NavigateToNewOrder)

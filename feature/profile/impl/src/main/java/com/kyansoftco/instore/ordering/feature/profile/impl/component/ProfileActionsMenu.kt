@@ -60,11 +60,7 @@ private const val TAG_LOGOUT_PROGRESS = "profile_logout_progress"
  * در حین خروج، آیکن منو با یک اسپینر جایگزین می‌شود و منو باز نمی‌شود.
  */
 @Composable
-internal fun ProfileActionsMenu(
-    isLoggingOut: Boolean,
-    onLogoutClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun ProfileActionsMenu(isLoggingOut: Boolean, onLogoutClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
     var menuExpanded by remember { mutableStateOf(false) }

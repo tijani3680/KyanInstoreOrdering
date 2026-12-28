@@ -14,7 +14,6 @@ enum class CustomOrderStepType(val value: Int) {
     ;
 
     companion object {
-        fun fromValue(value: Int?): CustomOrderStepType =
-            entries.firstOrNull { it.value == value } ?: NONE
+        fun fromValue(value: Int?): CustomOrderStepType = entries.firstOrNull { it.value == value } ?: NONE
     }
 }

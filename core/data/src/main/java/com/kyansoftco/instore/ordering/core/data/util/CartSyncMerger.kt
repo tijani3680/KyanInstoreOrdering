@@ -5,10 +5,7 @@ import com.kyansoftco.instore.ordering.core.model.cart.CartItemSource
 import java.math.BigDecimal
 
 /** نتیجه‌ی ادغام: ردیف‌هایی که باید نوشته شوند و ردیف‌هایی که باید پاک شوند. */
-internal data class CartSyncPlan(
-    val upserts: List<CartItemEntity>,
-    val deletions: List<CartItemEntity>,
-)
+internal data class CartSyncPlan(val upserts: List<CartItemEntity>, val deletions: List<CartItemEntity>)
 
 /**
  * ادغام پاسخ تازه‌ی سرور با سبد فعلی، بدون از بین بردن تغییرات لوکال.
@@ -16,10 +13,7 @@ internal data class CartSyncPlan(
  */
 internal object CartSyncMerger {
 
-    fun merge(
-        existing: List<CartItemEntity>,
-        incoming: List<CartItemEntity>,
-    ): CartSyncPlan {
+    fun merge(existing: List<CartItemEntity>, incoming: List<CartItemEntity>): CartSyncPlan {
         val serverLines = incoming.mergeSameLine()
         val currentById = existing.associateBy { it.lineId }
 
@@ -51,22 +45,21 @@ internal object CartSyncMerger {
     }
 
     /** ردیف‌های هم‌کلید را جمع می‌کند و همه را «سروریِ دست‌نخورده» نرمال می‌کند. */
-    private fun List<CartItemEntity>.mergeSameLine(): List<CartItemEntity> =
-        groupBy { it.lineId }.values.map { lines ->
-            val latest = lines.maxBy { it.serverUpdatedAt ?: 0L }
-            val total = lines.fold(BigDecimal.ZERO) { sum, line -> sum.add(line.quantity) }
-            val maxServerUpdatedAt = lines.maxOf { it.serverUpdatedAt ?: 0L }.takeIf { it > 0L }
+    private fun List<CartItemEntity>.mergeSameLine(): List<CartItemEntity> = groupBy { it.lineId }.values.map { lines ->
+        val latest = lines.maxBy { it.serverUpdatedAt ?: 0L }
+        val total = lines.fold(BigDecimal.ZERO) { sum, line -> sum.add(line.quantity) }
+        val maxServerUpdatedAt = lines.maxOf { it.serverUpdatedAt ?: 0L }.takeIf { it > 0L }
 
-            latest.copy(
-                quantity = total,
-                initialServerQuantity = total,
-                source = CartItemSource.SERVER,
-                serverUpdatedAt = maxServerUpdatedAt,
-                localUpdatedAt = null,
-                addedAt = lines.minOf { it.addedAt },
-                isDeleted = false,
-            )
-        }
+        latest.copy(
+            quantity = total,
+            initialServerQuantity = total,
+            source = CartItemSource.SERVER,
+            serverUpdatedAt = maxServerUpdatedAt,
+            localUpdatedAt = null,
+            addedAt = lines.minOf { it.addedAt },
+            isDeleted = false,
+        )
+    }
 
     /**
      * ردیف تازه‌ی سرور + تغییرات اپراتور روی [current].
@@ -110,11 +103,7 @@ internal object CartSyncMerger {
         else -> quantity.subtract(initialServerQuantity ?: quantity)
     }
 
-    private data class LineId(
-        val customerId: Long,
-        val itemId: Long,
-        val lineKey: String,
-    )
+    private data class LineId(val customerId: Long, val itemId: Long, val lineKey: String)
 
     private val CartItemEntity.lineId: LineId
         get() = LineId(customerId, itemId, lineKey)

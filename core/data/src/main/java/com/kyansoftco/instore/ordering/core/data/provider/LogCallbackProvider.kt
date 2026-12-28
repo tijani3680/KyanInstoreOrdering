@@ -5,12 +5,12 @@ import com.kyansoftco.instore.ordering.core.database.dao.NetworkLogDao
 import com.kyansoftco.instore.ordering.core.database.entity.NetworkLogEntity
 import com.kyansoftco.instore.ordering.core.domain.api.AppCrashProvider
 import com.kyansoftco.instore.ordering.core.network.NetworkLogCallbackProvider
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 internal class LogCallbackProvider @Inject constructor(

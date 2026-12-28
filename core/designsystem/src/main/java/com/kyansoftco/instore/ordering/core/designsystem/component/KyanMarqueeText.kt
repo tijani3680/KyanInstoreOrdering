@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 // =============================================================================
 // 1. MODE
@@ -224,12 +224,7 @@ fun Modifier.kyanMarquee(
  * اسکرول دستی کاربر خاموش است. جهت (RTL/LTR) را خودِ horizontalScroll رعایت می‌کند.
  */
 @Composable
-private fun Modifier.scrollToEndMarquee(
-    iterations: Int,
-    startDelayMillis: Int,
-    endDelayMillis: Int,
-    velocity: Dp,
-): Modifier {
+private fun Modifier.scrollToEndMarquee(iterations: Int, startDelayMillis: Int, endDelayMillis: Int, velocity: Dp): Modifier {
     val scrollState = rememberScrollState()
     val velocityPx = with(LocalDensity.current) { velocity.toPx() }.coerceAtLeast(1f)
 

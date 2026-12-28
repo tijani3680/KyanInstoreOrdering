@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +24,7 @@ private const val BARCODE_ICON_ALPHA = 0.6f
 
 /** Barcode text with a small leading icon, no background. */
 @Composable
-fun KyanBarcodeTag(
-    barcode: String,
-    modifier: Modifier = Modifier,
-) {
+fun KyanBarcodeTag(barcode: String, modifier: Modifier = Modifier) {
     val colorScheme = MaterialTheme.colorScheme
 
     Row(

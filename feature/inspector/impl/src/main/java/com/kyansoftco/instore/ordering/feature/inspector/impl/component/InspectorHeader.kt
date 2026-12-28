@@ -37,11 +37,7 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.ui.util.KioskScreenPreviews
 
 @Composable
-internal fun InspectorHeader(
-    onBackClick: () -> Unit,
-    onDeleteAllClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun InspectorHeader(onBackClick: () -> Unit, onDeleteAllClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val typography = KyanTheme.typography
     val colorScheme = MaterialTheme.colorScheme

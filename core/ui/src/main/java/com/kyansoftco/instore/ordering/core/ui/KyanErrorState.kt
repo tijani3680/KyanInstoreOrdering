@@ -197,11 +197,7 @@ fun KyanErrorState(
 
 /** Icon on a solid core, inside a soft outer ring that breathes. */
 @Composable
-private fun ErrorIconHalo(
-    icon: ImageVector,
-    scale: () -> Float,
-    modifier: Modifier = Modifier,
-) {
+private fun ErrorIconHalo(icon: ImageVector, scale: () -> Float, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 
@@ -267,11 +263,7 @@ private fun ErrorIconHalo(
 
 /** With a title: bold heading + softer message. Without: the message alone, as the heading. */
 @Composable
-private fun ErrorTexts(
-    title: String?,
-    message: String,
-    modifier: Modifier = Modifier,
-) {
+private fun ErrorTexts(title: String?, message: String, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 

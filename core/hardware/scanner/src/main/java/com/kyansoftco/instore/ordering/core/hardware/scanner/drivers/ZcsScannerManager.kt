@@ -7,6 +7,11 @@ import android.util.Log
 import com.zcs.sdk.DriverManager
 import com.zcs.sdk.HQrsanner
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
+import java.util.concurrent.Executors
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -22,11 +27,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import java.util.Locale
-import java.util.concurrent.Executors
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Reads barcodes from the built-in hardware scanner of ZCS devices (Z100 price checker kiosk, ...)
@@ -66,9 +66,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * Verify with `adb logcat -s ZcsScanner`.
  */
 @Singleton
-internal class ZcsScannerManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
+internal class ZcsScannerManager @Inject constructor(@param:ApplicationContext private val context: Context) {
 
     /** How the read loop asks the scanner for barcodes. */
     private enum class ScanMode {
@@ -261,7 +259,10 @@ internal class ZcsScannerManager @Inject constructor(
             tryOpenScanner()?.let { return it }
             if (attempt < MAX_OPEN_ATTEMPTS) delay(OPEN_RETRY_DELAY_MS.milliseconds)
         }
-        Log.e(TAG, "Could not open the ZCS scanner after $MAX_OPEN_ATTEMPTS attempts. Is another app (e.g. the vendor scan app) holding it?")
+        Log.e(
+            TAG,
+            "Could not open the ZCS scanner after $MAX_OPEN_ATTEMPTS attempts. Is another app (e.g. the vendor scan app) holding it?",
+        )
         return null
     }
 
@@ -329,10 +330,9 @@ internal class ZcsScannerManager @Inject constructor(
 
     // endregion
 
-    private fun decode(buffer: ByteArray, length: Int): String =
-        String(buffer, 0, length.coerceIn(0, buffer.size), Charsets.UTF_8)
-            .filterNot { it == '\r' || it == '\n' || it == '\t' || it == '\u0000' }
-            .trim()
+    private fun decode(buffer: ByteArray, length: Int): String = String(buffer, 0, length.coerceIn(0, buffer.size), Charsets.UTF_8)
+        .filterNot { it == '\r' || it == '\n' || it == '\t' || it == '\u0000' }
+        .trim()
 
     // region device detection
 

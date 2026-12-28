@@ -8,10 +8,7 @@ data class PosNetworkConfigEmbedded(
     val port: Int?,
 ) {
     companion object {
-        fun fromConnectionString(
-            connectionString: String?,
-            deviceType: DeviceType,
-        ): PosNetworkConfigEmbedded {
+        fun fromConnectionString(connectionString: String?, deviceType: DeviceType): PosNetworkConfigEmbedded {
             if (connectionString.isNullOrBlank()) {
                 val posDeviceType = when (deviceType) {
                     DeviceType.ANDROID_SEP_V1 -> PosDeviceType.SAMAN_SMART_POS

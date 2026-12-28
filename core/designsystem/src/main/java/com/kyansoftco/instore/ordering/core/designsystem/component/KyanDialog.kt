@@ -107,11 +107,7 @@ fun KyanDialog(
  * for use in previews and the project.
  */
 @Composable
-fun KioskDialogContent(
-    modifier: Modifier = Modifier,
-    shape: Shape = KyanDialogDefaults.shape,
-    content: @Composable () -> Unit,
-) {
+fun KioskDialogContent(modifier: Modifier = Modifier, shape: Shape = KyanDialogDefaults.shape, content: @Composable () -> Unit) {
     val dimens = KyanTheme.dimens
 
     // Use a ripple-free card with responsive and dynamic sizes.

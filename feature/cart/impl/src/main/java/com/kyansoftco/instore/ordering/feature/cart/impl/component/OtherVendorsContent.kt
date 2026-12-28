@@ -151,11 +151,7 @@ internal fun OtherVendorItemRow(
 }
 
 @Composable
-private fun OtherVendorItemPrice(
-    item: CartLineItem,
-    effectiveSalePrice: BigDecimal?,
-    modifier: Modifier = Modifier,
-) {
+private fun OtherVendorItemPrice(item: CartLineItem, effectiveSalePrice: BigDecimal?, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val typography = LocalAppTypography.current
@@ -202,11 +198,7 @@ private fun OtherVendorItemPrice(
 }
 
 @Composable
-private fun OtherVendorItemDates(
-    createdDateLabel: String?,
-    updatedDateLabel: String?,
-    modifier: Modifier = Modifier,
-) {
+private fun OtherVendorItemDates(createdDateLabel: String?, updatedDateLabel: String?, modifier: Modifier = Modifier) {
     if (createdDateLabel == null && updatedDateLabel == null) return
 
     val dimens = LocalAppDimensions.current
@@ -245,10 +237,7 @@ private fun OtherVendorItemDates(
 }
 
 @Composable
-private fun SellerAvatar(
-    sellerName: String,
-    modifier: Modifier = Modifier,
-) {
+private fun SellerAvatar(sellerName: String, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val typography = LocalAppTypography.current
@@ -324,10 +313,7 @@ private fun SellerAvatar(
 }
 
 @Composable
-private fun SellerLine(
-    sellerName: String,
-    modifier: Modifier = Modifier,
-) {
+private fun SellerLine(sellerName: String, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val sellerIconSize = dimens.iconSizeExtraSmall * SELLER_ICON_TO_EXTRA_SMALL_RATIO

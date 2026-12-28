@@ -1,11 +1,11 @@
 package com.kyansoftco.instore.ordering.core.network
 
 import com.kyansoftco.instore.ordering.core.common.network.ApplicationScope
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Thread-safe, in-memory cache for the server base URL and authorization token.

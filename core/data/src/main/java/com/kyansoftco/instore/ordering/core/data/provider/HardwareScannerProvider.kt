@@ -4,12 +4,10 @@ import androidx.camera.view.PreviewView
 import androidx.lifecycle.LifecycleOwner
 import com.kyansoftco.instore.ordering.core.domain.api.BarcodeScannerProvider
 import com.kyansoftco.instore.ordering.core.hardware.scanner.ScannerHardwareApi
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
-internal class HardwareScannerProvider @Inject constructor(
-    private val scannerHardwareApi: ScannerHardwareApi,
-) : BarcodeScannerProvider {
+internal class HardwareScannerProvider @Inject constructor(private val scannerHardwareApi: ScannerHardwareApi) : BarcodeScannerProvider {
 
     override fun scannedBarcodes(): Flow<String> = scannerHardwareApi.scannedBarcodes
 

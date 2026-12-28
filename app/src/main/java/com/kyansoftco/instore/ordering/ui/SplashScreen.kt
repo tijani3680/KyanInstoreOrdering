@@ -14,16 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.kyansoftco.instore.ordering.R
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 private const val SPLASH_DELAY_MILLIS = 1500L
 
 @Composable
-fun SplashScreen(
-    onSplashFinished: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SplashScreen(onSplashFinished: () -> Unit, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         delay(SPLASH_DELAY_MILLIS.milliseconds)
         onSplashFinished()

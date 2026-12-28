@@ -135,5 +135,4 @@ fun KyanIconTile(
     )
 }
 
-private fun Color.toTintFilterOrNull(): ColorFilter? =
-    if (isSpecified) ColorFilter.tint(this) else null
+private fun Color.toTintFilterOrNull(): ColorFilter? = if (isSpecified) ColorFilter.tint(this) else null

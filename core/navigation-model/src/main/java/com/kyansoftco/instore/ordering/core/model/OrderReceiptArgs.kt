@@ -1,8 +1,8 @@
 package com.kyansoftco.instore.ordering.core.model
 
 import com.kyansoftco.instore.ordering.core.util.BigDecimalSerializer
-import kotlinx.serialization.Serializable
 import java.math.BigDecimal
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class OrderReceiptArgs(

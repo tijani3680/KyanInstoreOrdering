@@ -46,11 +46,7 @@ private const val PAGE_CRASH = 1
 private const val PAGE_COUNT = 2
 
 @Composable
-fun InspectorScreen(
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: InspectorViewModel = hiltViewModel(),
-) {
+fun InspectorScreen(onBackClick: () -> Unit, modifier: Modifier = Modifier, viewModel: InspectorViewModel = hiltViewModel()) {
     val messageHostState = LocalKioskMessageHostState.current
     val scope = rememberCoroutineScope()
 
@@ -128,12 +124,7 @@ internal fun InspectorContent(
 }
 
 @Composable
-private fun InspectorTabs(
-    pagerState: PagerState,
-    networkCount: Int,
-    crashCount: Int,
-    modifier: Modifier = Modifier,
-) {
+private fun InspectorTabs(pagerState: PagerState, networkCount: Int, crashCount: Int, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val titles = remember(networkCount, crashCount) {
         listOf("Network Logs" to networkCount, "Crash Logs" to crashCount)
@@ -176,11 +167,7 @@ private fun InspectorPager(
 }
 
 @Composable
-private fun NetworkLogsTab(
-    logs: List<NetworkLog>,
-    expandedPath: String?,
-    onItemClick: (String) -> Unit,
-) {
+private fun NetworkLogsTab(logs: List<NetworkLog>, expandedPath: String?, onItemClick: (String) -> Unit) {
     val dimens = KyanTheme.dimens
 
     LazyColumn(
@@ -202,11 +189,7 @@ private fun NetworkLogsTab(
 }
 
 @Composable
-private fun CrashLogsTab(
-    crashes: List<CrashLog>,
-    expandedId: Long?,
-    onItemClick: (Long) -> Unit,
-) {
+private fun CrashLogsTab(crashes: List<CrashLog>, expandedId: Long?, onItemClick: (Long) -> Unit) {
     val dimens = KyanTheme.dimens
 
     LazyColumn(

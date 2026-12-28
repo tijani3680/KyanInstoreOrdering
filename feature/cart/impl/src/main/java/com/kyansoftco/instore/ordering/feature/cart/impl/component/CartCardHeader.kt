@@ -99,12 +99,7 @@ private val MaxBadgeCount = BigDecimal(MAX_BADGE_COUNT)
  * its content description).
  */
 @Composable
-internal fun CartCardHeader(
-    itemCount: BigDecimal,
-    canReset: Boolean,
-    onResetClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun CartCardHeader(itemCount: BigDecimal, canReset: Boolean, onResetClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val badgeText = rememberBadgeText(itemCount)
     val decorColor = MaterialTheme.colorScheme.primary.copy(alpha = DECOR_ALPHA)
@@ -157,11 +152,7 @@ private fun DrawScope.drawCornerDecoration(color: Color) {
 
 /** Icon tile + title. One accessibility node: "title, count". */
 @Composable
-private fun CartTitleGroup(
-    badgeText: String,
-    showBadge: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun CartTitleGroup(badgeText: String, showBadge: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
 
     Row(
@@ -187,11 +178,7 @@ private fun CartTitleGroup(
 }
 
 @Composable
-private fun CartIconTile(
-    badgeText: String,
-    showBadge: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun CartIconTile(badgeText: String, showBadge: Boolean, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val tileShape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
@@ -237,10 +224,7 @@ private fun CartIconTile(
 
 /** Orange count badge with a surface-colored ring; the number slides when it changes. */
 @Composable
-private fun CountBadge(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+private fun CountBadge(text: String, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val badgeTextStyle = LocalAppTypography.current.labelLarge.copy(textDirection = TextDirection.Ltr)
@@ -288,11 +272,7 @@ private fun CountBadge(
  * the reset/refresh icon, and the label "بازگردانی کل سبد". Compact widths show only the round icon.
  */
 @Composable
-private fun ResetCartButton(
-    isCompact: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ResetCartButton(isCompact: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
     val label = stringResource(R.string.feature_cart_api_restore_cart)
@@ -388,10 +368,7 @@ private fun rememberBadgeText(itemCount: BigDecimal): String {
 // =============================================================================
 
 @Composable
-private fun CartHeaderPreviewContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+private fun CartHeaderPreviewContainer(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Column(
@@ -406,10 +383,7 @@ private fun CartHeaderPreviewContainer(
 }
 
 @Composable
-private fun PreviewHeaderCard(
-    itemCount: BigDecimal,
-    canReset: Boolean,
-) {
+private fun PreviewHeaderCard(itemCount: BigDecimal, canReset: Boolean) {
     Column(modifier = Modifier.cardSegment(KyanCardSegment.Single)) {
         CartCardHeader(itemCount = itemCount, canReset = canReset, onResetClick = {})
     }

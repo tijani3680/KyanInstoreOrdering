@@ -41,11 +41,7 @@ private const val AVATAR_SIZE_FACTOR = 1.35f
 
 /** لبه‌ی پایینی هدر: قوسی که وسط آن به اندازه‌ی [curveDepth] بالاتر از کناره‌هاست. */
 private class HeaderArchShape(private val curveDepth: Dp) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val depth = with(density) { curveDepth.toPx() }
         val path = Path().apply {
             moveTo(0f, 0f)
@@ -61,12 +57,7 @@ private class HeaderArchShape(private val curveDepth: Dp) : Shape {
 
 /** هدر پروفایل: آواتار، خوش‌آمدگویی، نام کاربر و منوی عملیات روی گرادیانت برند با لبه‌ی قوسی. */
 @Composable
-internal fun ProfileHeader(
-    userName: String,
-    isLoggingOut: Boolean,
-    onLogoutClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun ProfileHeader(userName: String, isLoggingOut: Boolean, onLogoutClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
 

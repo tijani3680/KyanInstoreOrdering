@@ -43,10 +43,7 @@ import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
  * @param contentColor رنگ متن و آیکون روی این پس‌زمینه.
  */
 @Immutable
-class KyanButtonContainer(
-    val colors: List<Color>,
-    val contentColor: Color,
-) {
+class KyanButtonContainer(val colors: List<Color>, val contentColor: Color) {
     init {
         require(colors.isNotEmpty()) { "KyanButtonContainer needs at least one color" }
     }
@@ -313,11 +310,7 @@ fun KyanTextButton(
  * [KyanCircularProgressIndicator] in the same slot, so the text position doesn't shift.
  */
 @Composable
-private fun KyanButtonContent(
-    text: @Composable () -> Unit,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    loading: Boolean = false,
-) {
+private fun KyanButtonContent(text: @Composable () -> Unit, leadingIcon: @Composable (() -> Unit)? = null, loading: Boolean = false) {
     when {
         loading -> {
             Box(
@@ -378,11 +371,8 @@ object KyanButtonDefaults {
 
     /** گرادیانت دلخواه (از start به end). */
     @Composable
-    fun gradient(
-        start: Color,
-        end: Color,
-        contentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    ): KyanButtonContainer = KyanButtonContainer(listOf(start, end), contentColor)
+    fun gradient(start: Color, end: Color, contentColor: Color = MaterialTheme.colorScheme.onPrimary): KyanButtonContainer =
+        KyanButtonContainer(listOf(start, end), contentColor)
 
     /** سرمه‌ای خالص (رنگ اصلی اپ). */
     @Composable

@@ -4,6 +4,9 @@ import com.kyansoftco.instore.ordering.core.common.network.ApplicationScope
 import com.kyansoftco.instore.ordering.core.common.network.DefaultDispatcher
 import com.kyansoftco.instore.ordering.core.domain.api.AppLogger
 import dagger.Reusable
+import javax.inject.Inject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -12,9 +15,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Manages a single debounced idle timer for the whole app.

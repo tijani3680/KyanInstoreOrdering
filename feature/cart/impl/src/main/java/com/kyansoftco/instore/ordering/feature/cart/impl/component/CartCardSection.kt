@@ -79,12 +79,7 @@ private const val TIME_FORMAT = "%02d:%02d"
 /** Divider drawn at the bottom of a segment. */
 private enum class SegmentDivider { None, Inset, Full, GroupBreak }
 
-private data class GroupBreakConfig(
-    val label: String,
-    val icon: ImageVector,
-    val tint: Color,
-    val badgeCount: Int? = null,
-)
+private data class GroupBreakConfig(val label: String, val icon: ImageVector, val tint: Color, val badgeCount: Int? = null)
 
 fun LazyListScope.cartCardSection(
     editableItems: List<CartLineItem>,
@@ -212,10 +207,7 @@ fun LazyListScope.cartCardSection(
 }
 
 @Composable
-private fun vendorGroupBreak(
-    tint: Color,
-    badgeCount: Int,
-): GroupBreakConfig = GroupBreakConfig(
+private fun vendorGroupBreak(tint: Color, badgeCount: Int): GroupBreakConfig = GroupBreakConfig(
     label = stringResource(R.string.feature_cart_api_other_vendors_title),
     icon = AppIcons.Group,
     tint = tint,
@@ -279,10 +271,7 @@ private fun CartCardSegment(
 }
 
 @Composable
-private fun SectionGroupSeparator(
-    config: GroupBreakConfig,
-    modifier: Modifier = Modifier,
-) {
+private fun SectionGroupSeparator(config: GroupBreakConfig, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val colorScheme = MaterialTheme.colorScheme
 
@@ -397,10 +386,7 @@ private fun rememberLocalizedCount(value: Int): String {
 // =============================================================================
 
 @Composable
-private fun SectionPreviewContainer(
-    lines: List<CartLineItem>,
-    vendorLines: List<CartLineItem> = emptyList(),
-) {
+private fun SectionPreviewContainer(lines: List<CartLineItem>, vendorLines: List<CartLineItem> = emptyList()) {
     val previewHeight = KyanTheme.dimens.maxContentWidth
     KyanTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

@@ -26,12 +26,12 @@ import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.Se
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.SetSearchResult
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.SetSearching
 import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerMutation.ShowCreateCustomerDialog
+import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerState.Init as InitState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
-import com.kyansoftco.instore.ordering.feature.customer.impl.CustomerState.Init as InitState
 
 @HiltViewModel
 class CustomerViewModel @Inject constructor(
@@ -41,10 +41,7 @@ class CustomerViewModel @Inject constructor(
 
     override fun initialState(): CustomerState = InitState()
 
-    override fun handleAction(
-        action: CustomerAction,
-        currentState: CustomerState,
-    ): Flow<CustomerMutation> = flow {
+    override fun handleAction(action: CustomerAction, currentState: CustomerState): Flow<CustomerMutation> = flow {
         val state = currentState as? InitState ?: return@flow
 
         when (action) {
@@ -125,6 +122,5 @@ class CustomerViewModel @Inject constructor(
         emitEffect(ShowError(error.toUiMessage()))
     }
 
-    private fun Throwable.toUiMessage(): String =
-        (this as? AppException ?: Unknown(this)).toUiText()
+    private fun Throwable.toUiMessage(): String = (this as? AppException ?: Unknown(this)).toUiText()
 }

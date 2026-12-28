@@ -35,10 +35,10 @@ import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetP
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileMutation.SetRefreshing
 import com.kyansoftco.instore.ordering.feature.profile.impl.ProfileState.ShowProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -50,10 +50,7 @@ class ProfileViewModel @Inject constructor(
 
     override fun initialState(): ProfileState = ShowProfile()
 
-    override fun handleAction(
-        action: ProfileAction,
-        currentState: ProfileState,
-    ): Flow<ProfileMutation> = flow {
+    override fun handleAction(action: ProfileAction, currentState: ProfileState): Flow<ProfileMutation> = flow {
         when (action) {
             LoadProfile -> loadOperatorProfile()
 
@@ -149,6 +146,5 @@ class ProfileViewModel @Inject constructor(
     private val ProfileState.canLogout: Boolean
         get() = this is ShowProfile && !isLoading && !isLoggingOut
 
-    private fun Throwable.toUiMessage(): String =
-        (this as? AppException ?: Unknown(this)).toUiText()
+    private fun Throwable.toUiMessage(): String = (this as? AppException ?: Unknown(this)).toUiText()
 }

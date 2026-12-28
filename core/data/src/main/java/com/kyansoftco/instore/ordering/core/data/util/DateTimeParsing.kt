@@ -9,10 +9,7 @@ import java.time.ZoneId
  * تبدیل رشته تاریخ/زمان ISO به میلی‌ثانیه از Epoch.
  * در صورت خالی بودن یا نامعتبر بودن فرمت، `null` برمی‌گرداند.
  */
-fun parseIsoToMillisOrNull(
-    iso: String?,
-    zoneId: ZoneId = ZoneId.systemDefault(),
-): Long? {
+fun parseIsoToMillisOrNull(iso: String?, zoneId: ZoneId = ZoneId.systemDefault()): Long? {
     val trimmed = iso?.trim().orEmpty()
     if (trimmed.isEmpty()) return null
 

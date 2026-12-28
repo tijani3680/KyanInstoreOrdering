@@ -61,12 +61,7 @@ fun KyanLabeledDashedRow(
  * Convenience overload for simple String values.
  */
 @Composable
-fun KyanLabeledDashedRow(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    labelStyle: TextStyle? = null,
-) {
+fun KyanLabeledDashedRow(label: String, value: String, modifier: Modifier = Modifier, labelStyle: TextStyle? = null) {
     KyanLabeledDashedRow(
         label = label,
         modifier = modifier,

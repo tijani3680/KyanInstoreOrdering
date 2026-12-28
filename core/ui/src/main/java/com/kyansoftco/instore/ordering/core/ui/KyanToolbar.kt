@@ -87,11 +87,7 @@ private const val CUSTOMER_BADGE_MAX_WIDTH_FRACTION = 0.4f
 private const val CUSTOMER_MARQUEE_INITIAL_DELAY_MS = 1_500
 
 class ArchBottomShape(private val curveDepth: Dp) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val depth = with(density) { curveDepth.toPx() }
         val path = Path().apply {
             moveTo(0f, 0f)
@@ -247,12 +243,7 @@ fun KyanToolbar(
 
 /** Glass pill: a round avatar with the person icon, then the name (scrolls if it is too long). */
 @Composable
-private fun ToolbarCustomerBadge(
-    customerName: String,
-    colors: KyanToolbarColors,
-    maxWidth: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun ToolbarCustomerBadge(customerName: String, colors: KyanToolbarColors, maxWidth: Dp, modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
     val typography = LocalAppTypography.current
     val avatarSize = dimens.iconSizeSmall + dimens.paddingExtraSmall * 2
@@ -345,11 +336,7 @@ fun OrderingToolbarIconButton(
  * and fade towards the bottom. Built from the two existing button colors, so [KyanToolbarColors]
  * didn't have to change.
  */
-private fun Modifier.glass(
-    colors: KyanToolbarColors,
-    shape: Shape,
-    borderWidth: Dp,
-): Modifier {
+private fun Modifier.glass(colors: KyanToolbarColors, shape: Shape, borderWidth: Dp): Modifier {
     val fill = colors.buttonContainer
     val border = colors.buttonBorder
 

@@ -6,6 +6,4 @@ import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class SubmitOrderResponseDto(
-    @SerialName("orderId") val orderId: String = "",
-)
+data class SubmitOrderResponseDto(@SerialName("orderId") val orderId: String = "")

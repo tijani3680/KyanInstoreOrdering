@@ -2,6 +2,7 @@ package com.kyansoftco.instore.ordering.core.hardware.scanner.drivers
 
 import android.os.SystemClock
 import android.util.Log
+import android.view.InputDevice
 import android.view.KeyEvent
 import androidx.annotation.MainThread
 import java.util.Locale
@@ -17,7 +18,7 @@ import javax.inject.Singleton
  * - Keys coming from a recognised scanner device (see [SCANNER_NAME_KEYWORDS]) are always consumed,
  *   so a barcode is never typed into whichever text field happens to have focus. That device is
  *   trusted more: it may be slower between keys, and its barcode may be any length.
- * - Anything else (virtual wedge services, unknown names) is judged by speed and length alone.
+ * - Anything else (unknown names) is judged by speed and length alone.
  *
  * Must be called from the main thread (from `Activity.dispatchKeyEvent`).
  */
@@ -25,15 +26,17 @@ import javax.inject.Singleton
 class HardwareKeyScannerDecoder @Inject constructor() {
 
     /**
-     * Logs timing and device info of every key (NEVER which key it was, so typed passwords can't
+     * Logs timing and device info of every character and terminator key (NEVER which key it was, so typed passwords can't
      * leak into logs). Off by default. Turn it on only to find a new scanner's device name, then
      * add a matching word to [SCANNER_NAME_KEYWORDS].
      */
     @Volatile
-    var isDiagnosticsEnabled: Boolean = false
+    var isDiagnosticsEnabled: Boolean = true
 
     private val buffer = StringBuilder()
+
     private var lastKeyTimeMs = 0L
+    private var lastKeyHandledAtMs = 0L
     private var lastDeviceId = Int.MIN_VALUE
 
     // All the keys of a scan come from the same device, so the last answer is remembered. That
@@ -47,57 +50,78 @@ class HardwareKeyScannerDecoder @Inject constructor() {
      */
     @MainThread
     fun handleKeyEvent(event: KeyEvent, onBarcodeScanned: (String) -> Unit): Boolean {
-        // Looked at once per event and reused below.
         val isTerminator = isTerminator(event.keyCode)
         val codePoint = printableCodePoint(event)
         val isPayloadKey = isTerminator || codePoint != NO_CODE_POINT
         val fromScanner = isPayloadKey && isScannerDevice(event)
 
-        // UP و تکراری‌های اسکنر هم نباید به فیلد برسند؛ بقیه‌ی دستگاه‌ها مثل قبل نادیده گرفته می‌شوند.
+        // UP و تکراری‌های اسکنر هم نباید به فیلد برسند؛ بقیه‌ی دستگاه‌ها نادیده گرفته می‌شوند.
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return fromScanner
 
+        // کلیدهای بدون کاراکتر (دکمه‌ی اسکن روی PDA، Shift و ...) روی بافر و زمان‌بندی اثری ندارند.
+        if (!isPayloadKey) return false
+
+        trackSequence(event, fromScanner, isTerminator)
+
+        if (isTerminator) {
+            val emitted = flush(fromScanner, onBarcodeScanned)
+            return emitted || fromScanner
+        }
+
+        buffer.appendCodePoint(codePoint)
+        return fromScanner
+    }
+
+    /** Clears the buffer if this key doesn't continue the previous sequence, then remembers it. */
+    private fun trackSequence(event: KeyEvent, fromScanner: Boolean, isTerminator: Boolean) {
+        val handledAt = SystemClock.uptimeMillis()
         // زمان واقعی تولید رویداد: سنگین بودن main thread فاصله‌ی کاراکترهای یک اسکن را بزرگ نشان نمی‌دهد.
         // اگر سرویس اسکنر eventTime ننوشته باشد (۰)، به زمان پردازش برمی‌گردیم.
-        val now = event.eventTime.takeIf { it > 0L } ?: SystemClock.uptimeMillis()
-        val gap = now - lastKeyTimeMs
+        val eventTime = event.eventTime.takeIf { it > 0L } ?: handledAt
+
+        // بعضی سرویس‌های wedge برای Enter زمانی قدیمی‌تر از کاراکترهای قبلی می‌گذارند (فاصله منفی).
+        // در این حالت eventTime قابل اعتماد نیست و فاصله با زمان پردازش سنجیده می‌شود.
+        val eventGap = eventTime - lastKeyTimeMs
+        val gap = if (eventGap >= 0L) eventGap else handledAt - lastKeyHandledAtMs
         val maxGap = if (fromScanner) SCANNER_MAX_INTER_KEY_DELAY_MS else DEFAULT_MAX_INTER_KEY_DELAY_MS
 
         if (isDiagnosticsEnabled) logKey(event, gap, maxGap, fromScanner, isTerminator)
 
-        // A new scan starts after a pause, after a clock oddity, or when another device types.
-        if (gap !in 0L..maxGap || event.deviceId != lastDeviceId) {
-            buffer.setLength(0)
-        }
-        lastKeyTimeMs = now
+        // A new scan starts after a pause, or when another device types.
+        if (gap > maxGap || event.deviceId != lastDeviceId) buffer.setLength(0)
+
+        lastKeyTimeMs = eventTime
+        lastKeyHandledAtMs = handledAt
         lastDeviceId = event.deviceId
-
-        if (isTerminator) return flush(fromScanner, onBarcodeScanned) || fromScanner
-
-        if (codePoint != NO_CODE_POINT) buffer.appendCodePoint(codePoint)
-        return fromScanner
     }
 
-    private fun flush(isFromScanner: Boolean, onBarcodeScanned: (String) -> Unit): Boolean {
+    /** Ends the current sequence. @return true if it was a barcode and has been emitted. */
+    private fun flush(fromScanner: Boolean, onBarcodeScanned: (String) -> Unit): Boolean {
         val barcode = buffer.toString().trim()
         buffer.setLength(0)
 
         // A recognised scanner is trusted with any length. For other devices, a very short run of
         // characters followed by the terminator is more likely a person typing than a scan.
-        val minLength = if (isFromScanner) 1 else MIN_UNKNOWN_DEVICE_BARCODE_LENGTH
-        if (barcode.length < minLength) {
-            if (isDiagnosticsEnabled) Log.d(TAG, "flush rejected: length=${barcode.length} (min=$minLength)")
-            return false
+        val minLength = if (fromScanner) MIN_SCANNER_BARCODE_LENGTH else MIN_UNKNOWN_DEVICE_BARCODE_LENGTH
+        val isBarcode = barcode.length >= minLength
+
+        if (isDiagnosticsEnabled) {
+            val result = if (isBarcode) "emitted" else "rejected"
+            Log.d(TAG, "flush $result: length=${barcode.length} (min=$minLength)")
         }
 
-        if (isDiagnosticsEnabled) Log.d(TAG, "flush emitted: length=${barcode.length}")
-        onBarcodeScanned(barcode)
-        return true
+        if (isBarcode) onBarcodeScanned(barcode)
+        return isBarcode
     }
 
-    private fun isTerminator(keyCode: Int): Boolean =
-        keyCode == KeyEvent.KEYCODE_ENTER ||
-            keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER ||
-            keyCode == KeyEvent.KEYCODE_TAB
+    private fun isTerminator(keyCode: Int): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_ENTER,
+        KeyEvent.KEYCODE_NUMPAD_ENTER,
+        KeyEvent.KEYCODE_TAB,
+        -> true
+
+        else -> false
+    }
 
     /**
      * The key's character, or [NO_CODE_POINT] if it isn't printable. Negative values are combining
@@ -108,29 +132,35 @@ class HardwareKeyScannerDecoder @Inject constructor() {
         return if (codePoint > 0 && !Character.isISOControl(codePoint)) codePoint else NO_CODE_POINT
     }
 
-    /** Is this a real (non-virtual) device whose name looks like a barcode scanner? Cached per device id. */
+    /** Is this a hardware scanner or a virtual wedge? Cached per device id once the device is known. */
     private fun isScannerDevice(event: KeyEvent): Boolean {
         val deviceId = event.deviceId
         if (deviceId == classifiedDeviceId) return classifiedIsScanner
 
-        // Not cached when missing: the device may show up a moment later.
-        val device = event.device ?: return false
+        val device = event.device
+        val name = device?.name?.lowercase(Locale.ROOT)
+        val isScanner = isHardwareScanner(device, name) || isVirtualWedge(event, device, name)
 
-        val name = device.name?.lowercase(Locale.ROOT)
-        val isScanner = !device.isVirtual && name != null && SCANNER_NAME_KEYWORDS.any { it in name }
-
-        classifiedDeviceId = deviceId
-        classifiedIsScanner = isScanner
+        if (device != null) {
+            classifiedDeviceId = deviceId
+            classifiedIsScanner = isScanner
+        }
         return isScanner
     }
 
-    private fun logKey(
-        event: KeyEvent,
-        gap: Long,
-        maxGap: Long,
-        fromScanner: Boolean,
-        isTerminator: Boolean,
-    ) {
+    /** A real (non-virtual) device whose name looks like a barcode scanner. */
+    private fun isHardwareScanner(device: InputDevice?, name: String?): Boolean = device != null &&
+        !device.isVirtual &&
+        name != null &&
+        SCANNER_NAME_KEYWORDS.any { it in name }
+
+    // پشتیبانی کنترل‌شده از Keyboard Wedge مجازی در دستگاه‌هایی مثل Honeywell EDA51
+    private fun isVirtualWedge(event: KeyEvent, device: InputDevice?, name: String?): Boolean = event.deviceId == VIRTUAL_DEVICE_ID &&
+        (device == null || device.isVirtual) &&
+        (name == null || name == "virtual" || "honeywell" in name) &&
+        (event.source and InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD
+
+    private fun logKey(event: KeyEvent, gap: Long, maxGap: Long, fromScanner: Boolean, isTerminator: Boolean) {
         val device = event.device
         Log.d(
             TAG,
@@ -146,13 +176,17 @@ class HardwareKeyScannerDecoder @Inject constructor() {
         /** [printableCodePoint] result for keys that don't type a character. */
         const val NO_CODE_POINT = 0
 
-        // فاصله‌ی مجاز بین دو کلید یک اسکن. اسکنر شناخته‌شده می‌تواند کندتر باشد (بلوتوث / USB کند)؛
-        // بقیه‌ی دستگاه‌ها (مثل سرویس wedge مجازی) سخت‌گیرانه‌تر. اگر کیبورد فیزیکی هم وصل است،
-        // DEFAULT را کمتر کن (مثلاً ۸۰) و با اسکنر واقعی تست کن که کاراکتر نمی‌افتد.
+        /** Device id of events injected by a virtual wedge service. */
+        const val VIRTUAL_DEVICE_ID = -1
+
+        // فاصله‌ی مجاز بین دو کلید یک اسکن. اسکنر شناخته‌شده (و wedge مجازی) می‌تواند کندتر باشد؛
+        // بقیه‌ی دستگاه‌ها سخت‌گیرانه‌تر. اگر کیبورد فیزیکی هم وصل است، DEFAULT را کمتر کن
+        // (مثلاً ۸۰) و با اسکنر واقعی تست کن که کاراکتر نمی‌افتد.
         const val SCANNER_MAX_INTER_KEY_DELAY_MS = 300L
         const val DEFAULT_MAX_INTER_KEY_DELAY_MS = 150L
 
-        // حداقل طول فقط برای دستگاه ناشناس؛ اسکنر شناخته‌شده هر طولی (حتی ۱) قبول است.
+        // حداقل طول فقط برای دستگاه ناشناس سخت‌گیرانه است؛ اسکنر شناخته‌شده هر طولی (حتی ۱) قبول است.
+        const val MIN_SCANNER_BARCODE_LENGTH = 1
         const val MIN_UNKNOWN_DEVICE_BARCODE_LENGTH = 4
 
         // بخشی از اسم دستگاه HID اسکنر (حروف کوچک). مثال واقعی: "2D BarCode Scanner 2D BarCode Scanner".

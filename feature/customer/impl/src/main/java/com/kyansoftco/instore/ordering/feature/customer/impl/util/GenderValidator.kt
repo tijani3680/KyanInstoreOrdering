@@ -11,6 +11,5 @@ enum class GenderError {
 object GenderValidator {
 
     /** @return `null` when a gender is selected, otherwise the reason it isn't. */
-    fun validate(gender: Gender?): GenderError? =
-        if (gender == null) GenderError.NotSelected else null
+    fun validate(gender: Gender?): GenderError? = if (gender == null) GenderError.NotSelected else null
 }

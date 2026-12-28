@@ -54,12 +54,7 @@ private val META_FONT_SIZE: TextUnit = 14.sp
 private val STATUS_CELL_WIDTH: Dp = 36.dp
 
 @Composable
-internal fun NetworkLogItem(
-    log: NetworkLog,
-    isExpanded: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun NetworkLogItem(log: NetworkLog, isExpanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -192,33 +187,27 @@ internal fun NetworkLogItem(
     }
 }
 
-private data class UrlParts(
-    val pathAndQuery: String,
-    val host: String?,
-)
+private data class UrlParts(val pathAndQuery: String, val host: String?)
 
 /**
  * URL را به host و path+query تقسیم می‌کند.
  * اگر URL پارس نشود یا host نداشته باشد، کل URL به‌عنوان path برگردانده می‌شود.
  */
-private fun parseUrl(url: String): UrlParts =
-    runCatching {
-        val uri = URI(url)
-        val authority = uri.rawAuthority
-        if (authority.isNullOrEmpty()) {
-            null
-        } else {
-            val path = buildString {
-                append(uri.rawPath.orEmpty())
-                uri.rawQuery?.let { append('?').append(it) }
-            }
-            UrlParts(pathAndQuery = path.ifEmpty { "/" }, host = authority)
+private fun parseUrl(url: String): UrlParts = runCatching {
+    val uri = URI(url)
+    val authority = uri.rawAuthority
+    if (authority.isNullOrEmpty()) {
+        null
+    } else {
+        val path = buildString {
+            append(uri.rawPath.orEmpty())
+            uri.rawQuery?.let { append('?').append(it) }
         }
-    }.getOrNull() ?: UrlParts(pathAndQuery = url, host = null)
+        UrlParts(pathAndQuery = path.ifEmpty { "/" }, host = authority)
+    }
+}.getOrNull() ?: UrlParts(pathAndQuery = url, host = null)
 
-private fun TextStyle.sized(size: TextUnit): TextStyle =
-    copy(fontSize = size, lineHeight = TextUnit.Unspecified)
+private fun TextStyle.sized(size: TextUnit): TextStyle = copy(fontSize = size, lineHeight = TextUnit.Unspecified)
 
 // timestamp بر حسب میلی‌ثانیه (epoch) فرض شده است
-private fun formatTime(timestamp: Long): String =
-    DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(timestamp))
+private fun formatTime(timestamp: Long): String = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(timestamp))

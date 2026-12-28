@@ -39,13 +39,13 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetSh
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.SetSyncError
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartState.ShowOrderCart
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.math.BigDecimal
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import javax.inject.Inject
 
 @HiltViewModel
 class OrderCartViewModel @Inject constructor(
@@ -64,10 +64,7 @@ class OrderCartViewModel @Inject constructor(
 
     override fun initialState(): OrderCartState = ShowOrderCart()
 
-    override fun handleAction(
-        action: OrderCartAction,
-        currentState: OrderCartState,
-    ): Flow<OrderCartMutation> = flow {
+    override fun handleAction(action: OrderCartAction, currentState: OrderCartState): Flow<OrderCartMutation> = flow {
         when (action) {
             is Init -> handleInit(action.orderId, action.customerInfo)
 
@@ -179,10 +176,7 @@ class OrderCartViewModel @Inject constructor(
         }
     }
 
-    private suspend fun handleAddScannedProduct(
-        productModel: ProductModel,
-        currentState: OrderCartState,
-    ) {
+    private suspend fun handleAddScannedProduct(productModel: ProductModel, currentState: OrderCartState) {
         if (!isServerSyncReady(currentState)) return
         val customer = activeCustomer ?: return
 
@@ -277,10 +271,7 @@ class OrderCartViewModel @Inject constructor(
         scannerJob = null
     }
 
-    private suspend fun handleBarcodeSubmitted(
-        barcode: String,
-        currentState: OrderCartState,
-    ) {
+    private suspend fun handleBarcodeSubmitted(barcode: String, currentState: OrderCartState) {
         if (!isServerSyncReady(currentState)) return
 
         val trimmedBarcode = barcode.trim()
@@ -307,18 +298,13 @@ class OrderCartViewModel @Inject constructor(
         emitEffect(ShowError(error.toUiMessage()))
     }
 
-    private fun Throwable.toUiMessage(): String =
-        (this as? AppException ?: Unknown(this)).toUiText()
+    private fun Throwable.toUiMessage(): String = (this as? AppException ?: Unknown(this)).toUiText()
 
     /**
      * Binds the camera preview to the underlying Domain Provider without exposing
      * Android-specific framework dependencies to the feature level.
      */
-    fun bindCameraPreview(
-        lifecycleOwner: Any,
-        previewView: Any,
-        onScanned: () -> Unit,
-    ) {
+    fun bindCameraPreview(lifecycleOwner: Any, previewView: Any, onScanned: () -> Unit) {
         if (!isServerSyncReady(state.value)) return
         barcodeScannerProvider.bindCamera(
             lifecycleOwner = lifecycleOwner,

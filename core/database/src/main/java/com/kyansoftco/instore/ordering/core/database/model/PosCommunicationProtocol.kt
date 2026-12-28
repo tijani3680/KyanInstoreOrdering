@@ -6,8 +6,7 @@ enum class PosCommunicationProtocol(val value: Int) {
     ;
 
     companion object {
-        fun fromValue(value: Int?): PosCommunicationProtocol =
-            entries.firstOrNull { it.value == value } ?: UNKNOWN
+        fun fromValue(value: Int?): PosCommunicationProtocol = entries.firstOrNull { it.value == value } ?: UNKNOWN
 
         fun fromString(value: String?): PosCommunicationProtocol {
             if (value.isNullOrBlank()) return UNKNOWN

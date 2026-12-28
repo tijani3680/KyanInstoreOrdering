@@ -11,6 +11,8 @@ import com.kyansoftco.instore.ordering.core.common.network.IoDispatcher
 import com.kyansoftco.instore.ordering.core.domain.api.OnlineStatusProvider
 import com.kyansoftco.instore.ordering.core.network.AuthNetworkDataSource
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -21,8 +23,6 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.transformLatest
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Reports whether the app is really online.

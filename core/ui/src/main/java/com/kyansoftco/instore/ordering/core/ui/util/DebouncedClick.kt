@@ -15,10 +15,7 @@ import androidx.compose.ui.semantics.Role
 private const val DEFAULT_DEBOUNCE_INTERVAL_MS = 500L
 
 @Composable
-fun rememberDebouncedOnClick(
-    debounceIntervalMs: Long = DEFAULT_DEBOUNCE_INTERVAL_MS,
-    onClick: () -> Unit,
-): () -> Unit {
+fun rememberDebouncedOnClick(debounceIntervalMs: Long = DEFAULT_DEBOUNCE_INTERVAL_MS, onClick: () -> Unit): () -> Unit {
     var lastClickTimeMs by remember { mutableLongStateOf(0L) }
     val currentOnClick by rememberUpdatedState(onClick)
 

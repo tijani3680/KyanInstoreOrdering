@@ -5,9 +5,7 @@ import coil.request.Options
 import com.kyansoftco.instore.ordering.core.network.NetworkConfigHolder
 import javax.inject.Inject
 
-internal class ImageUrlMapper @Inject constructor(
-    private val networkConfigHolder: NetworkConfigHolder,
-) : Mapper<String, String> {
+internal class ImageUrlMapper @Inject constructor(private val networkConfigHolder: NetworkConfigHolder) : Mapper<String, String> {
 
     override fun map(data: String, options: Options): String {
         if (data.isBlank() || data.startsWith("http://", ignoreCase = true) || data.startsWith("https://", ignoreCase = true)) {

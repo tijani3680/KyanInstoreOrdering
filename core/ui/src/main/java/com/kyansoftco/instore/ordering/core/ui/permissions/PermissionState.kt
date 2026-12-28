@@ -7,10 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 
-class PermissionState(
-    val manager: PermissionManager,
-    private val launchAction: () -> Unit,
-) {
+class PermissionState(val manager: PermissionManager, private val launchAction: () -> Unit) {
     fun launch() = launchAction()
 }
 

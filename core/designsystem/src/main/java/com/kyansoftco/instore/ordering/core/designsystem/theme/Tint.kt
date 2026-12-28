@@ -8,9 +8,7 @@ import androidx.compose.ui.graphics.Color
  * A class to model background color and tonal elevation values for Project.
  */
 @Immutable
-data class TintTheme(
-    val iconTint: Color = Color.Unspecified,
-)
+data class TintTheme(val iconTint: Color = Color.Unspecified)
 
 /**
  * A composition local for [TintTheme].

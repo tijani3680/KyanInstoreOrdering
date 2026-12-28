@@ -13,30 +13,27 @@ import com.kyansoftco.instore.ordering.core.model.PaymentTerminalType
 import com.kyansoftco.instore.ordering.core.network.model.DeviceConnectionDto
 import com.kyansoftco.instore.ordering.core.network.model.DeviceInfoResponseDto
 
-internal fun DeviceInfoResponseDto.asEntity(): DeviceEntity =
-    DeviceEntity(
-        deviceId = deviceId,
-        retailStoreId = retailStoreId.toLong(),
-        deviceName = deviceName,
-        deviceType = DeviceType.fromValue(deviceType),
-        isActive = isActive,
-        description = description,
-    )
+internal fun DeviceInfoResponseDto.asEntity(): DeviceEntity = DeviceEntity(
+    deviceId = deviceId,
+    retailStoreId = retailStoreId.toLong(),
+    deviceName = deviceName,
+    deviceType = DeviceType.fromValue(deviceType),
+    isActive = isActive,
+    description = description,
+)
 
-internal fun DeviceConnectionDto.asEntity(parentDeviceId: String, deviceType: DeviceType): DeviceConnectionEntity {
-    return DeviceConnectionEntity(
-        deviceId = deviceId ?: parentDeviceId,
-        sequence = sequence,
-        hardwareType = HardwareType.fromValue(connectionType),
-        hardwareLocationType = HardwareLocationType.fromValue(location),
-        connectionName = connectionName,
-        tenderId = tenderId?.toLong(),
-        tenderName = tenderName,
-        virtualWalletId = virtualWalletId,
-        rawConnectionString = connectionRaw,
-        posConfig = PosNetworkConfigEmbedded.fromConnectionString(connectionRaw, deviceType),
-    )
-}
+internal fun DeviceConnectionDto.asEntity(parentDeviceId: String, deviceType: DeviceType): DeviceConnectionEntity = DeviceConnectionEntity(
+    deviceId = deviceId ?: parentDeviceId,
+    sequence = sequence,
+    hardwareType = HardwareType.fromValue(connectionType),
+    hardwareLocationType = HardwareLocationType.fromValue(location),
+    connectionName = connectionName,
+    tenderId = tenderId?.toLong(),
+    tenderName = tenderName,
+    virtualWalletId = virtualWalletId,
+    rawConnectionString = connectionRaw,
+    posConfig = PosNetworkConfigEmbedded.fromConnectionString(connectionRaw, deviceType),
+)
 
 internal fun DeviceConnectionEntity.asExternalModel(): PaymentMethod {
     val category = resolveCategory(hardwareType = hardwareType, virtualWalletId = virtualWalletId)
@@ -75,32 +72,26 @@ internal fun DeviceConnectionEntity.asExternalModel(): PaymentMethod {
  * an Android-based terminal that doesn't use a network IP at all, so a null IP
  * there is expected and gets a normal descriptive label, not a warning.
  */
-private fun posTerminalSubtitle(terminalType: PaymentTerminalType, ipAddress: String?): String =
-    when (terminalType) {
-        PaymentTerminalType.SAMAN_POS ->
-            ipAddress
-                ?.let { ip -> "IP: $ip" }
-                ?: "آدرس IP دستگاه تنظیم نشده است"
+private fun posTerminalSubtitle(terminalType: PaymentTerminalType, ipAddress: String?): String = when (terminalType) {
+    PaymentTerminalType.SAMAN_POS ->
+        ipAddress
+            ?.let { ip -> "IP: $ip" }
+            ?: "آدرس IP دستگاه تنظیم نشده است"
 
-        PaymentTerminalType.SAMAN_SMART_POS -> "دستگاه کارتخوان هوشمند اندرویدی"
+    PaymentTerminalType.SAMAN_SMART_POS -> "دستگاه کارتخوان هوشمند اندرویدی"
 
-        PaymentTerminalType.UNKNOWN ->
-            ipAddress
-                ?.let { ip -> "IP: $ip" }
-                ?: "کارتخوان بانکی"
+    PaymentTerminalType.UNKNOWN ->
+        ipAddress
+            ?.let { ip -> "IP: $ip" }
+            ?: "کارتخوان بانکی"
 
-        PaymentTerminalType.BEH_PARDAKHT_MELLAT_SMART_POS -> "دستگاه کارتخوان هوشمند اندرویدی"
-    }
+    PaymentTerminalType.BEH_PARDAKHT_MELLAT_SMART_POS -> "دستگاه کارتخوان هوشمند اندرویدی"
+}
 
-private fun resolveCategory(
-    hardwareType: HardwareType,
-    virtualWalletId: String?,
-): PaymentMethodCategory {
-    return when {
-        !virtualWalletId.isNullOrBlank() -> PaymentMethodCategory.WALLET
-        hardwareType == HardwareType.PAYMENT -> PaymentMethodCategory.POS_TERMINAL
-        else -> PaymentMethodCategory.ONLINE_QR
-    }
+private fun resolveCategory(hardwareType: HardwareType, virtualWalletId: String?): PaymentMethodCategory = when {
+    !virtualWalletId.isNullOrBlank() -> PaymentMethodCategory.WALLET
+    hardwareType == HardwareType.PAYMENT -> PaymentMethodCategory.POS_TERMINAL
+    else -> PaymentMethodCategory.ONLINE_QR
 }
 
 internal fun PaymentTerminalType.toPosDeviceType(): PosDeviceType = when (this) {

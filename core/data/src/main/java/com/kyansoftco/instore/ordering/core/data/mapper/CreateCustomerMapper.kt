@@ -41,8 +41,7 @@ internal fun CustomerInfo.asNetworkDto(): CreateCustomerRequestDto {
 }
 
 /** First 3 digits after an optional leading 0, or "" when there are none. */
-private fun areaCodeOf(phoneNumber: String): String =
-    AREA_CODE_REGEX.find(phoneNumber)?.groupValues?.get(1).orEmpty()
+private fun areaCodeOf(phoneNumber: String): String = AREA_CODE_REGEX.find(phoneNumber)?.groupValues?.get(1).orEmpty()
 
 /** The phone number without its area code (and without the leading 0 in front of it). */
 private fun phoneNumberWithoutAreaCode(phoneNumber: String, areaCode: String): String = when {

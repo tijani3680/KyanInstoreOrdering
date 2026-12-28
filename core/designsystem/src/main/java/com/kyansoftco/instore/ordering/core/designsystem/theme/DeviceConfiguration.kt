@@ -50,10 +50,7 @@ enum class DetectionStrategy {
 val LocalScreenSize = staticCompositionLocalOf { AppScreenSize.EXPANDED }
 
 @Composable
-fun ProvideDeviceConfiguration(
-    strategy: DetectionStrategy = DetectionStrategy.STANDARD_DP,
-    content: @Composable () -> Unit,
-) {
+fun ProvideDeviceConfiguration(strategy: DetectionStrategy = DetectionStrategy.STANDARD_DP, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
 
@@ -103,12 +100,7 @@ private fun calculateStandardScreenSize(swDp: Int): AppScreenSize {
  * Handles both standard hardware and uncalibrated Chinese Kiosk boards where xdpi/ydpi
  * are invalid, preventing a 21"+ Kiosk from wrongly falling back to COMPACT.
  */
-private fun calculateKioskScreenSize(
-    context: Context,
-    widthPixels: Int,
-    heightPixels: Int,
-    swDp: Int,
-): AppScreenSize {
+private fun calculateKioskScreenSize(context: Context, widthPixels: Int, heightPixels: Int, swDp: Int): AppScreenSize {
     val minPixels = minOf(widthPixels, heightPixels)
     val maxPixels = maxOf(widthPixels, heightPixels)
     val diagonalInches = physicalDiagonalInches(context, widthPixels, heightPixels)

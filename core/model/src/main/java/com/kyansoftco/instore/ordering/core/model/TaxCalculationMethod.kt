@@ -6,8 +6,6 @@ enum class TaxCalculationMethod(val value: Int) {
     ;
 
     companion object {
-        fun fromValue(value: Int): TaxCalculationMethod? {
-            return entries.firstOrNull { it.value == value }
-        }
+        fun fromValue(value: Int): TaxCalculationMethod? = entries.firstOrNull { it.value == value }
     }
 }
