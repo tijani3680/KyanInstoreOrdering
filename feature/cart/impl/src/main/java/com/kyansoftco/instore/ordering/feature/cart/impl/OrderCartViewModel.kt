@@ -18,6 +18,7 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScan
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.BackClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.CheckoutClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DecrementItemQuantity
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteAllShoppingCart
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteItem
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DismissScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.IncrementItemQuantity
@@ -27,6 +28,7 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.Restore
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.RetryServerSync
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.StopHardwareScannerJob
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.SubmitBarcode
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBackButtonClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarcodeScannedFromHardware
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartMutation.ClearScannedProduct
@@ -104,8 +106,10 @@ class OrderCartViewModel @Inject constructor(
 
             BackClicked -> {
                 handleResetLocalChanges()
-                emitEffect(OrderCartEffect.OnBackButtonClicked)
+                emitEffect(OnBackButtonClicked)
             }
+
+            DeleteAllShoppingCart -> handleDeleteAllItem()
         }
     }
 
@@ -204,6 +208,12 @@ class OrderCartViewModel @Inject constructor(
     private suspend fun handleDeleteItem(itemId: Long) {
         val customer = activeCustomer ?: return
         orderCartRepository.deleteItem(customer = customer, itemId = itemId)
+            .onFailure { error -> emitError(error) }
+    }
+
+    private suspend fun handleDeleteAllItem() {
+        val customer = activeCustomer ?: return
+        orderCartRepository.deleteAllItem(customer = customer)
             .onFailure { error -> emitError(error) }
     }
 

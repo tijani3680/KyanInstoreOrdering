@@ -14,8 +14,14 @@ android {
 }
 
 dependencies {
+    /// PDA PM85
     implementation(files("libs/device.sdk.jar"))
+
+    /// KIOSK PRICE CHECKER ZCS
     implementation(files("libs/SmartPos_1.9.4_R250117.jar"))
+
+    /// PDA DATA_LOGIC
+    implementation(libs.datalogic.android.sdk)
 
     api(projects.core.common)
     api(projects.core.model)

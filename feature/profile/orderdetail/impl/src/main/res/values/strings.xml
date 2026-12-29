@@ -44,6 +44,7 @@
     <string name="feature_profile_orderdetail_impl_status_booked">ثبت‌شده</string>
     <string name="feature_profile_orderdetail_impl_status_fulfilled">تکمیل شده</string>
     <string name="feature_profile_orderdetail_impl_status_paying">در حال پرداخت</string>
+    <string name="feature_profile_orderdetail_impl_status_cancel">لغو شده</string>
     <string name="feature_profile_orderdetail_impl_status_editable_description">اقلام خودتان قابل ویرایش است.</string>
     <string name="feature_profile_orderdetail_impl_status_read_only_description">این سفارش فقط قابل مشاهده است.</string>
     <string name="feature_profile_orderdetail_impl_description_label">توضیحات</string>

@@ -187,7 +187,7 @@ private fun OrderDetailSheetContent(detail: OrderDetails, onCloseClick: () -> Un
                 .padding(bottom = dimens.paddingExtraLarge),
             verticalArrangement = Arrangement.spacedBy(dimens.paddingMedium),
         ) {
-            OrderDetailHeader(detail.externalCode, onCloseClick)
+            OrderDetailHeader(detail.orderId, onCloseClick)
             OrderStatusCard(detail.stepType, detail.isEditable)
             OrderCustomerCard(detail)
 
@@ -314,6 +314,16 @@ private fun CustomOrderStepType.rememberStyle(): OrderStatusStyle? {
                 OrderStatusStyle(
                     titleRes = R.string.feature_profile_orderdetail_impl_status_paying,
                     icon = AppIcons.Autorenew,
+                    accent = accent,
+                    container = container,
+                    onContainer = onContainer,
+                )
+            }
+
+            CustomOrderStepType.CANCELED -> with(extended.messageError) {
+                OrderStatusStyle(
+                    titleRes = R.string.feature_profile_orderdetail_impl_status_cancel,
+                    icon = AppIcons.Cancel,
                     accent = accent,
                     container = container,
                     onContainer = onContainer,

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -75,6 +76,7 @@ object AppIcons {
     val Group = Rounded.Group
     val Remove = Rounded.Remove
     val Autorenew = Icons.Filled.Autorenew
+    val Cancel = Icons.Filled.Cancel
     val History = Rounded.History
     val Phone = Rounded.Phone
     val DeleteOutline = Icons.Outlined.DeleteOutline

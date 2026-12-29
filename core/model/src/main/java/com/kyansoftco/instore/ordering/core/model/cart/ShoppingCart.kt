@@ -24,6 +24,10 @@ data class ShoppingCart(
     val editableItems: List<CartLineItem>
         get() = lineItems.filter { it.isEditable }
 
+    /** آیا بیش از یک ردیف فعالِ قابل حذف از خود اپراتور وجود دارد؟ (ردیف‌های حذف‌شده و باجه‌های دیگر حساب نمی‌شوند.) */
+    val hasDeletableLines: Boolean
+        get() = editableItems.count { !it.isDeleted } > 1
+
     val readOnlyOtherVendorItems: List<CartLineItem>
         get() = lineItems.filter { !it.isEditable }
 

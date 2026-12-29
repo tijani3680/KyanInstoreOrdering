@@ -18,6 +18,7 @@ data class BookedOrderResponseDto(
     @SerialName("bookDetail") val bookDetail: BookDetailDto? = null,
     @SerialName("taxCalculationMethod") val taxCalculationMethod: Int = 0,
     @SerialName("stepType") val stepType: Int? = null,
+    @SerialName("stepSequence") val stepSequence: Int = 1,
     @SerialName("orderDate") val orderDate: String? = null,
     @SerialName("externalCode") val externalCode: String? = null,
     @Serializable(with = BigDecimalSerializer::class)
@@ -46,7 +47,6 @@ data class BookedOrderItemDto(
     @SerialName("itemId") val itemId: Long = 0L,
     @SerialName("itemName") val itemName: String = "",
     @SerialName("itemBarcode") val itemBarcode: String = "",
-    @SerialName("itemType") val itemType: String = "",
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("grossAmount") val grossAmount: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
@@ -56,9 +56,9 @@ data class BookedOrderItemDto(
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("overallTaxAmount") val overallTaxAmount: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
-    @SerialName("currentChargePercent") val currentChargePercent: BigDecimal = BigDecimal.ZERO,
+    @SerialName("chargePercent") val chargePercent: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
-    @SerialName("currentTaxPercent") val currentTaxPercent: BigDecimal = BigDecimal.ZERO,
+    @SerialName("taxPercent") val taxPercent: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)
     @SerialName("discount") val discount: BigDecimal = BigDecimal.ZERO,
     @Serializable(with = BigDecimalSerializer::class)

@@ -178,6 +178,18 @@ internal class DefaultOrderCartRepository @Inject constructor(
         }.mapToAppException()
     }
 
+    override suspend fun deleteAllItem(customer: CustomerInfo): Result<Unit> = withContext(ioDispatcher) {
+        runCatchingCancellable {
+            val now = System.currentTimeMillis()
+            transactionRunner {
+                cartDao.deleteAllEditableItems(
+                    customerId = customer.customerId,
+                    now = now,
+                )
+            }
+        }.mapToAppException()
+    }
+
     override suspend fun restoreItem(customer: CustomerInfo, itemId: Long): Result<Unit> = withContext(ioDispatcher) {
         runCatchingCancellable {
             val now = System.currentTimeMillis()
@@ -230,73 +242,61 @@ internal class DefaultOrderCartRepository @Inject constructor(
         runCatchingCancellable {
             val customer = shoppingCart.customer
                 ?: error("Missing customer for order submission")
-            val customerId = customer.customerId
 
-            // وضعیت تازه از دیتابیس؛ نسخه‌ی پاس‌داده‌شده از UI ممکن است کهنه باشد
-            val taxCalculationMethod =
-                preferencesDataSource.userData.first().taxCalculationMethod
-            val freshCart = cartDao.getItems(customerId)
-                .asShoppingCart(taxCalculationMethod)
-                ?.copy(customer = customer)
-                ?: error("Cart is empty")
-
-            val checkoutPlan = freshCart.asCheckoutPlan()
+            val cart = loadFreshCart(customer.customerId).copy(customer = customer)
+            val checkoutPlan = cart.asCheckoutPlan()
                 ?: error("No local cart changes to submit")
 
             val orderNumber = when (checkoutPlan) {
-                is CartCheckoutPlan.CreateOrder -> {
-                    println("orderCartRepository s1 -> $checkoutPlan")
+                is CartCheckoutPlan.CreateOrder -> createOrder(cart)
 
-                    val request = freshCart.asNetworkDto()
-
-                    val result = coreNetworkDataSource.submitOrder(request).getOrThrow()
-                    result.orderId
-                }
-
-                is CartCheckoutPlan.UpdateOrder -> {
+                is CartCheckoutPlan.UpdateOrder ->
                     if (checkoutPlan.isOrderEmptiedOut) {
-                        val serverOrderId =
-                            orderId ?: error("Missing or invalid server order id for edit")
-
-                        // rowVersion روی همه‌ی ردیف‌های سروری یکسانه؛ ردیف‌های جدید لوکال مقدار ندارن،
-                        // پس اولین ردیفی که مقدار داره گرفته می‌شه (نه صرفاً اولین ردیف).
-                        val rowVersion =
-                            freshCart.lineItems.firstNotNullOfOrNull { it.rowVersion }
-                                ?: error("Missing row version for edit")
-
-                        val request = checkoutPlan.asNetworkDto(
-                            orderId = serverOrderId,
-                            rowVersion = rowVersion,
-                        )
-                        coreNetworkDataSource.editOrder(request).getOrThrow()
-                        serverOrderId
+                        cancelOrder(cart, checkoutPlan, orderId)
                     } else {
-                        val serverOrderId =
-                            orderId ?: error("Missing or invalid server order id for edit")
-
-                        // rowVersion روی همه‌ی ردیف‌های سروری یکسانه؛ ردیف‌های جدید لوکال مقدار ندارن،
-                        // پس اولین ردیفی که مقدار داره گرفته می‌شه (نه صرفاً اولین ردیف).
-                        val rowVersion =
-                            freshCart.lineItems.firstNotNullOfOrNull { it.rowVersion }
-                                ?: error("Missing row version for edit")
-
-                        val request = checkoutPlan.asNetworkDto(
-                            orderId = serverOrderId,
-                            rowVersion = rowVersion,
-                        )
-
-                        coreNetworkDataSource.editOrder(request).getOrThrow()
-                        serverOrderId
+                        editOrder(cart, checkoutPlan, orderId)
                     }
-                }
             }
 
             // فقط پس از موفقیت کامل ثبت در سرور، سبد مشتری پاک می‌شود
             transactionRunner {
-                cartDao.clearCustomerCart(customerId)
+                cartDao.clearCustomerCart(customer.customerId)
             }
 
             orderNumber
         }.mapToAppException()
+    }
+
+    /** وضعیت تازه از دیتابیس؛ نسخه‌ی پاس‌داده‌شده از UI ممکن است کهنه باشد. */
+    private suspend fun loadFreshCart(customerId: Long): ShoppingCart {
+        val taxCalculationMethod = preferencesDataSource.userData.first().taxCalculationMethod
+        return cartDao.getItems(customerId)
+            .asShoppingCart(taxCalculationMethod)
+            ?: error("Cart is empty")
+    }
+
+    private suspend fun createOrder(cart: ShoppingCart): String =
+        coreNetworkDataSource.submitOrder(cart.asNetworkDto()).getOrThrow().orderId
+
+    private suspend fun cancelOrder(cart: ShoppingCart, plan: CartCheckoutPlan.UpdateOrder, orderId: String?): String {
+        val serverOrderId = orderId ?: error("Missing or invalid server order id for cancel")
+        val stepSequence = cart.lineItems.firstNotNullOfOrNull { it.stepSequence }
+            ?: error("Missing stepSequence for cancel")
+
+        val request = plan.asNetworkDto(orderId = serverOrderId, stepSequence = stepSequence)
+        coreNetworkDataSource.cancelOrder(request).getOrThrow()
+        return serverOrderId
+    }
+
+    private suspend fun editOrder(cart: ShoppingCart, plan: CartCheckoutPlan.UpdateOrder, orderId: String?): String {
+        val serverOrderId = orderId ?: error("Missing or invalid server order id for edit")
+        // rowVersion روی همه‌ی ردیف‌های سروری یکسانه؛ ردیف‌های جدید لوکال مقدار ندارن،
+        // پس اولین ردیفی که مقدار داره گرفته می‌شه (نه صرفاً اولین ردیف).
+        val rowVersion = cart.lineItems.firstNotNullOfOrNull { it.rowVersion }
+            ?: error("Missing row version for edit")
+
+        val request = plan.asNetworkDto(orderId = serverOrderId, rowVersion = rowVersion)
+        coreNetworkDataSource.editOrder(request).getOrThrow()
+        return serverOrderId
     }
 }

@@ -86,7 +86,9 @@ fun LazyListScope.cartCardSection(
     otherVendorItems: List<CartLineItem>,
     itemCount: BigDecimal,
     canReset: Boolean,
+    canDeleteAll: Boolean,
     onResetClick: () -> Unit,
+    onDeleteAllClick: () -> Unit,
     onIncrement: (Long) -> Unit,
     onDecrement: (Long) -> Unit,
     onDelete: (Long) -> Unit,
@@ -124,7 +126,9 @@ fun LazyListScope.cartCardSection(
             CartCardHeader(
                 itemCount = itemCount,
                 canReset = canReset,
+                canDeleteAll = canDeleteAll,
                 onResetClick = onResetClick,
+                onDeleteAllClick = onDeleteAllClick,
             )
         }
     }
@@ -403,7 +407,9 @@ private fun SectionPreviewContainer(lines: List<CartLineItem>, vendorLines: List
                         .filter { !it.isDeleted }
                         .fold(BigDecimal.ZERO) { acc, line -> acc.add(line.quantity) },
                     canReset = true,
+                    canDeleteAll = true,
                     onResetClick = {},
+                    onDeleteAllClick = {},
                     onIncrement = {},
                     onDecrement = {},
                     onDelete = {},

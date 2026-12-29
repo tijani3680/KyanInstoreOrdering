@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.core.network.retrofit.api
 
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.CancelOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
@@ -76,6 +77,9 @@ internal interface CoreRetrofitApi {
 
     @POST("/api/oms/custom-order/in-store/adjust-worker-workspace")
     suspend fun editOrder(@Body request: EditOrderRequestDto)
+
+    @POST("/api/oms/custom-order/in-store/cancel")
+    suspend fun cancelOrder(@Body request: CancelOrderRequestDto)
 
     // endregion
 }

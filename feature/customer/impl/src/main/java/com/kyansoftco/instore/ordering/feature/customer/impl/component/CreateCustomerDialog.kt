@@ -102,9 +102,10 @@ private const val DIVIDER_ALPHA = 0.6f
  * Owns the form state and validation, so the caller only reacts to a *valid* submit:
  *  - Names: required, trimmed, capped at [PersonNameValidator.MAX_LENGTH].
  *  - Gender: required; nothing is preselected (see [GenderSelector]).
- *  - Mobile: Iranian mobile format (09 + 11 digits); validated live once all digits are typed.
- *  - National ID: Iranian national ID checksum; validated live once 10 digits are typed and
- *    a success hint is shown when it is valid.
+ *  - Mobile: always required, Iranian mobile format (09 + 11 digits); validated live once all
+ *    digits are typed.
+ *  - National ID: optional. If entered, it must pass the Iranian national ID checksum; validated
+ *    live once 10 digits are typed and a success hint is shown when it is valid.
  *  - Tapping confirm (or the keyboard's done action on the last field) validates everything;
  *    [onConfirm] is called only when all fields are valid.
  *
@@ -124,6 +125,7 @@ private const val DIVIDER_ALPHA = 0.6f
  *
  * @param onDismissRequest close button, cancel button and back press. Ignored while [isSubmitting].
  * @param onConfirm called with a valid [CustomerInfo] (trimmed names, chosen gender, Latin digits).
+ * The national ID is empty when it wasn't entered.
  * @param isSubmitting shows a spinner on the confirm button and locks the form.
  * @param initialNationalId optional prefill, e.g. the ID the user just searched for (sanitized).
  */
@@ -201,10 +203,6 @@ fun CreateCustomerDialog(
                 } else {
                     null
                 }
-                // اگر شماره موبایل معتبر شد، خطای «خالی بودن» کد ملی را پاک کن
-                if (sanitized.length == PhoneNumberValidator.LENGTH && phoneNumberError == null && nationalId.isEmpty()) {
-                    nationalIdError = null
-                }
             },
             onNationalIdChange = { input ->
                 val sanitized = NationalIdValidator.sanitize(input)
@@ -214,33 +212,19 @@ fun CreateCustomerDialog(
                 } else {
                     null
                 }
-                // اگر کد ملی معتبر شد، خطای «خالی بودن» شماره موبایل را پاک کن
-                if (sanitized.length == NationalIdValidator.LENGTH && nationalIdError == null && phoneNumber.isEmpty()) {
-                    phoneNumberError = null
-                }
             },
             onSubmit = {
                 if (!isSubmitting) {
                     val newFirstNameError = PersonNameValidator.validate(firstName)
                     val newLastNameError = PersonNameValidator.validate(lastName)
                     val newGenderError = GenderValidator.validate(gender)
-
-                    val isPhoneEmpty = phoneNumber.isBlank()
-                    val isNationalIdEmpty = nationalId.isBlank()
-
-                    val rawPhoneError = PhoneNumberValidator.validate(phoneNumber)
-                    val rawNationalIdError = NationalIdValidator.validate(nationalId)
-
-                    val hasValidPhone = !isPhoneEmpty && rawPhoneError == null
-                    val hasValidNationalId = !isNationalIdEmpty && rawNationalIdError == null
-
-                    val newPhoneNumberError = when {
-                        isPhoneEmpty && hasValidNationalId -> null
-                        else -> rawPhoneError
-                    }
-                    val newNationalIdError = when {
-                        isNationalIdEmpty && hasValidPhone -> null
-                        else -> rawNationalIdError
+                    // شماره موبایل همیشه اجباری است.
+                    val newPhoneNumberError = PhoneNumberValidator.validate(phoneNumber)
+                    // کد ملی اختیاری است، ولی اگر وارد شود باید معتبر باشد.
+                    val newNationalIdError = if (nationalId.isBlank()) {
+                        null
+                    } else {
+                        NationalIdValidator.validate(nationalId)
                     }
 
                     firstNameError = newFirstNameError
@@ -832,7 +816,7 @@ private fun CreateCustomerDialogFilledPreview() {
     )
 }
 
-/** بعد از زدن «ثبت و ادامه» روی فرم خالی: خطای همه‌ی فیلدها، از جمله جنسیت. */
+/** بعد از زدن «ثبت و ادامه» روی فرم خالی: خطای همه‌ی فیلدهای اجباری، از جمله جنسیت. */
 @DevicePreviews
 @Composable
 private fun CreateCustomerDialogEmptySubmitPreview() {
@@ -842,7 +826,6 @@ private fun CreateCustomerDialogEmptySubmitPreview() {
             lastName = NameError.Empty,
             gender = GenderError.NotSelected,
             phoneNumber = PhoneNumberError.Empty,
-            nationalId = NationalIdError.Empty,
         ),
     )
 }

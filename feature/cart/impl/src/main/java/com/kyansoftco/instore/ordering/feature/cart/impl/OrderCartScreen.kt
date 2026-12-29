@@ -74,6 +74,7 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.AddScan
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.BackClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.CheckoutClicked
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DecrementItemQuantity
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteAllShoppingCart
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DeleteItem
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.DismissScannedProduct
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartAction.IncrementItemQuantity
@@ -208,6 +209,10 @@ fun OrderCartScreen(
         val onResetLocalChanges = remember(emit) {
             { emit(ResetLocalChanges) }
         }
+
+        val onDeleteAllShoppingCart = remember(emit) {
+            { emit(DeleteAllShoppingCart) }
+        }
         onRefreshAfterConflict = {
             showOrderVersionConflictDialog = false
             emit(RetryServerSync)
@@ -262,6 +267,7 @@ fun OrderCartScreen(
             onDeleteItem = onDeleteItem,
             onRestoreItem = onRestoreItem,
             onResetLocalChanges = onResetLocalChanges,
+            onDeleteAllShoppingCart = onDeleteAllShoppingCart,
             onCheckoutClick = onCheckoutClick,
             onRetrySyncClick = onRetrySyncClick,
             modifier = modifier,
@@ -323,6 +329,7 @@ fun OrderCartContent(
     onDeleteItem: (Long) -> Unit,
     onRestoreItem: (Long) -> Unit,
     onResetLocalChanges: () -> Unit,
+    onDeleteAllShoppingCart: () -> Unit,
     onCheckoutClick: () -> Unit,
     onRetrySyncClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -483,7 +490,9 @@ fun OrderCartContent(
                                             otherVendorItems = otherVendorItems,
                                             itemCount = state.shoppingCart.totalItemCount,
                                             canReset = state.shoppingCart.hasLocalChanges,
+                                            canDeleteAll = state.shoppingCart.hasDeletableLines,
                                             onResetClick = onResetLocalChanges,
+                                            onDeleteAllClick = onDeleteAllShoppingCart,
                                             onIncrement = onIncrementItem,
                                             onDecrement = onDecrementItem,
                                             onDelete = onDeleteItem,

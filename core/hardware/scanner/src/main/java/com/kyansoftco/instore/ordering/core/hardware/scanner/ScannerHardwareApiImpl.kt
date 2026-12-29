@@ -10,8 +10,9 @@ import androidx.annotation.OptIn
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageAnalysis.Analyzer
 import androidx.camera.core.ImageProxy
-import androidx.camera.core.Preview
+import androidx.camera.core.Preview.Builder
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -28,6 +29,8 @@ import com.google.mlkit.vision.common.InputImage
 import com.kyansoftco.instore.ordering.core.hardware.scanner.drivers.GenericPdaBroadcastReceiver
 import com.kyansoftco.instore.ordering.core.hardware.scanner.drivers.Pm85ScannerManager
 import com.kyansoftco.instore.ordering.core.hardware.scanner.drivers.ZcsScannerManager
+import com.kyansoftco.salesmate.core.hardware.scanner.drivers.BluebirdScannerManager
+import com.kyansoftco.salesmate.core.hardware.scanner.drivers.DatalogicScannerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -51,7 +54,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 
-// TEMP-DEBUG: حذف شود بعد از پیدا کردن مشکل.
 private const val DEBUG_TAG = "SCANDBG"
 
 @Singleton
@@ -59,6 +61,8 @@ internal class ScannerHardwareApiImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val pm85ScannerManager: Pm85ScannerManager,
     private val zcsScannerManager: ZcsScannerManager,
+    private val bluebirdScannerManager: BluebirdScannerManager,
+    private val datalogicScannerManager: DatalogicScannerManager,
     pdaBroadcastReceiver: GenericPdaBroadcastReceiver,
 ) : ScannerHardwareApi {
 
@@ -85,6 +89,8 @@ internal class ScannerHardwareApiImpl @Inject constructor(
         pdaBroadcastReceiver.barcodes(),
         pm85ScannerManager.barcodes(),
         zcsScannerManager.barcodes(),
+        bluebirdScannerManager.barcodes(),
+        datalogicScannerManager.barcodes(),
     )
         .map { it.trim() }
         .filter { it.isNotEmpty() }
@@ -186,12 +192,16 @@ internal class ScannerHardwareApiImpl @Inject constructor(
         Log.d(DEBUG_TAG, "onAppResume()") // TEMP-DEBUG
         pm85ScannerManager.onAppResume()
         zcsScannerManager.onAppResume()
+        datalogicScannerManager.onAppResume()
+        bluebirdScannerManager.onAppResume()
     }
 
     override fun onAppPause() {
         Log.d(DEBUG_TAG, "onAppPause()") // TEMP-DEBUG
         pm85ScannerManager.onAppPause()
         zcsScannerManager.onAppPause()
+        datalogicScannerManager.onAppPause()
+        bluebirdScannerManager.onAppPause()
     }
 
     /**
@@ -225,7 +235,7 @@ internal class ScannerHardwareApiImpl @Inject constructor(
         // راه‌اندازی امن اسکنر برای جلوگیری از کرش
         private val scanner: BarcodeScanner? = createBarcodeScannerSafely()
 
-        private val preview = Preview.Builder().build().apply {
+        private val preview = Builder().build().apply {
             surfaceProvider = previewView.surfaceProvider
         }
 
@@ -314,9 +324,7 @@ internal class ScannerHardwareApiImpl @Inject constructor(
             Log.d(DEBUG_TAG, "session RELEASE state=${lifecycleOwner.lifecycle.currentState}") // TEMP-DEBUG
             lifecycleOwner.lifecycle.removeObserver(this)
             imageAnalysis.clearAnalyzer()
-            runCatching { cameraProvider.unbind(preview, imageAnalysis) }.onFailure {
-                Log.d(DEBUG_TAG, "failed unbind camera") // TEMP-DEBUG
-            }
+            runCatching { cameraProvider.unbind(preview, imageAnalysis) }.onFailure { }
             scanner?.close()
             if (activeSession === this) activeSession = null
         }
@@ -370,7 +378,7 @@ private class BarcodeAnalyzer(
     private val scanner: BarcodeScanner,
     private val resultExecutor: Executor,
     private val onBarcode: (String) -> Unit,
-) : ImageAnalysis.Analyzer {
+) : Analyzer {
 
     // TEMP-DEBUG: فقط از thread آنالیز (single-thread executor) خوانده/نوشته می‌شود.
     private var frameCount = 0

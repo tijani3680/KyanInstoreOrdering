@@ -75,4 +75,9 @@
     <string name="feature_cart_api_order_version_conflict_message">اطلاعات سفارش به روزرسانی شده است، لطفاً صفحه را مجدداً بارگذاری کنید.</string>
     <string name="feature_cart_api_order_version_conflict_refresh">بروزرسانی</string>
 
+    <string name="feature_cart_api_delete_all_cart">حذف کل سبد</string>
+    <string name="feature_cart_api_delete_all_cart_title">حذف کل سبد؟</string>
+    <string name="feature_cart_api_delete_all_cart_message">همه‌ی کالاهای شما از این سبد حذف می‌شود.</string>
+    <string name="feature_cart_api_delete_all_cart_confirm">حذف</string>
+
 </resources>

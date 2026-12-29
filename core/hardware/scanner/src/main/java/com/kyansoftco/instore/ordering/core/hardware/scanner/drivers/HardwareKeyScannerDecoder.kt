@@ -1,5 +1,6 @@
 package com.kyansoftco.instore.ordering.core.hardware.scanner.drivers
 
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
@@ -31,7 +32,7 @@ class HardwareKeyScannerDecoder @Inject constructor() {
      * add a matching word to [SCANNER_NAME_KEYWORDS].
      */
     @Volatile
-    var isDiagnosticsEnabled: Boolean = true
+    var isDiagnosticsEnabled: Boolean = false
 
     private val buffer = StringBuilder()
 
@@ -156,6 +157,7 @@ class HardwareKeyScannerDecoder @Inject constructor() {
 
     // پشتیبانی کنترل‌شده از Keyboard Wedge مجازی در دستگاه‌هایی مثل Honeywell EDA51
     private fun isVirtualWedge(event: KeyEvent, device: InputDevice?, name: String?): Boolean = event.deviceId == VIRTUAL_DEVICE_ID &&
+        Build.MANUFACTURER.contains("honeywell", ignoreCase = true) &&
         (device == null || device.isVirtual) &&
         (name == null || name == "virtual" || "honeywell" in name) &&
         (event.source and InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD
@@ -165,7 +167,7 @@ class HardwareKeyScannerDecoder @Inject constructor() {
         Log.d(
             TAG,
             "gap=${gap}ms maxGap=${maxGap}ms deviceId=${event.deviceId} device=${device?.name} " +
-                "virtual=${device?.isVirtual} source=${event.source} " +
+                "virtual=${device?.isVirtual} source=${event.source} flags=${event.flags} " +
                 "buffer=${buffer.length} fromScanner=$fromScanner terminator=$isTerminator",
         )
     }

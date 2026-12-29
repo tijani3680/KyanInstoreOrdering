@@ -5,6 +5,7 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.cart.CartCheckoutPlan
 import com.kyansoftco.instore.ordering.core.model.cart.CartLineItem
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
+import com.kyansoftco.instore.ordering.core.network.model.CancelOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CustomerDetailsRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.EditOrderRequestDto
@@ -57,6 +58,11 @@ internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(orderId: String, rowVersi
     items = (unchangedLines + changedLines + addedLines)
         .filter { !it.isDeleted && it.quantity.signum() > 0 }
         .map(CartLineItem::asNetworkDto),
+)
+
+internal fun CartCheckoutPlan.UpdateOrder.asNetworkDto(orderId: String, stepSequence: Int): CancelOrderRequestDto = CancelOrderRequestDto(
+    orderId = orderId,
+    stepSequence = stepSequence,
 )
 
 internal fun CustomerInfo.toCustomerDetailsRequestDto(): CustomerDetailsRequestDto = CustomerDetailsRequestDto(

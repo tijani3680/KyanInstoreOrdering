@@ -16,6 +16,7 @@ sealed interface OrderCartAction : Action<OrderCartState> {
     data object RetryServerSync : OrderCartAction
     data object BackClicked : OrderCartAction
     data object ResetLocalChanges : OrderCartAction
+    data object DeleteAllShoppingCart : OrderCartAction
     data object CheckoutClicked : OrderCartAction
     data object DismissScannedProduct : OrderCartAction
     data object StopHardwareScannerJob : OrderCartAction

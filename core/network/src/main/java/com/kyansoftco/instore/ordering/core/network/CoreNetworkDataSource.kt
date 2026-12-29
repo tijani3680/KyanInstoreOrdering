@@ -1,6 +1,7 @@
 package com.kyansoftco.instore.ordering.core.network
 
 import com.kyansoftco.instore.ordering.core.network.model.BookedOrderResponseDto
+import com.kyansoftco.instore.ordering.core.network.model.CancelOrderRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerRequestDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateCustomerResponseDto
 import com.kyansoftco.instore.ordering.core.network.model.CreateOrderRequestDto
@@ -57,6 +58,8 @@ interface CoreNetworkDataSource {
 
     suspend fun submitOrder(createOrderRequestDto: CreateOrderRequestDto): Result<SubmitOrderResponseDto>
     suspend fun editOrder(editOrderRequestDto: EditOrderRequestDto): Result<Unit>
+
+    suspend fun cancelOrder(cancelOrderRequestDto: CancelOrderRequestDto): Result<Unit>
 
     // endregion
 }

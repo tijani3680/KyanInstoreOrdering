@@ -24,6 +24,7 @@ interface OrderCartRepository {
     suspend fun adjustItemQuantity(customer: CustomerInfo, itemId: Long, delta: BigDecimal): Result<Unit>
 
     suspend fun deleteItem(customer: CustomerInfo, itemId: Long): Result<Unit>
+    suspend fun deleteAllItem(customer: CustomerInfo): Result<Unit>
 
     suspend fun restoreItem(customer: CustomerInfo, itemId: Long): Result<Unit>
 

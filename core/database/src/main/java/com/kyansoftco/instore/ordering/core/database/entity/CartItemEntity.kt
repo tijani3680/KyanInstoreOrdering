@@ -20,6 +20,7 @@ data class CartItemEntity(
     val workerId: Long,
     val workerName: String,
     val rowVersion: String?,
+    val stepSequence: Int,
     val orderItemId: Long?,
     val barcode: String,
     val itemName: String,

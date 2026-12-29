@@ -112,6 +112,20 @@ interface CartDao {
     )
     suspend fun deleteLocalItems(customerId: Long)
 
+    /** حذف منطقی همه‌ی ردیف‌های سروریِ خودِ اپراتور که هنوز حذف نشده‌اند. */
+    @Query(
+        """
+        UPDATE cart_items
+        SET isDeleted = 1,
+            localUpdatedAt = :now
+        WHERE customerId = :customerId
+          AND source = 'SERVER'
+          AND $IS_SELF_LINE
+          AND isDeleted = 0
+        """,
+    )
+    suspend fun softDeleteEditableServerItems(customerId: Long, now: Long)
+
     /** بازگرداندن ردیف‌های سروریِ خودِ اپراتور به مقدار و وضعیت اولیه سرور. */
     @Query(
         """
@@ -136,12 +150,13 @@ interface CartDao {
     @Query("DELETE FROM cart_items WHERE customerId != :activeCustomerId")
     suspend fun clearOtherCustomersCarts(activeCustomerId: Long)
 
-    /** حذف کامل سبد . */
+    /** حذف کامل سبد. */
     @Query("DELETE FROM cart_items")
     suspend fun clearCart()
 
     /**
      * افزودن ردیف جدید لوکال یا افزایش تعداد ردیف موجودِ خودِ اپراتور به‌صورت اتمیک.
+     * قیمت‌های ردیف موجود هم با قیمت‌های [newItem] (آخرین اسکن) به‌روز می‌شوند.
      *
      * @param newItem ردیف خودی با مقدار مثبت برای افزودن.
      * @param now زمان فعلی به میلی‌ثانیه.
@@ -166,11 +181,13 @@ interface CartDao {
 
             existing.isDeleted ->
                 existing
+                    .withPricesFrom(newItem)
                     .copy(isDeleted = false, quantity = newItem.quantity)
                     .trackChange(now)
 
             else ->
                 existing
+                    .withPricesFrom(newItem)
                     .copy(quantity = existing.quantity.add(newItem.quantity))
                     .trackChange(now)
         }
@@ -202,6 +219,17 @@ interface CartDao {
         removeLine(existing, now)
     }
 
+    /**
+     * حذف همه‌ی ردیف‌های خودیِ یک مشتری، با همان منطق [deleteEditableItem]:
+     * ردیف‌های لوکال پاک می‌شوند و ردیف‌های سروری حذف منطقی می‌شوند.
+     * ردیف‌های باجه‌های دیگر دست نمی‌خورند. با [restoreDeletedItem] یا [resetLocalChanges] برمی‌گردند.
+     */
+    @Transaction
+    suspend fun deleteAllEditableItems(customerId: Long, now: Long) {
+        deleteLocalItems(customerId)
+        softDeleteEditableServerItems(customerId, now)
+    }
+
     /** بازگرداندن ردیف سروریِ حذف منطقی‌شده به حالت فعال. */
     @Transaction
     suspend fun restoreDeletedItem(customerId: Long, itemId: Long, now: Long) {
@@ -217,6 +245,17 @@ interface CartDao {
         restoreEditableServerQuantities(customerId)
     }
 }
+
+/** قیمت‌ها، تخفیف و مالیات را از [latest] می‌گیرد؛ بقیه‌ی فیلدهای ردیف دست‌نخورده می‌مانند. */
+private fun CartItemEntity.withPricesFrom(latest: CartItemEntity): CartItemEntity = copy(
+    consumerPrice = latest.consumerPrice,
+    permanentPrice = latest.permanentPrice,
+    onSalePrice = latest.onSalePrice,
+    onSalePriceEndDate = latest.onSalePriceEndDate,
+    taxPercent = latest.taxPercent,
+    chargePercent = latest.chargePercent,
+    overallTaxAmount = latest.overallTaxAmount,
+)
 
 /** به‌روزرسانی [CartItemEntity.localUpdatedAt]؛ اگر ردیف سروری به حالت اولیه برگشته باشد، پاک می‌شود. */
 private fun CartItemEntity.trackChange(now: Long): CartItemEntity {

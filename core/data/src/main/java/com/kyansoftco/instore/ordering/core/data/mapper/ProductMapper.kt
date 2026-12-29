@@ -58,6 +58,7 @@ internal fun ProductModel.asCartLineItem(
     serverUpdatedAt = serverUpdatedAt,
     localUpdatedAt = localUpdatedAt,
     workerId = workerId,
+    stepSequence = 1,
     rowVersion = null,
     workerName = workerName,
     taxPercent = taxPercent,

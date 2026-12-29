@@ -99,9 +99,8 @@ private class StatusStyle(
  * One editable line of the cart, laid out compactly in just two blocks (plus optional dates):
  *
  * 1. Header: a text column (item name on top; status badge and barcode tag on one line below it)
- *    with the delete button — or the icon-only restore button in the exact same slot when
- *    deleted — centered at the end. The badge and barcode wrap onto two lines only if they
- *    don't fit side by side (very narrow screens).
+ *    with the delete button — when active and quantity is greater than 1 — or the icon-only
+ *    restore button in the exact same slot when deleted, centered at the end.
  * 2. Controls: quantity selector (when active) and the price, side by side; if the price doesn't
  *    fit next to the selector it drops below it, aligned to the end.
  * 3. Optional created / updated dates.
@@ -123,6 +122,7 @@ fun EditableCartItemRow(
 
     val status = item.toStatus()
     val isDeleted = status == CartItemStatus.Deleted
+    val showDeleteButton = item.quantity > BigDecimal.ONE
     val style = rememberStatusStyle(status)
 
     Column(
@@ -144,6 +144,7 @@ fun EditableCartItemRow(
             barcode = item.barcode,
             style = style,
             isDeleted = isDeleted,
+            showDeleteButton = showDeleteButton,
             onDeleteClick = { onDelete(item.itemId) },
             onRestoreClick = { onRestore(item.itemId) },
         )
@@ -250,6 +251,7 @@ private fun CartItemHeader(
     barcode: String?,
     style: StatusStyle,
     isDeleted: Boolean,
+    showDeleteButton: Boolean,
     onDeleteClick: () -> Unit,
     onRestoreClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -274,10 +276,9 @@ private fun CartItemHeader(
             )
         }
 
-        if (isDeleted) {
-            RestoreItemButton(onClick = onRestoreClick)
-        } else {
-            DeleteItemButton(onClick = onDeleteClick)
+        when {
+            isDeleted -> RestoreItemButton(onClick = onRestoreClick)
+            showDeleteButton -> DeleteItemButton(onClick = onDeleteClick)
         }
     }
 }
@@ -667,6 +668,7 @@ private fun EditableCartItemRowNewDiscountPreview() {
             localUpdatedAt = 1_764_580_000_000L,
             workerId = 1L,
             workerName = "باجه ۱",
+            stepSequence = 1,
             taxPercent = BigDecimal.ZERO,
             chargePercent = BigDecimal.ZERO,
             overallTaxAmount = BigDecimal.ZERO,

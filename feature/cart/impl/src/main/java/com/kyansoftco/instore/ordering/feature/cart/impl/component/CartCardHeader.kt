@@ -37,7 +37,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +68,9 @@ import com.kyansoftco.instore.ordering.core.designsystem.icon.AppIcons
 import com.kyansoftco.instore.ordering.core.designsystem.theme.KyanTheme
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppDimensions
 import com.kyansoftco.instore.ordering.core.designsystem.theme.LocalAppTypography
+import com.kyansoftco.instore.ordering.core.ui.KyanConfirmationDialog
+import com.kyansoftco.instore.ordering.core.ui.KyanDialogType
+import com.kyansoftco.instore.ordering.core.ui.RtlContent
 import com.kyansoftco.instore.ordering.core.ui.util.DevicePreviews
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
@@ -83,6 +90,10 @@ private val TileElevation = 10.dp
 private const val RESET_CONTAINER_ALPHA = 0.14f
 private const val RESET_BORDER_ALPHA = 0.28f
 
+// Delete-all cart button
+private const val DELETE_CONTAINER_ALPHA = 0.45f
+private const val DELETE_BORDER_ALPHA = 0.22f
+
 private const val COMPACT_HEADER_RATIO = 0.65f
 
 private val MaxBadgeCount = BigDecimal(MAX_BADGE_COUNT)
@@ -99,10 +110,18 @@ private val MaxBadgeCount = BigDecimal(MAX_BADGE_COUNT)
  * its content description).
  */
 @Composable
-internal fun CartCardHeader(itemCount: BigDecimal, canReset: Boolean, onResetClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CartCardHeader(
+    itemCount: BigDecimal,
+    canReset: Boolean,
+    canDeleteAll: Boolean,
+    onResetClick: () -> Unit,
+    onDeleteAllClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val dimens = LocalAppDimensions.current
     val badgeText = rememberBadgeText(itemCount)
     val decorColor = MaterialTheme.colorScheme.primary.copy(alpha = DECOR_ALPHA)
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val isCompact = maxWidth < dimens.maxContentWidth * COMPACT_HEADER_RATIO
@@ -124,20 +143,40 @@ internal fun CartCardHeader(itemCount: BigDecimal, canReset: Boolean, onResetCli
                 modifier = Modifier.weight(1f),
             )
 
-            AnimatedVisibility(
-                visible = canReset,
-                enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
-                exit = fadeOut() + scaleOut(),
-            ) {
-                ResetCartButton(
-                    isCompact = isCompact,
-                    onClick = onResetClick,
-                )
+            // بدون spacedBy: وقتی یکی از دو دکمه مخفی است، فاصله‌ی اضافه نمی‌ماند.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedVisibility(
+                    visible = canReset,
+                    enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+                    exit = fadeOut() + scaleOut(),
+                ) {
+                    ResetCartButton(isCompact = isCompact, onClick = onResetClick)
+                }
+
+                AnimatedVisibility(
+                    visible = canDeleteAll,
+                    enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+                    exit = fadeOut() + scaleOut(),
+                ) {
+                    DeleteAllCartButton(
+                        onClick = { showDeleteConfirm = true },
+                        modifier = Modifier.padding(start = dimens.paddingSmall),
+                    )
+                }
             }
         }
     }
-}
 
+    if (showDeleteConfirm && canDeleteAll) {
+        DeleteAllCartDialog(
+            onConfirm = {
+                showDeleteConfirm = false
+                onDeleteAllClick()
+            },
+            onDismiss = { showDeleteConfirm = false },
+        )
+    }
+}
 // =============================================================================
 // PRIVATE PARTS
 // =============================================================================
@@ -322,6 +361,49 @@ private fun ResetCartButton(isCompact: Boolean, onClick: () -> Unit, modifier: M
     }
 }
 
+/** Icon-only soft-red button; same height as the other header actions. */
+@Composable
+private fun DeleteAllCartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val dimens = LocalAppDimensions.current
+    val colorScheme = MaterialTheme.colorScheme
+    val shape = remember(dimens.radiusMedium) { RoundedCornerShape(dimens.radiusMedium) }
+
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = colorScheme.errorContainer.copy(alpha = DELETE_CONTAINER_ALPHA),
+        contentColor = colorScheme.error,
+        border = BorderStroke(dimens.borderWidth, colorScheme.error.copy(alpha = DELETE_BORDER_ALPHA)),
+        modifier = modifier.size(dimens.minTouchTargetSize),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = AppIcons.DeleteOutline,
+                contentDescription = stringResource(R.string.feature_cart_api_delete_all_cart),
+                tint = colorScheme.error,
+                modifier = Modifier.size(dimens.iconSizeSmall),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeleteAllCartDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    // The dialog lives in its own window, so the RTL direction is provided again.
+    RtlContent {
+        KyanConfirmationDialog(
+            title = stringResource(R.string.feature_cart_api_delete_all_cart_title),
+            message = stringResource(R.string.feature_cart_api_delete_all_cart_message),
+            confirmButtonText = stringResource(R.string.feature_cart_api_delete_all_cart_confirm),
+            dismissButtonText = stringResource(R.string.feature_cart_api_cancel),
+            onConfirm = onConfirm,
+            onDismiss = onDismiss,
+            type = KyanDialogType.DANGER,
+            icon = AppIcons.DeleteOutline,
+        )
+    }
+}
+
 @Composable
 private fun ResetIconCircle(modifier: Modifier = Modifier) {
     val dimens = LocalAppDimensions.current
@@ -385,7 +467,13 @@ private fun CartHeaderPreviewContainer(modifier: Modifier = Modifier, content: @
 @Composable
 private fun PreviewHeaderCard(itemCount: BigDecimal, canReset: Boolean) {
     Column(modifier = Modifier.cardSegment(KyanCardSegment.Single)) {
-        CartCardHeader(itemCount = itemCount, canReset = canReset, onResetClick = {})
+        CartCardHeader(
+            itemCount = itemCount,
+            canReset = canReset,
+            canDeleteAll = itemCount.signum() > 0,
+            onResetClick = {},
+            onDeleteAllClick = {},
+        )
     }
 }
 

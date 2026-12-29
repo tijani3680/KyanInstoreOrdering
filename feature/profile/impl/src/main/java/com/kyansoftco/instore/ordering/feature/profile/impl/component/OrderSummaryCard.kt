@@ -64,6 +64,7 @@ internal fun OrderSummaryCard(
 ) {
     val dimens = KyanTheme.dimens
     val colorScheme = MaterialTheme.colorScheme
+    val extendedColors = KyanTheme.extendedColors
     val shape = RoundedCornerShape(dimens.radiusExtraLarge)
 
     val isEditable = order.customOrderStepType == CustomOrderStepType.BOOKED
@@ -75,28 +76,36 @@ internal fun OrderSummaryCard(
         )
     }
 
+    // رنگ هر وضعیت با کارت وضعیت صفحه‌ی جزئیات سفارش یکی است.
     val statusVisuals = when (order.customOrderStepType) {
         CustomOrderStepType.BOOKED -> OrderStatusVisuals(
-            badgeContainerColor = colorScheme.secondaryContainer,
-            badgeTextColor = colorScheme.onSecondaryContainer,
+            badgeContainerColor = extendedColors.messageWarning.container,
+            badgeTextColor = extendedColors.messageWarning.onContainer,
             badgeLabel = stringResource(R.string.feature_profile_api_status_booked),
             cardBorder = BorderStroke(
                 width = 1.dp,
-                color = colorScheme.secondary,
+                color = extendedColors.messageWarning.accent,
             ),
         )
 
         CustomOrderStepType.PAYING -> OrderStatusVisuals(
-            badgeContainerColor = Color(0xFF0A74B8),
-            badgeTextColor = Color.White,
+            badgeContainerColor = extendedColors.messageInfo.container,
+            badgeTextColor = extendedColors.messageInfo.onContainer,
             badgeLabel = stringResource(R.string.feature_profile_api_status_paying),
             cardBorder = null,
         )
 
         CustomOrderStepType.FULFILLED -> OrderStatusVisuals(
-            badgeContainerColor = Color(0xFF0F254A),
-            badgeTextColor = Color.White,
+            badgeContainerColor = extendedColors.messageSuccess.container,
+            badgeTextColor = extendedColors.messageSuccess.onContainer,
             badgeLabel = stringResource(R.string.feature_profile_api_status_fulfilled),
+            cardBorder = null,
+        )
+
+        CustomOrderStepType.CANCELED -> OrderStatusVisuals(
+            badgeContainerColor = extendedColors.messageError.container,
+            badgeTextColor = extendedColors.messageError.onContainer,
+            badgeLabel = stringResource(R.string.feature_profile_api_status_canceled),
             cardBorder = null,
         )
 
