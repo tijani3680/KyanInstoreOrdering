@@ -6,6 +6,7 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.CannotA
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CantEditOrderInNotBookedStep
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerAlreadyExistsWithThisPhoneNumber
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerCantHaveDuplicateBookedOrders
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceIsNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceNotConfiguredException
@@ -54,6 +55,7 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.UsernameOrPasswordIsIncorrect
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.WorkerDoesntExistInOrder
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.WorkerNotFound
+import com.kyansoftco.instore.ordering.core.ui.util.UiExceptionMessage.CUSTOMER_CANT_HAVE_DUPLICATE_BOOKED_ORDERS
 
 fun AppException.toUiText(): String = when (this) {
     is NoInternet -> UiExceptionMessage.NO_INTERNET
@@ -108,6 +110,7 @@ fun AppException.toUiText(): String = when (this) {
     is TargetRetailStoreIdDoesNotMatchBookRetailStoreId -> UiExceptionMessage.TARGET_RETAIL_STORE_ID_DOES_NOT_MATCH_BOOK_RETAIL_STORE_ID
     is WorkerDoesntExistInOrder -> UiExceptionMessage.WORKER_DOESNT_EXIST_IN_ORDER
     is WorkerNotFound -> UiExceptionMessage.WORKER_NOT_FOUND
+    is CustomerCantHaveDuplicateBookedOrders -> CUSTOMER_CANT_HAVE_DUPLICATE_BOOKED_ORDERS
 }
 
 internal object UiExceptionMessage {
@@ -176,4 +179,5 @@ internal object UiExceptionMessage {
     const val MULTIPLE_ACTIVE_BOOKED_STEPS_FOUND = "بیش از یک سفارش فعال برای این مشتری یافت شده است."
     const val ORDER_NOT_FOUND = "سفارش موردنظر یافت نشد."
     const val WORKER_DOESNT_EXIST_IN_ORDER = "کارمند موردنظر در این سفارش وجود ندارد یا قبلاً از سفارش حذف شده است."
+    const val CUSTOMER_CANT_HAVE_DUPLICATE_BOOKED_ORDERS = "برای این مشتری سفارش ثبت شده است، لطفاً صفحه را مجدداً بارگذاری کنید."
 }

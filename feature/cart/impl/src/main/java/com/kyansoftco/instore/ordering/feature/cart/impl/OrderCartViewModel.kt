@@ -10,6 +10,7 @@ import com.kyansoftco.instore.ordering.core.model.CustomerInfo
 import com.kyansoftco.instore.ordering.core.model.ProductModel
 import com.kyansoftco.instore.ordering.core.model.cart.ShoppingCart
 import com.kyansoftco.instore.ordering.core.model.exception.AppException
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerCantHaveDuplicateBookedOrders
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.RowVersionDoesntMatch
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.Unknown
 import com.kyansoftco.instore.ordering.core.ui.base.BaseViewModel
@@ -250,10 +251,16 @@ class OrderCartViewModel @Inject constructor(
                     emitEffect(OrderCartEffect.OnOrderSubmitted(receiptArgs))
                 },
                 onFailure = { error ->
-                    if (error is RowVersionDoesntMatch) {
-                        emitEffect(OrderCartEffect.ShowOrderVersionConflictDialog)
-                    } else {
-                        emitError(error)
+                    when (error) {
+                        is RowVersionDoesntMatch -> emitEffect(
+                            OrderCartEffect.ShowOrderConflictDialog(hasExistingBookedOrderForCustomer = false),
+                        )
+
+                        is CustomerCantHaveDuplicateBookedOrders -> emitEffect(
+                            OrderCartEffect.ShowOrderConflictDialog(hasExistingBookedOrderForCustomer = true),
+                        )
+
+                        else -> emitError(error)
                     }
                 },
             )

@@ -89,7 +89,7 @@ import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnBarco
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnOrderSubmitted
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.OnProductFound
 import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowError
-import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowOrderVersionConflictDialog
+import com.kyansoftco.instore.ordering.feature.cart.impl.OrderCartEffect.ShowOrderConflictDialog
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.BarcodeScanHubCard
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.CartCheckoutBottomBar
 import com.kyansoftco.instore.ordering.feature.cart.impl.component.EmptyCartScanPlaceholder
@@ -130,7 +130,8 @@ fun OrderCartScreen(
     var showCameraPermissionDialog by rememberSaveable { mutableStateOf(false) }
     var showCheckoutConfirmationDialog by rememberSaveable { mutableStateOf(false) }
     var onConfirmCheckout by remember { mutableStateOf<(() -> Unit)?>(null) }
-    var showOrderVersionConflictDialog by rememberSaveable { mutableStateOf(false) }
+    var showOrderConflictDialog by rememberSaveable { mutableStateOf(false) }
+    var hasExistingBookedOrderForCustomer by rememberSaveable { mutableStateOf(false) }
     var onRefreshAfterConflict by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     BaseScreen(
@@ -157,8 +158,9 @@ fun OrderCartScreen(
 
                 OnBackButtonClicked -> onGoToBack()
 
-                ShowOrderVersionConflictDialog -> {
-                    showOrderVersionConflictDialog = true
+                is ShowOrderConflictDialog -> {
+                    hasExistingBookedOrderForCustomer = effect.hasExistingBookedOrderForCustomer
+                    showOrderConflictDialog = true
                 }
             }
         },
@@ -214,7 +216,7 @@ fun OrderCartScreen(
             { emit(DeleteAllShoppingCart) }
         }
         onRefreshAfterConflict = {
-            showOrderVersionConflictDialog = false
+            showOrderConflictDialog = false
             emit(RetryServerSync)
         }
 
@@ -297,16 +299,22 @@ fun OrderCartScreen(
         )
     }
 
-    if (showOrderVersionConflictDialog) {
+    if (showOrderConflictDialog) {
+        val conflictMessage = if (hasExistingBookedOrderForCustomer) {
+            stringResource(R.string.feature_cart_api_customer_booked_order_conflict_message)
+        } else {
+            stringResource(R.string.feature_cart_api_order_version_conflict_message)
+        }
+
         KyanConfirmationDialog(
             title = stringResource(R.string.feature_cart_api_order_version_conflict_title),
-            message = stringResource(R.string.feature_cart_api_order_version_conflict_message),
+            message = conflictMessage,
             confirmButtonText = stringResource(R.string.feature_cart_api_order_version_conflict_refresh),
             dismissButtonText = stringResource(R.string.feature_cart_api_cancel),
             type = KyanDialogType.WARNING,
             icon = AppIcons.Autorenew,
             onConfirm = { onRefreshAfterConflict?.invoke() },
-            onDismiss = { showOrderVersionConflictDialog = false },
+            onDismiss = { showOrderConflictDialog = false },
         )
     }
 }

@@ -73,6 +73,7 @@
 
     <string name="feature_cart_api_order_version_conflict_title">بروزرسانی سفارش</string>
     <string name="feature_cart_api_order_version_conflict_message">اطلاعات سفارش به روزرسانی شده است، لطفاً صفحه را مجدداً بارگذاری کنید.</string>
+    <string name="feature_cart_api_customer_booked_order_conflict_message">برای این مشتری سفارش ثبت شده است، لطفاً صفحه را مجدداً بارگذاری کنید.</string>
     <string name="feature_cart_api_order_version_conflict_refresh">بروزرسانی</string>
 
     <string name="feature_cart_api_delete_all_cart">حذف کل سبد</string>

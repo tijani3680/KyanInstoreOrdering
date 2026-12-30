@@ -244,7 +244,11 @@ internal class DefaultOrderCartRepository @Inject constructor(
                 ?: error("Missing customer for order submission")
 
             val cart = loadFreshCart(customer.customerId).copy(customer = customer)
-            val checkoutPlan = cart.asCheckoutPlan()
+
+            val hasActiveServerOrder =
+                !orderId.isNullOrBlank() || cart.hasPreviousOrder || cart.lineItems.any { it.source == CartItemSource.SERVER }
+
+            val checkoutPlan = cart.asCheckoutPlan(hasActiveServerOrder = hasActiveServerOrder)
                 ?: error("No local cart changes to submit")
 
             val orderNumber = when (checkoutPlan) {

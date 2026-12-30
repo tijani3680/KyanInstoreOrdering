@@ -27,11 +27,11 @@ sealed interface CartCheckoutPlan {
     ) : CartCheckoutPlan
 }
 
-fun ShoppingCart.asCheckoutPlan(): CartCheckoutPlan? {
+fun ShoppingCart.asCheckoutPlan(hasActiveServerOrder: Boolean = hasPreviousOrder): CartCheckoutPlan? {
     if (!hasLocalChanges) return null
 
     val ownLines = editableItems
-    if (!hasPreviousOrder) {
+    if (!hasActiveServerOrder) {
         val newLines = ownLines.filterNot { it.isDeleted }
         return newLines.takeIf { it.isNotEmpty() }?.let(CartCheckoutPlan::CreateOrder)
     }
@@ -41,18 +41,21 @@ fun ShoppingCart.asCheckoutPlan(): CartCheckoutPlan? {
     val changed = ownLines.filter {
         it.source == CartItemSource.SERVER && !it.isDeleted && it.hasQuantityChanged()
     }
-
     val unchanged = ownLines.filter {
         it.source == CartItemSource.SERVER && !it.isDeleted && !it.hasQuantityChanged()
     }
+
     if (added.isEmpty() && changed.isEmpty() && removed.isEmpty()) return null
+
+    val hasOtherVendorServerLines = readOnlyOtherVendorItems.any { it.source == CartItemSource.SERVER }
+    val isOrderEmptiedOut = ownLines.none { !it.isDeleted } && !hasOtherVendorServerLines
 
     return CartCheckoutPlan.UpdateOrder(
         addedLines = added,
         changedLines = changed,
         unchangedLines = unchanged,
         removedLines = removed,
-        isOrderEmptiedOut = ownLines.none { !it.isDeleted },
+        isOrderEmptiedOut = isOrderEmptiedOut,
     )
 }
 

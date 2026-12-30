@@ -6,6 +6,7 @@ import com.kyansoftco.instore.ordering.core.model.exception.AppException.CannotA
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CantEditOrderInNotBookedStep
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CouldNotGetBusinessDayEndTimeForRetailStore
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerAlreadyExistsWithThisPhoneNumber
+import com.kyansoftco.instore.ordering.core.model.exception.AppException.CustomerCantHaveDuplicateBookedOrders
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceDoesNotExists
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceIsNotActive
 import com.kyansoftco.instore.ordering.core.model.exception.AppException.DeviceRetailStoreIdIsNotEqualToCurrentRetailStoreId
@@ -175,4 +176,6 @@ private fun KnownApiError.toAppException(cause: Throwable): AppException = when 
     KnownApiError.CantEditOrderInNotBookedStep -> CantEditOrderInNotBookedStep()
 
     KnownApiError.MultipleActiveBookedStepsFound -> MultipleActiveBookedStepsFound()
+
+    KnownApiError.CustomerCantHaveDuplicateBookedOrders -> CustomerCantHaveDuplicateBookedOrders()
 }

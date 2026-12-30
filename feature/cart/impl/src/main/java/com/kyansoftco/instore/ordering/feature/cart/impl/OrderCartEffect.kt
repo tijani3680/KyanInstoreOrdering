@@ -10,5 +10,5 @@ sealed interface OrderCartEffect : Effect {
     data object OnBackButtonClicked : OrderCartEffect
     data class OnOrderSubmitted(val receipt: OrderReceiptArgs) : OrderCartEffect
 
-    data object ShowOrderVersionConflictDialog : OrderCartEffect
+    data class ShowOrderConflictDialog(val hasExistingBookedOrderForCustomer: Boolean) : OrderCartEffect
 }

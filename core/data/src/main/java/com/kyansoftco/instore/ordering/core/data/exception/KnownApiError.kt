@@ -69,6 +69,8 @@ internal enum class KnownApiError(val errorName: String) {
     CantEditOrderInNotBookedStep("InStoreOrderCommandErrors.CantEditOrderInNotBookedStep"),
     MultipleActiveBookedStepsFound("InStoreOrderCommandErrors.MultipleActiveBookedStepsFound"),
 
+    CustomerCantHaveDuplicateBookedOrders("OrderDomainError.CustomerCantHaveDuplicateBookedOrders"),
+
     ;
 
     companion object {
