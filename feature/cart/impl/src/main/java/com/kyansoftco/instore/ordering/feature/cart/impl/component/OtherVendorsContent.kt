@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -44,7 +45,6 @@ import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
 
 // شفافیت‌ها (Alphas)
-private const val ROW_TINT_ALPHA = 0.035f
 private const val ACCENT_BAR_ALPHA = 0.45f
 private const val AVATAR_START_ALPHA = 0.18f
 private const val AVATAR_END_ALPHA = 0.06f
@@ -78,75 +78,80 @@ internal fun OtherVendorItemRow(
         item.onSalePrice?.takeIf { it.signum() > 0 }?.multiply(item.quantity)
     }
 
-    val tint =
-        remember(colorScheme.secondary) { colorScheme.secondary.copy(alpha = ROW_TINT_ALPHA) }
+    val rowColor = remember(colorScheme) { colorScheme.otherVendorRowColor() }
     val accent =
         remember(colorScheme.secondary) { colorScheme.secondary.copy(alpha = ACCENT_BAR_ALPHA) }
     val barWidth = dimens.borderWidth * ACCENT_BAR_WIDTH_FACTOR
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(tint)
+            .background(rowColor)
             .drawBehind {
                 val w = barWidth.toPx()
                 val x = if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f
                 drawRect(color = accent, topLeft = Offset(x, 0f), size = Size(w, size.height))
-            }
-            .padding(
-                horizontal = dimens.paddingMedium,
-                vertical = dimens.paddingSmall * ROW_VERTICAL_PADDING_FACTOR,
-            ),
-        verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
+            },
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(OTHER_VENDOR_CONTENT_ALPHA)
+                .padding(
+                    horizontal = dimens.paddingMedium,
+                    vertical = dimens.paddingSmall * ROW_VERTICAL_PADDING_FACTOR,
+                ),
+            verticalArrangement = Arrangement.spacedBy(dimens.paddingSmall),
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall + dimens.paddingExtraSmall),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                SellerAvatar(sellerName = item.workerName)
-
-                Column(
+                Row(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimens.paddingSmall + dimens.paddingExtraSmall),
                 ) {
-                    KyanMarqueeText(
-                        text = stringResource(
-                            R.string.feature_cart_api_item_with_quantity,
-                            item.itemName,
-                            formattedQty,
-                        ),
-                        style = typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = colorScheme.onSurface,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    SellerAvatar(sellerName = item.workerName)
 
-                    if (item.barcode.isNotBlank()) {
-                        KyanBarcodeTag(barcode = item.barcode)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(dimens.paddingExtraSmall),
+                    ) {
+                        KyanMarqueeText(
+                            text = stringResource(
+                                R.string.feature_cart_api_item_with_quantity,
+                                item.itemName,
+                                formattedQty,
+                            ),
+                            style = typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colorScheme.onSurface,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        if (item.barcode.isNotBlank()) {
+                            KyanBarcodeTag(barcode = item.barcode)
+                        }
+
+                        SellerLine(sellerName = item.workerName)
                     }
-
-                    SellerLine(sellerName = item.workerName)
                 }
+
+                Spacer(modifier = Modifier.width(dimens.paddingSmall))
+
+                OtherVendorItemPrice(
+                    item = item,
+                    effectiveSalePrice = effectiveSalePrice,
+                )
             }
 
-            Spacer(modifier = Modifier.width(dimens.paddingSmall))
-
-            OtherVendorItemPrice(
-                item = item,
-                effectiveSalePrice = effectiveSalePrice,
+            OtherVendorItemDates(
+                createdDateLabel = createdDateLabel,
+                updatedDateLabel = updatedDateLabel,
             )
         }
-
-        OtherVendorItemDates(
-            createdDateLabel = createdDateLabel,
-            updatedDateLabel = updatedDateLabel,
-        )
     }
 }
 

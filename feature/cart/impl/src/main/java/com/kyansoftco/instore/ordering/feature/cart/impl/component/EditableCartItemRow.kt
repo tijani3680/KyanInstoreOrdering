@@ -62,8 +62,6 @@ import com.kyansoftco.instore.ordering.core.ui.util.PreviewData.PreviewServerLin
 import com.kyansoftco.instore.ordering.feature.cart.api.R
 import java.math.BigDecimal
 
-private const val PREVIOUS_SERVER_GRADIENT_START_ALPHA = 0.12f
-private const val PREVIOUS_SERVER_GRADIENT_END_ALPHA = 0.02f
 private const val DIVIDER_ALPHA = 0.55f
 
 // Thin bar on the start edge that shows the status at a glance (none for newly added local lines).
@@ -182,28 +180,30 @@ private fun rememberStatusStyle(status: CartItemStatus): StatusStyle {
 }
 
 private fun CartItemStatus.toStyle(colorScheme: ColorScheme): StatusStyle = when (this) {
-    // Distinct neutral surface for the operator's newly added lines; no accent bar.
+    // اضافه‌شده‌ی جدید: سفیدترین، بدون نوار وضعیت
     CartItemStatus.NewLocal -> StatusStyle(
         labelRes = R.string.feature_cart_api_badge_new_now,
         badgeContainer = colorScheme.primaryContainer,
         badgeContent = colorScheme.onPrimaryContainer,
-        background = SolidColor(colorScheme.surfaceContainerLowest),
+        background = SolidColor(colorScheme.freshRowColor()),
         accent = null,
     )
 
+    // قبلیِ ویرایش‌شده: همان سفیدِ تازه، با نوار وضعیت
     CartItemStatus.ModifiedServer -> StatusStyle(
         labelRes = R.string.feature_cart_api_badge_server_edited,
         badgeContainer = colorScheme.secondaryContainer,
         badgeContent = colorScheme.onSecondaryContainer,
-        background = serverBackground(colorScheme),
+        background = SolidColor(colorScheme.freshRowColor()),
         accent = colorScheme.secondary.copy(alpha = STATUS_ACCENT_ALPHA),
     )
 
+    // قبلیِ بدون تغییر: کمی کدرتر
     CartItemStatus.Server -> StatusStyle(
         labelRes = R.string.feature_cart_api_badge_server,
         badgeContainer = colorScheme.surfaceContainerHigh,
         badgeContent = colorScheme.onSurfaceVariant,
-        background = serverBackground(colorScheme),
+        background = SolidColor(colorScheme.previousRowColor()),
         accent = colorScheme.primary.copy(alpha = STATUS_ACCENT_ALPHA),
     )
 
@@ -215,14 +215,6 @@ private fun CartItemStatus.toStyle(colorScheme: ColorScheme): StatusStyle = when
         accent = colorScheme.error.copy(alpha = STATUS_ACCENT_ALPHA),
     )
 }
-
-/** Soft primary wash used for lines that already exist on the server. */
-private fun serverBackground(colorScheme: ColorScheme): Brush = Brush.horizontalGradient(
-    listOf(
-        colorScheme.primary.copy(alpha = PREVIOUS_SERVER_GRADIENT_START_ALPHA),
-        colorScheme.primary.copy(alpha = PREVIOUS_SERVER_GRADIENT_END_ALPHA),
-    ),
-)
 
 /**
  * Draws the row background and, when [accent] is set, a thin bar on the start edge
